@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('target_audience');
             $table->string('kata_kunci');
-            $table->text('pertanyaaan');
+            $table->text('pertanyaan');
             $table->text('jawaban');
 
             $table->timestamps();
