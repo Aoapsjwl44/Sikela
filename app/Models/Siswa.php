@@ -1,14 +1,5 @@
 <?php
 
-<<<<<<< HEAD
-namespace App\Models\Siswa;
-
-use Illuminate\Database\Eloquent\Model;
-
-class Siswa extends Model
-{
-    //
-=======
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -64,5 +55,4 @@ class Siswa extends Model
     {
         return $this->hasMany(TransaksiSpp::class, 'siswa_id');
     }
->>>>>>> 3f50351 (admin update)
 }
