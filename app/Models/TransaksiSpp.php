@@ -10,7 +10,6 @@ class TransaksiSpp extends Model
 {
     use HasFactory;
 
-    // Menghubungkan model ini secara eksplisit ke tabel 'transaksi_spp' di database
     protected $table = 'transaksi_spp';
 
     protected $fillable = [

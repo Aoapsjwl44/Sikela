@@ -9,10 +9,8 @@ class ChatbotKnowledge extends Model
 {
     use HasFactory;
 
-    // Nama tabel di database
     protected $table = 'chatbot_knowledge';
 
-    // Kolom yang boleh diisi massal
     protected $fillable = [
         'target_audience',
         'kata_kunci',
