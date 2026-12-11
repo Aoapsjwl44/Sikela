@@ -1,31 +1,24 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
-<<<<<<< HEAD
 use App\Http\Controllers\Siswa\{
     ChatbotController,
     DashboardController,
     TagihanController,
     PembayaranController,
-    LayananController,
-    PengaduanController,
     ProfilController,
     KontakController
 };
-=======
-
-// pemanggilan controller role admin
-use App\Http\Controllers\admin\ChatbotUmumController;
-use App\Http\Controllers\admin\DashboardChatbotController;
-use App\Http\Controllers\admin\GuruController;
-use App\Http\Controllers\admin\KelasController;
-use App\Http\Controllers\admin\SiswaController;
->>>>>>> 3f50351 (admin update)
+use App\Http\Controllers\admin\{
+    ChatbotUmumController,
+    DashboardChatbotController,
+    GuruController,
+    KelasController,
+    SiswaController
+};
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('index');
-});
+// Pilih salah satu halaman utama (hapus yang tidak terpakai)
 Route::get('/', fn() => view('welcome'));
 
 Route::middleware('auth')->group(function () {
@@ -35,75 +28,65 @@ Route::middleware('auth')->group(function () {
         Route::delete('/profile', 'destroy')->name('profile.destroy');
     });
 
-Route::middleware(['auth'])->group(function () {
     Route::get('/chatbot/knowledge', [ChatbotController::class, 'getKnowledge']);
     Route::post('/chatbot/store', [ChatbotController::class, 'storeLog']);
 });
-});
 
-<<<<<<< HEAD
 Route::prefix('siswa')
     ->name('siswa.')
     ->group(function () {
         Route::get('/profil', [ProfilController::class, 'index'])->name('profil.index');
 
-        // tambahkan route tagihan
         Route::prefix('tagihan')->name('tagihan.')->group(function () {
             Route::get('/bayar', [TagihanController::class, 'bayar'])->name('bayar');
             Route::get('/index', [TagihanController::class, 'index'])->name('index');
             Route::post('/store', [TagihanController::class, 'store'])->name('store');
         });
 
-        Route::get ('/kontak', [KontakController::class, 'index'])->name('kontak.index');
-
-        // route pembayaran
+        Route::get('/kontak', [KontakController::class, 'index'])->name('kontak.index');
         Route::get('/pembayaran', [PembayaranController::class, 'index'])->name('pembayaran.index');
-
-        });
-
-        Route::get('/dashboard-siswa', [DashboardController::class, 'index'])->name('dashboard-siswa');
-
-require __DIR__.'/auth.php';
-=======
-Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () {
-        Route::get('/dashboard', function () {
-            return view('pages.admin.dashboard');
-        })->name('dashboard');
-
-        // Route untuk master data Siswa
-        Route::prefix('siswa')->name('siswa.')->group(function () {
-            Route::get('/', [SiswaController::class, 'index'])->name('index');
-            Route::post('/', [SiswaController::class, 'store'])->name('store');
-            Route::put('/{id}', [SiswaController::class, 'update'])->name('update');
-            Route::patch('/{id}', [SiswaController::class, 'update']);
-            Route::delete('/{id}', [SiswaController::class, 'destroy'])->name('destroy');
-        });
-
-        // Route untuk master data Guru
-        Route::prefix('guru')->name('guru.')->group(function () {
-            Route::get('/', [GuruController::class, 'index'])->name('index');
-            Route::post('/', [GuruController::class, 'store'])->name('store');
-            Route::put('/{id}', [GuruController::class, 'update'])->name('update');
-            Route::patch('/{id}', [GuruController::class, 'update']);
-            Route::delete('/{id}', [GuruController::class, 'destroy'])->name('destroy');
-        });
-
-        // Route untuk master data Kelas
-        Route::prefix('kelas')->name('kelas.')->group(function () {
-            Route::get('/', [KelasController::class, 'index'])->name('index');
-            Route::post('/', [KelasController::class, 'store'])->name('store');
-            Route::put('/{id}', [KelasController::class, 'update'])->name('update');
-            Route::patch('/{id}', [KelasController::class, 'update']);
-            Route::delete('/{id}', [KelasController::class, 'destroy'])->name('destroy');
-        });
-
-        // Route untuk pengaturan Chatbot Informasi Umum
-        Route::get('/chatbot-informasi-umum', [ChatbotUmumController::class, 'index'])->name('chatbot_umum.index');
-        Route::put('/chatbot-informasi-umum/update', [ChatbotUmumController::class, 'update'])->name('chatbot_umum.update');
-        Route::post('/chatbot-informasi-umum/toggle', [ChatbotUmumController::class, 'toggleStatus'])->name('chatbot_umum.toggle');
-        
-        Route::get('/chatbot-ringkas', [DashboardChatbotController::class, 'index'])->name('chatbot_ringkas.index');
     });
 
+Route::get('/dashboard-siswa', [DashboardController::class, 'index'])->name('dashboard-siswa');
+
+Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () {
+    Route::get('/dashboard', function () {
+        return view('pages.admin.dashboard');
+    })->name('dashboard');
+
+    // Route untuk master data Siswa
+    Route::prefix('siswa')->name('siswa.')->group(function () {
+        Route::get('/', [SiswaController::class, 'index'])->name('index');
+        Route::post('/', [SiswaController::class, 'store'])->name('store');
+        Route::put('/{id}', [SiswaController::class, 'update'])->name('update');
+        Route::patch('/{id}', [SiswaController::class, 'update']);
+        Route::delete('/{id}', [SiswaController::class, 'destroy'])->name('destroy');
+    });
+
+    // Route untuk master data Guru
+    Route::prefix('guru')->name('guru.')->group(function () {
+        Route::get('/', [GuruController::class, 'index'])->name('index');
+        Route::post('/', [GuruController::class, 'store'])->name('store');
+        Route::put('/{id}', [GuruController::class, 'update'])->name('update');
+        Route::patch('/{id}', [GuruController::class, 'update']);
+        Route::delete('/{id}', [GuruController::class, 'destroy'])->name('destroy');
+    });
+
+    // Route untuk master data Kelas
+    Route::prefix('kelas')->name('kelas.')->group(function () {
+        Route::get('/', [KelasController::class, 'index'])->name('index');
+        Route::post('/', [KelasController::class, 'store'])->name('store');
+        Route::put('/{id}', [KelasController::class, 'update'])->name('update');
+        Route::patch('/{id}', [KelasController::class, 'update']);
+        Route::delete('/{id}', [KelasController::class, 'destroy'])->name('destroy');
+    });
+
+    // Route untuk pengaturan Chatbot Informasi Umum
+    Route::get('/chatbot-informasi-umum', [ChatbotUmumController::class, 'index'])->name('chatbot_umum.index');
+    Route::put('/chatbot-informasi-umum/update', [ChatbotUmumController::class, 'update'])->name('chatbot_umum.update');
+    Route::post('/chatbot-informasi-umum/toggle', [ChatbotUmumController::class, 'toggleStatus'])->name('chatbot_umum.toggle');
+    
+    Route::get('/chatbot-ringkas', [DashboardChatbotController::class, 'index'])->name('chatbot_ringkas.index');
+});
+
 require __DIR__.'/auth.php';
->>>>>>> 3f50351 (admin update)
