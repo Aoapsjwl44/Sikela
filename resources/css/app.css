@@ -1,3 +1,27 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer components {
+    .sidebar-scrollbar {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(52, 211, 153, 0.3) transparent;
+    }
+
+    .sidebar-scrollbar::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    .sidebar-scrollbar::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .sidebar-scrollbar::-webkit-scrollbar-thumb {
+        border-radius: 9999px;
+        background: rgba(52, 211, 153, 0.3);
+    }
+
+    .sidebar-scrollbar:hover::-webkit-scrollbar-thumb {
+        background: rgba(52, 211, 153, 0.55);
+    }
+}

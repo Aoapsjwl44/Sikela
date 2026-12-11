@@ -100,7 +100,7 @@
                 <p class="text-xs text-slate-500 mt-0.5">Perubahan data diri atau nomor kontak wali dapat diajukan melalui layanan administrasi sekolah.</p>
             </div>
         </div>
-        <a href="{{ url('/siswa/layanan/pengajuan') }}" class="px-4 py-2.5 bg-[#0B5D47] hover:bg-[#084B39] text-white text-xs font-bold rounded-xl transition-colors shadow-sm shrink-0">
+        <a href="{{ url('/siswa/kontak') }}" class="px-4 py-2.5 bg-[#0B5D47] hover:bg-[#084B39] text-white text-xs font-bold rounded-xl transition-colors shadow-sm shrink-0">
             Ajukan Perubahan Data
         </a>
     </div>

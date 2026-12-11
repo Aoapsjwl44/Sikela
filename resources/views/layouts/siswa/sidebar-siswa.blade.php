@@ -82,7 +82,7 @@
     </div>
 
     {{-- Navigasi Utama Siswa --}}
-    <nav class="flex-1 space-y-5 overflow-y-auto px-4 py-5 scrollbar-thin scrollbar-thumb-emerald-700/50 scrollbar-track-transparent hover:scrollbar-thumb-emerald-600/80" style="scrollbar-width: thin; scrollbar-color: rgba(4, 120, 87, 0.5) transparent;" aria-label="Menu Utama Siswa">
+    <nav class="sidebar-scrollbar flex-1 space-y-5 overflow-y-auto px-4 py-5" aria-label="Menu Utama Siswa">
         @php
             $menuGroups = [
                 'Utama & Tagihan' => [
@@ -125,10 +125,10 @@
                 ],
                 'Layanan & Akun' => [
                     [
-                        'label' => 'Pengajuan Layanan',
-                        'route' => 'siswa.layanan.pengajuan',
-                        'fallback_url' => 'siswa/layanan',
-                        'active' => request()->routeIs('siswa.layanan.*') || request()->is('siswa/layanan*'),
+                        'label' => 'Pusat bantuan & Kontak',
+                        'route' => 'siswa.kontak.index',
+                        'fallback_url' => 'siswa/kontak',
+                        'active' => request()->routeIs('siswa.kontak.*') || request()->is('siswa/kontak*'),
                         'badge' => null,
                         'icon' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4',
                     ],
@@ -178,7 +178,7 @@
 
     {{-- Footer Bantuan & Informasi Siswa --}}
     <div class="border-t border-emerald-800/70 p-4">
-        <a href="{{ $resolveMenuHref('siswa.layanan.pengajuan', 'siswa/layanan') }}"
+        <a href="{{ $resolveMenuHref('siswa.kontak.index', 'siswa/kontak') }}"
             class="flex items-center gap-3 rounded-2xl bg-emerald-900/70 p-3 ring-1 ring-emerald-700/60 transition hover:bg-emerald-900 hover:ring-emerald-500/60">
             <svg class="h-11 w-11 shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <circle cx="32" cy="32" r="30" fill="#065F46" />

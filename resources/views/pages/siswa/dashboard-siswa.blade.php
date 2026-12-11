@@ -84,32 +84,26 @@
     </div>
 
     <!-- 3. Aksi Cepat -->
-    <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+    <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm ">
         <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-4">Aksi Cepat</h3>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <a href="{{ url('/siswa/tagihan') }}" class="p-4 rounded-xl border border-slate-100 hover:border-emerald-300 hover:bg-emerald-50/40 transition-all text-center group">
+        <div class="flex flex-wrap justify-center gap-4">
+            <a href="{{ url('/siswa/tagihan/bayar') }}" class="flex-1 basis-32 max-w-56 p-4 rounded-xl border border-slate-100 hover:border-emerald-300 hover:bg-emerald-50/40 transition-all text-center group">
                 <div class="w-10 h-10 bg-emerald-100 text-emerald-700 rounded-xl mx-auto flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
                     💳
                 </div>
                 <span class="text-sm font-semibold text-slate-700 block">Bayar Tagihan</span>
             </a>
-            <a href="{{ url('/siswa/layanan/pengajuan') }}" class="p-4 rounded-xl border border-slate-100 hover:border-emerald-300 hover:bg-emerald-50/40 transition-all text-center group">
-                <div class="w-10 h-10 bg-teal-100 text-teal-700 rounded-xl mx-auto flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
-                    📄
-                </div>
-                <span class="text-sm font-semibold text-slate-700 block">Ajukan Surat</span>
-            </a>
-            <a href="#" class="p-4 rounded-xl border border-slate-100 hover:border-amber-300 hover:bg-amber-50/40 transition-all text-center group">
-                <div class="w-10 h-10 bg-amber-100 text-amber-700 rounded-xl mx-auto flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
-                    🤖
-                </div>
-                <span class="text-sm font-semibold text-slate-700 block">Chatbot Bantuan</span>
-            </a>
-            <a href="https://wa.me/6281234567890?text=Halo%20Bendahara,%20saya%20ingin%20bertanya%20mengenai%20pembayaran%20sekolah." target="_blank" class="p-4 rounded-xl border border-slate-100 hover:border-emerald-300 hover:bg-emerald-50/40 transition-all text-center group">
+            <a href="https://wa.me/6281234567890?text=Halo%20Bendahara,%20saya%20ingin%20bertanya%20mengenai%20pembayaran%20sekolah." target="_blank" class="flex-1 basis-32 max-w-56 p-4 rounded-xl border border-slate-100 hover:border-emerald-300 hover:bg-emerald-50/40 transition-all text-center group">
                 <div class="w-10 h-10 bg-green-100 text-green-700 rounded-xl mx-auto flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
                     💬
                 </div>
                 <span class="text-sm font-semibold text-slate-700 block">Hubungi Bendahara</span>
+            </a>
+            <a href="{{ route('siswa.kontak.index') }}" class="flex-1 basis-32 max-w-56 p-4 rounded-xl border border-slate-100 hover:border-emerald-300 hover:bg-emerald-50/40 transition-all text-center group">
+                <div class="w-10 h-10 bg-emerald-100 text-emerald-700 rounded-xl mx-auto flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                    ❓
+                </div>
+                <span class="text-sm font-semibold text-slate-700 block">Pusat Bantuan</span>
             </a>
         </div>
     </div>

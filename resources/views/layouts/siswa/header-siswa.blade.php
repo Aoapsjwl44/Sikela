@@ -55,7 +55,7 @@
                             <span class="mt-1 block text-xs leading-relaxed text-stone-500">Batas pembayaran 10 Desember 2026. Cek rincian tagihanmu.</span>
                         </span>
                     </a>
-                    <a href="{{ route('siswa.layanan.status') }}" @click="open = false" class="flex gap-3 p-4 hover:bg-emerald-50/60 transition-colors">
+                    <a href="{{ route('siswa.kontak.index') }}" @click="open = false" class="flex gap-3 p-4 hover:bg-emerald-50/60 transition-colors">
                         <span class="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-600"></span>
                         <span>
                             <span class="block text-sm font-semibold text-stone-800">Pengajuan layanan TU</span>

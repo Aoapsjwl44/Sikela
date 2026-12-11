@@ -200,6 +200,17 @@ class ChatbotController extends Controller
             }
         }
 
+        $messageTokens = explode(' ', $normalizedMessage);
+
+        if (in_array('assalamualaikum', $messageTokens, true)
+            || str_contains(' ' . $normalizedMessage . ' ', ' assalamu alaikum ')) {
+            return 'Waalaikumsalam! Ada yang bisa saya bantu seputar tagihan atau layanan keuangan sekolah?';
+        }
+
+        if (array_intersect(['halo', 'hai', 'hi', 'hello'], $messageTokens)) {
+            return 'Halo! Ada yang bisa saya bantu seputar tagihan atau layanan keuangan sekolah?';
+        }
+
         $messageTokens = $this->expandTokens($this->tokens($normalizedMessage));
         $bestScore = 0;
         $bestAnswer = null;

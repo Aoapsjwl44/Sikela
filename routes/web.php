@@ -8,7 +8,8 @@ use App\Http\Controllers\Siswa\{
     PembayaranController,
     LayananController,
     PengaduanController,
-    ProfilController
+    ProfilController,
+    KontakController
 };
 use Illuminate\Support\Facades\Route;
 
@@ -33,14 +34,7 @@ Route::middleware(['auth'])->group(function () {
 Route::prefix('siswa')
     ->name('siswa.')
     ->group(function () {
-        Route::get('/riwayat', [PembayaranController::class, 'index'])->name('pembayaran.riwayat');
         Route::get('/profil', [ProfilController::class, 'index'])->name('profil.index');
-        
-        // Tambahkan route untuk halaman pengajuan layanan dan status layanan
-        Route::prefix('layanan')->name('layanan.')->group(function () {
-            Route::get('/pengajuan', [LayananController::class, 'pengajuan'])->name('pengajuan');
-            Route::get('/status', [LayananController::class, 'status'])->name('status');
-        });
 
         // tambahkan route tagihan
         Route::prefix('tagihan')->name('tagihan.')->group(function () {
@@ -49,11 +43,10 @@ Route::prefix('siswa')
             Route::post('/store', [TagihanController::class, 'store'])->name('store');
         });
 
+        Route::get ('/kontak', [KontakController::class, 'index'])->name('kontak.index');
+
         // route pembayaran
         Route::get('/pembayaran', [PembayaranController::class, 'index'])->name('pembayaran.index');
-
-        // route pengaduan
-        Route::get('/pengaduan', [PengaduanController::class, 'index'])->name('pengaduan.index');
 
         });
 

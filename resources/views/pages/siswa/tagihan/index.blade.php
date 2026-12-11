@@ -38,7 +38,7 @@
                 <h2 class="font-bold text-slate-800">Rincian Tagihan</h2>
                 <p class="mt-1 text-xs text-slate-500">Daftar tagihan dan status pembayarannya.</p>
             </div>
-            <a href="{{ route('siswa.pembayaran.riwayat') }}" class="text-sm font-semibold text-emerald-700 hover:text-emerald-800">
+            <a href="{{ route('siswa.pembayaran.index') }}" class="text-sm font-semibold text-emerald-700 hover:text-emerald-800">
                 Lihat riwayat pembayaran
             </a>
         </div>
