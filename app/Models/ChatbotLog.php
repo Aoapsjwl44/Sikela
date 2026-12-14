@@ -14,11 +14,26 @@ class ChatbotLog extends Model
 
     protected $fillable = [
         'user_id',
-        'konteks',
+        'bot_type',
         'pesan_user',
         'balasan_bot',
+        'konteks',
+        'status',
+        'waktu_respon',
+        'metadata',
     ];
 
+<<<<<<< Updated upstream
+=======
+    protected function casts(): array
+    {
+        return [
+            'metadata' => 'array',
+            'waktu_respon' => 'integer',
+        ];
+    }
+
+>>>>>>> Stashed changes
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');

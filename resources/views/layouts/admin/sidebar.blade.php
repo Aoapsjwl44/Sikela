@@ -45,7 +45,7 @@
             <!-- Data Master -->
             <div>
                 @php
-                    $isMasterActive = request()->routeIs('admin.siswa.*') || request()->routeIs('admin.guru.*') || request()->routeIs('admin.kelas.*');
+                    $isMasterActive = request()->routeIs('admin.tahun-ajaran.*') || request()->routeIs('admin.kelas.*') || request()->routeIs('admin.siswa.*') || request()->routeIs('admin.guru.*');
                 @endphp
                 <button type="button" aria-expanded="{{ $isMasterActive ? 'true' : 'false' }}" data-sidebar-menu="menu-master" class="sidebar-menu-toggle group flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium text-emerald-100/90 transition-all hover:bg-emerald-800/60 hover:text-white">
                     <span class="flex items-center gap-3 truncate">
@@ -59,32 +59,23 @@
                     </svg>
                 </button>
                 <div id="menu-master" class="sidebar-submenu mt-1 space-y-0.5 border-l border-emerald-700/60 ml-6 pl-3 {{ $isMasterActive ? '' : 'hidden' }}">
+                    <a href="{{ route('admin.tahun-ajaran.index') }}" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium transition {{ request()->routeIs('admin.tahun-ajaran.*') ? 'bg-emerald-800/80 text-white font-semibold' : 'text-emerald-200/85 hover:bg-emerald-800/50 hover:text-white' }}">Tahun Ajaran</a>
+                    <a href="{{ route('admin.kelas.index') }}" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium transition {{ request()->routeIs('admin.kelas.*') ? 'bg-emerald-800/80 text-white font-semibold' : 'text-emerald-200/85 hover:bg-emerald-800/50 hover:text-white' }}">Data Kelas</a>
                     <a href="{{ route('admin.siswa.index') }}" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium transition {{ request()->routeIs('admin.siswa.*') ? 'bg-emerald-800/80 text-white font-semibold' : 'text-emerald-200/85 hover:bg-emerald-800/50 hover:text-white' }}">Data Siswa</a>
                     <a href="{{ route('admin.guru.index') }}" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium transition {{ request()->routeIs('admin.guru.*') ? 'bg-emerald-800/80 text-white font-semibold' : 'text-emerald-200/85 hover:bg-emerald-800/50 hover:text-white' }}">Data Guru</a>
-                    <a href="{{ route('admin.kelas.index') }}" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium transition {{ request()->routeIs('admin.kelas.*') ? 'bg-emerald-800/80 text-white font-semibold' : 'text-emerald-200/85 hover:bg-emerald-800/50 hover:text-white' }}">Data Kelas</a>
                 </div>
             </div>
 
-            <!-- Manajemen Pengguna (Disesuaikan: Role/Hak Akses & Persetujuan Akun Dihilangkan, Aktivitas Pengguna Ditambahkan) -->
+            <!-- Manajemen Pengguna -->
             <div>
-                @php
-                    $isUsersActive = request()->routeIs('admin.users.*') || request()->routeIs('admin.pengguna.*');
-                @endphp
-                <button type="button" aria-expanded="{{ $isUsersActive ? 'true' : 'false' }}" data-sidebar-menu="menu-users" class="sidebar-menu-toggle group flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium text-emerald-100/90 transition-all hover:bg-emerald-800/60 hover:text-white">
+                <a href="{{ route('admin.pengguna.index') }}" class="sidebar-direct-link group flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all {{ request()->routeIs('admin.pengguna.*') ? 'bg-white text-emerald-950 shadow-md shadow-emerald-950/30 font-semibold' : 'text-emerald-100/90 hover:bg-emerald-800/60 hover:text-white' }}">
                     <span class="flex items-center gap-3 truncate">
-                        <svg class="h-5 w-5 shrink-0 text-emerald-300 group-hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <svg class="h-5 w-5 shrink-0 {{ request()->routeIs('admin.pengguna.*') ? 'text-emerald-600' : 'text-emerald-300 group-hover:text-white' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path>
                         </svg>
                         <span class="truncate">Manajemen Pengguna</span>
                     </span>
-                    <svg class="sidebar-chevron h-4 w-4 shrink-0 text-emerald-300/80 transition-transform duration-200 {{ $isUsersActive ? 'rotate-180' : '' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
-                    </svg>
-                </button>
-                <div id="menu-users" class="sidebar-submenu mt-1 space-y-0.5 border-l border-emerald-700/60 ml-6 pl-3 {{ $isUsersActive ? '' : 'hidden' }}">
-                    <a href="#" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium text-emerald-200/85 transition hover:bg-emerald-800/50 hover:text-white">Data Pengguna</a>
-                    <a href="#" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium text-emerald-200/85 transition hover:bg-emerald-800/50 hover:text-white">Aktivitas Pengguna</a>
-                </div>
+                </a>
             </div>
         </div>
 
@@ -94,25 +85,26 @@
                 Keuangan
             </p>
 
-            <!-- Manajemen Keuangan (Disesuaikan untuk Admin) -->
+            <!-- Monitoring Keuangan -->
             <div>
                 @php
-                    $isFinanceActive = request()->routeIs('admin.keuangan.*') || request()->routeIs('admin.finance.*');
+                    $isFinanceActive = request()->routeIs('admin.keuangan.*') || request()->routeIs('admin.jenis-pembayaran.*') || request()->routeIs('admin.tunggakan.*') || request()->routeIs('admin.transaksi.*');
                 @endphp
                 <button type="button" aria-expanded="{{ $isFinanceActive ? 'true' : 'false' }}" data-sidebar-menu="menu-finance" class="sidebar-menu-toggle group flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium text-emerald-100/90 transition-all hover:bg-emerald-800/60 hover:text-white">
                     <span class="flex items-center gap-3 truncate">
                         <svg class="h-5 w-5 shrink-0 text-emerald-300 group-hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                         </svg>
-                        <span class="truncate">Manajemen Keuangan</span>
+                        <span class="truncate">Monitoring Keuangan</span>
                     </span>
                     <svg class="sidebar-chevron h-4 w-4 shrink-0 text-emerald-300/80 transition-transform duration-200 {{ $isFinanceActive ? 'rotate-180' : '' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
                     </svg>
                 </button>
                 <div id="menu-finance" class="sidebar-submenu mt-1 space-y-0.5 border-l border-emerald-700/60 ml-6 pl-3 {{ $isFinanceActive ? '' : 'hidden' }}">
-                    <a href="#" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium text-emerald-200/85 transition hover:bg-emerald-800/50 hover:text-white">Data Tunggakan</a>
-                    <a href="#" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium text-emerald-200/85 transition hover:bg-emerald-800/50 hover:text-white">Riwayat Transaksi</a>
+                    <a href="{{ route('admin.jenis-pembayaran.index') }}" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium transition {{ request()->routeIs('admin.jenis-pembayaran.*') ? 'bg-emerald-800/80 text-white font-semibold' : 'text-emerald-200/85 hover:bg-emerald-800/50 hover:text-white' }}">Jenis Pembayaran &amp; Tarif</a>
+                    <a href="{{ route('admin.tunggakan.index') }}" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium transition {{ request()->routeIs('admin.tunggakan.*') ? 'bg-emerald-800/80 text-white font-semibold' : 'text-emerald-200/85 hover:bg-emerald-800/50 hover:text-white' }}">Data Tunggakan</a>
+                    <a href="{{ route('admin.transaksi.index') }}" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium transition {{ request()->routeIs('admin.transaksi.*') ? 'bg-emerald-800/80 text-white font-semibold' : 'text-emerald-200/85 hover:bg-emerald-800/50 hover:text-white' }}">Riwayat Transaksi</a>
                 </div>
             </div>
         </div>
@@ -123,10 +115,44 @@
                 Layanan
             </p>
 
+            <!-- Pengumuman -->
+            <div>
+                <a href="{{ route('admin.pengumuman.index') }}" class="sidebar-direct-link group flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all {{ request()->routeIs('admin.pengumuman.*') ? 'bg-white text-emerald-950 shadow-md shadow-emerald-950/30 font-semibold' : 'text-emerald-100/90 hover:bg-emerald-800/60 hover:text-white' }}">
+                    <span class="flex items-center gap-3 truncate">
+                        <svg class="h-5 w-5 shrink-0 {{ request()->routeIs('admin.pengumuman.*') ? 'text-emerald-600' : 'text-emerald-300 group-hover:text-white' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path>
+                        </svg>
+                        <span class="truncate">Pengumuman</span>
+                    </span>
+                </a>
+            </div>
+
+            <!-- Landing Page & Kontak -->
+            <div>
+                @php
+                    $isLandingActive = request()->routeIs('admin.landing-page.*') || request()->routeIs('admin.kontak-wa.*');
+                @endphp
+                <button type="button" aria-expanded="{{ $isLandingActive ? 'true' : 'false' }}" data-sidebar-menu="menu-landing" class="sidebar-menu-toggle group flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium text-emerald-100/90 transition-all hover:bg-emerald-800/60 hover:text-white">
+                    <span class="flex items-center gap-3 truncate">
+                        <svg class="h-5 w-5 shrink-0 text-emerald-300 group-hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path>
+                        </svg>
+                        <span class="truncate">Landing Page &amp; Kontak</span>
+                    </span>
+                    <svg class="sidebar-chevron h-4 w-4 shrink-0 text-emerald-300/80 transition-transform duration-200 {{ $isLandingActive ? 'rotate-180' : '' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                </button>
+                <div id="menu-landing" class="sidebar-submenu mt-1 space-y-0.5 border-l border-emerald-700/60 ml-6 pl-3 {{ $isLandingActive ? '' : 'hidden' }}">
+                    <a href="{{ route('admin.landing-page.index') }}" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium transition {{ request()->routeIs('admin.landing-page.*') ? 'bg-emerald-800/80 text-white font-semibold' : 'text-emerald-200/85 hover:bg-emerald-800/50 hover:text-white' }}">Konten Landing Page</a>
+                    <a href="{{ route('admin.kontak-wa.index') }}" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium transition {{ request()->routeIs('admin.kontak-wa.*') ? 'bg-emerald-800/80 text-white font-semibold' : 'text-emerald-200/85 hover:bg-emerald-800/50 hover:text-white' }}">Kontak & Pesan Masuk</a>
+                </div>
+            </div>
+
             <!-- Layanan Chatbot -->
             <div>
                 @php
-                    $isChatbotActive = request()->routeIs('admin.chatbot_umum.*') || request()->routeIs('admin.chatbot.*') || request()->routeIs('admin.chatbot_ringkas.*');
+                    $isChatbotActive = request()->routeIs('admin.chatbot.umum') || request()->routeIs('admin.chatbot.keuangan*') || request()->routeIs('admin.chatbot_umum.*');
                 @endphp
                 <button type="button" aria-expanded="{{ $isChatbotActive ? 'true' : 'false' }}" data-sidebar-menu="menu-chatbot" class="sidebar-menu-toggle group flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium text-emerald-100/90 transition-all hover:bg-emerald-800/60 hover:text-white">
                     <span class="flex items-center gap-3 truncate">
@@ -140,39 +166,12 @@
                     </svg>
                 </button>
                 <div id="menu-chatbot" class="sidebar-submenu mt-1 space-y-0.5 border-l border-emerald-700/60 ml-6 pl-3 {{ $isChatbotActive ? '' : 'hidden' }}">
-                    <a href="{{ route('admin.chatbot_umum.index') }}" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium transition {{ request()->routeIs('admin.chatbot_umum.*') ? 'bg-emerald-800/80 text-white font-semibold' : 'text-emerald-200/85 hover:bg-emerald-800/50 hover:text-white' }}">Chatbot Informasi Umum</a>
-                    <a href="{{ route('admin.chatbot_ringkas.index') }}" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium transition {{ request()->routeIs('admin.chatbot_ringkas.*') ? 'bg-emerald-800/80 text-white font-semibold' : 'text-emerald-200/85 hover:bg-emerald-800/50 hover:text-white' }}">Chatbot Ringkas</a>
-                    <a href="#" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium text-emerald-200/85 transition hover:bg-emerald-800/50 hover:text-white">Chatbot Keuangan Siswa</a>
-                    <a href="#" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium text-emerald-200/85 transition hover:bg-emerald-800/50 hover:text-white">Manajemen FAQ</a>
-                    <a href="#" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium text-emerald-200/85 transition hover:bg-emerald-800/50 hover:text-white">Kategori &amp; Variasi Pertanyaan</a>
-                    <a href="#" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium text-emerald-200/85 transition hover:bg-emerald-800/50 hover:text-white">Basis Pengetahuan</a>
-                    <a href="#" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium text-emerald-200/85 transition hover:bg-emerald-800/50 hover:text-white">Pertanyaan Belum Terjawab</a>
-                    <a href="#" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium text-emerald-200/85 transition hover:bg-emerald-800/50 hover:text-white">Riwayat Percakapan</a>
-                    <a href="{{ route('admin.chatbot_ringkas.index') }}" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium transition {{ request()->routeIs('admin.chatbot_ringkas.*') ? 'bg-emerald-800/80 text-white font-semibold' : 'text-emerald-200/85 hover:bg-emerald-800/50 hover:text-white' }}">Statistik Chatbot</a>
+                    <a href="{{ route('admin.chatbot.umum') }}" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium transition {{ request()->routeIs('admin.chatbot.umum') || request()->routeIs('admin.chatbot_umum.*') ? 'bg-emerald-800/80 text-white font-semibold' : 'text-emerald-200/85 hover:bg-emerald-800/50 hover:text-white' }}">Pengaturan Chatbot Umum</a>
+                    <a href="{{ route('admin.chatbot.keuangan') }}" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium transition {{ request()->routeIs('admin.chatbot.keuangan*') ? 'bg-emerald-800/80 text-white font-semibold' : 'text-emerald-200/85 hover:bg-emerald-800/50 hover:text-white' }}">Pengaturan Chatbot Keuangan</a>
                 </div>
             </div>
 
-            <!-- Manajemen Notifikasi -->
-            <div>
-                @php
-                    $isNotifActive = request()->routeIs('admin.notifications.*') || request()->routeIs('admin.notifikasi.*');
-                @endphp
-                <button type="button" aria-expanded="{{ $isNotifActive ? 'true' : 'false' }}" data-sidebar-menu="menu-notifications" class="sidebar-menu-toggle group flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium text-emerald-100/90 transition-all hover:bg-emerald-800/60 hover:text-white">
-                    <span class="flex items-center gap-3 truncate">
-                        <svg class="h-5 w-5 shrink-0 text-emerald-300 group-hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
-                        </svg>
-                        <span class="truncate">Manajemen Notifikasi</span>
-                    </span>
-                    <svg class="sidebar-chevron h-4 w-4 shrink-0 text-emerald-300/80 transition-transform duration-200 {{ $isNotifActive ? 'rotate-180' : '' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
-                    </svg>
-                </button>
-                <div id="menu-notifications" class="sidebar-submenu mt-1 space-y-0.5 border-l border-emerald-700/60 ml-6 pl-3 {{ $isNotifActive ? '' : 'hidden' }}">
-                    <a href="#" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium text-emerald-200/85 transition hover:bg-emerald-800/50 hover:text-white">Notifikasi</a>
-                    <a href="#" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium text-emerald-200/85 transition hover:bg-emerald-800/50 hover:text-white">Pengaturan Notifikasi Otomatis</a>
-                </div>
-            </div>
+
         </div>
 
         <!-- SISTEM DAN ADMINISTRASI -->
@@ -198,16 +197,13 @@
                     </svg>
                 </button>
                 <div id="menu-reports" class="sidebar-submenu mt-1 space-y-0.5 border-l border-emerald-700/60 ml-6 pl-3 {{ $isReportsActive ? '' : 'hidden' }}">
-                    <a href="#" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium text-emerald-200/85 transition hover:bg-emerald-800/50 hover:text-white">Laporan Keuangan</a>
-                    <a href="#" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium text-emerald-200/85 transition hover:bg-emerald-800/50 hover:text-white">Laporan Tunggakan</a>
-                    <a href="#" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium text-emerald-200/85 transition hover:bg-emerald-800/50 hover:text-white">Laporan Data Siswa</a>
-                    <a href="#" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium text-emerald-200/85 transition hover:bg-emerald-800/50 hover:text-white">Laporan Data Guru</a>
-                    <a href="#" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium text-emerald-200/85 transition hover:bg-emerald-800/50 hover:text-white">Laporan Chatbot</a>
-                    <a href="#" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium text-emerald-200/85 transition hover:bg-emerald-800/50 hover:text-white">Laporan Notifikasi</a>
+                    <a href="{{ route('admin.laporan.keuangan') }}" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium transition {{ request()->routeIs('admin.laporan.keuangan') ? 'bg-emerald-800/80 text-white font-semibold' : 'text-emerald-200/85 hover:bg-emerald-800/50 hover:text-white' }}">Laporan Keuangan</a>
+                    <a href="{{ route('admin.laporan.tunggakan') }}" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium transition {{ request()->routeIs('admin.laporan.tunggakan') ? 'bg-emerald-800/80 text-white font-semibold' : 'text-emerald-200/85 hover:bg-emerald-800/50 hover:text-white' }}">Laporan Tunggakan</a>
+                    <a href="{{ route('admin.laporan.siswa') }}" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium transition {{ request()->routeIs('admin.laporan.siswa') ? 'bg-emerald-800/80 text-white font-semibold' : 'text-emerald-200/85 hover:bg-emerald-800/50 hover:text-white' }}">Laporan Data Siswa</a>
                 </div>
             </div>
 
-            <!-- Log Aktivitas -->
+            <!-- Log Aktivitas (Audit Log) -->
             <div>
                 @php
                     $isLogsActive = request()->routeIs('admin.logs.*') || request()->routeIs('admin.aktivitas.*');
@@ -224,39 +220,15 @@
                     </svg>
                 </button>
                 <div id="menu-logs" class="sidebar-submenu mt-1 space-y-0.5 border-l border-emerald-700/60 ml-6 pl-3 {{ $isLogsActive ? '' : 'hidden' }}">
-                    <a href="#" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium text-emerald-200/85 transition hover:bg-emerald-800/50 hover:text-white">Semua Aktivitas</a>
-                    <a href="#" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium text-emerald-200/85 transition hover:bg-emerald-800/50 hover:text-white">Aktivitas Pengguna</a>
-                    <a href="#" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium text-emerald-200/85 transition hover:bg-emerald-800/50 hover:text-white">Aktivitas Keuangan</a>
-                    <a href="#" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium text-emerald-200/85 transition hover:bg-emerald-800/50 hover:text-white">Aktivitas Data Master</a>
-                    <a href="#" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium text-emerald-200/85 transition hover:bg-emerald-800/50 hover:text-white">Aktivitas Chatbot</a>
+                    <a href="{{ route('admin.aktivitas.index') }}" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium transition {{ request()->routeIs('admin.aktivitas.index') ? 'bg-emerald-800/80 text-white font-semibold' : 'text-emerald-200/85 hover:bg-emerald-800/50 hover:text-white' }}">Semua Aktivitas</a>
+                    <a href="{{ route('admin.aktivitas.pengguna') }}" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium transition {{ request()->routeIs('admin.aktivitas.pengguna') ? 'bg-emerald-800/80 text-white font-semibold' : 'text-emerald-200/85 hover:bg-emerald-800/50 hover:text-white' }}">Aktivitas Pengguna</a>
+                    <a href="{{ route('admin.aktivitas.keuangan') }}" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium transition {{ request()->routeIs('admin.aktivitas.keuangan') ? 'bg-emerald-800/80 text-white font-semibold' : 'text-emerald-200/85 hover:bg-emerald-800/50 hover:text-white' }}">Aktivitas Keuangan</a>
+                    <a href="{{ route('admin.aktivitas.master') }}" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium transition {{ request()->routeIs('admin.aktivitas.master') ? 'bg-emerald-800/80 text-white font-semibold' : 'text-emerald-200/85 hover:bg-emerald-800/50 hover:text-white' }}">Aktivitas Data Master</a>
+                    <a href="{{ route('admin.aktivitas.chatbot') }}" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium transition {{ request()->routeIs('admin.aktivitas.chatbot') ? 'bg-emerald-800/80 text-white font-semibold' : 'text-emerald-200/85 hover:bg-emerald-800/50 hover:text-white' }}">Aktivitas Chatbot</a>
                 </div>
             </div>
 
-            <!-- Pengaturan Sistem -->
-            <div>
-                @php
-                    $isSettingsActive = request()->routeIs('admin.settings.*') || request()->routeIs('admin.pengaturan.*');
-                @endphp
-                <button type="button" aria-expanded="{{ $isSettingsActive ? 'true' : 'false' }}" data-sidebar-menu="menu-settings" class="sidebar-menu-toggle group flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-medium text-emerald-100/90 transition-all hover:bg-emerald-800/60 hover:text-white">
-                    <span class="flex items-center gap-3 truncate">
-                        <svg class="h-5 w-5 shrink-0 text-emerald-300 group-hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
-                        </svg>
-                        <span class="truncate">Pengaturan Sistem</span>
-                    </span>
-                    <svg class="sidebar-chevron h-4 w-4 shrink-0 text-emerald-300/80 transition-transform duration-200 {{ $isSettingsActive ? 'rotate-180' : '' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
-                    </svg>
-                </button>
-                <div id="menu-settings" class="sidebar-submenu mt-1 space-y-0.5 border-l border-emerald-700/60 ml-6 pl-3 {{ $isSettingsActive ? '' : 'hidden' }}">
-                    <a href="#" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium text-emerald-200/85 transition hover:bg-emerald-800/50 hover:text-white">Identitas Sekolah</a>
-                    <a href="#" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium text-emerald-200/85 transition hover:bg-emerald-800/50 hover:text-white">Profil Aplikasi</a>
-                    <a href="#" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium text-emerald-200/85 transition hover:bg-emerald-800/50 hover:text-white">Pengaturan Keuangan</a>
-                    <a href="#" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium text-emerald-200/85 transition hover:bg-emerald-800/50 hover:text-white">Pengaturan Chatbot</a>
-                    <a href="#" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium text-emerald-200/85 transition hover:bg-emerald-800/50 hover:text-white">Keamanan Sistem</a>
-                    <a href="#" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-xs font-medium text-emerald-200/85 transition hover:bg-emerald-800/50 hover:text-white">Backup dan Pemulihan Data</a>
-                </div>
-            </div>
+
         </div>
     </nav>
 </aside>

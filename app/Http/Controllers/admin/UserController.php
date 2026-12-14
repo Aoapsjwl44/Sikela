@@ -1,0 +1,183 @@
+<?php
+
+namespace App\Http\Controllers\admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Services\ActivityLogService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
+
+class UserController extends Controller
+{
+    private function roleOptions(): array
+    {
+        return [
+            'admin' => 'Admin',
+            'bendahara' => 'Bendahara',
+            'petugas_keuangan' => 'Petugas Keuangan',
+            'siswa' => 'Siswa',
+        ];
+    }
+
+    public function index(Request $request)
+    {
+        $query = User::query()->with('siswa')->latest('id');
+
+        if ($request->filled('q')) {
+            $q = trim((string) $request->q);
+            $query->where(function ($sub) use ($q) {
+                $sub->where('name', 'like', "%{$q}%")
+                    ->orWhere('email', 'like', "%{$q}%")
+                    ->orWhere('username', 'like', "%{$q}%");
+            });
+        }
+
+        if ($request->filled('role')) {
+            $query->where('role', $request->role);
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $users = $query->get();
+        $roleOptions = $this->roleOptions();
+
+        $stats = [
+            'total' => User::count(),
+            'aktif' => User::where('status', 'aktif')->count(),
+            'nonaktif' => User::where('status', 'nonaktif')->count(),
+            'admin' => User::where('role', 'admin')->count(),
+        ];
+
+        return view('pages.admin.data_pengguna.index', compact('users', 'roleOptions', 'stats'));
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'username' => ['nullable', 'string', 'max:100', 'alpha_dash', Rule::unique('users', 'username')],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users', 'email')],
+            'role' => ['required', Rule::in(array_keys($this->roleOptions()))],
+            'status' => ['required', Rule::in(['aktif', 'nonaktif'])],
+            'password' => ['required', 'confirmed', Password::min(8)],
+        ]);
+
+        $createdUser = User::create([
+            'name' => $validated['name'],
+            'username' => $validated['username'] ?: null,
+            'email' => $validated['email'],
+            'role' => $validated['role'],
+            'status' => $validated['status'],
+            'password' => Hash::make($validated['password']),
+        ]);
+
+        app(ActivityLogService::class)->record(
+            'pengguna',
+            'create',
+            'Menambahkan akun pengguna '.$validated['name'].'.',
+            $createdUser,
+            ['role' => $validated['role'], 'status' => $validated['status']],
+            $request
+        );
+
+        return redirect()->route('admin.pengguna.index')->with('success', 'Akun pengguna berhasil dibuat.');
+    }
+
+    public function update(Request $request, User $user)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'username' => ['nullable', 'string', 'max:100', 'alpha_dash', Rule::unique('users', 'username')->ignore($user->id)],
+            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'role' => ['required', Rule::in(array_keys($this->roleOptions()))],
+            'status' => ['required', Rule::in(['aktif', 'nonaktif'])],
+            'password' => ['nullable', 'confirmed', Password::min(8)],
+        ]);
+
+        if (Auth::id() === $user->id && $validated['status'] !== 'aktif') {
+            return back()->withInput()->with('error', 'Anda tidak dapat menonaktifkan akun sendiri.');
+        }
+
+        if (Auth::id() === $user->id && $validated['role'] !== 'admin') {
+            return back()->withInput()->with('error', 'Anda tidak dapat mengubah peran akun sendiri dari admin.');
+        }
+
+        $data = [
+            'name' => $validated['name'],
+            'username' => $validated['username'] ?: null,
+            'email' => $validated['email'],
+            'role' => $validated['role'],
+            'status' => $validated['status'],
+        ];
+
+        if (! empty($validated['password'])) {
+            $data['password'] = Hash::make($validated['password']);
+        }
+
+        $user->update($data);
+
+        app(ActivityLogService::class)->record(
+            'pengguna',
+            'update',
+            'Memperbarui data akun pengguna '.$user->name.'.',
+            $user,
+            ['role' => $user->role, 'status' => $user->status, 'password_changed' => ! empty($validated['password'])],
+            $request
+        );
+
+        return redirect()->route('admin.pengguna.index')->with('success', 'Akun pengguna berhasil diperbarui.');
+    }
+
+    public function toggleStatus(User $user)
+    {
+        if (Auth::id() === $user->id) {
+            return back()->with('error', 'Anda tidak dapat menonaktifkan akun sendiri.');
+        }
+
+        $newStatus = $user->status === 'aktif' ? 'nonaktif' : 'aktif';
+        $user->update(['status' => $newStatus]);
+
+        app(ActivityLogService::class)->record(
+            'pengguna',
+            'update',
+            'Mengubah status akun '.$user->name.' menjadi '.$newStatus.'.',
+            $user,
+            ['status' => $newStatus],
+            request()
+        );
+
+        return redirect()->route('admin.pengguna.index')->with('success', 'Status akun pengguna berhasil diperbarui.');
+    }
+
+    public function destroy(User $user)
+    {
+        if (Auth::id() === $user->id) {
+            return back()->with('error', 'Anda tidak dapat menghapus akun sendiri.');
+        }
+
+        if ($user->role === 'admin' && User::where('role', 'admin')->count() <= 1) {
+            return back()->with('error', 'Akun administrator terakhir tidak dapat dihapus.');
+        }
+
+        $deletedName = $user->name;
+        $deletedMetadata = ['role' => $user->role, 'email' => $user->email];
+        $user->delete();
+
+        app(ActivityLogService::class)->record(
+            'pengguna',
+            'delete',
+            'Menghapus akun pengguna '.$deletedName.'.',
+            null,
+            $deletedMetadata,
+            request()
+        );
+
+        return redirect()->route('admin.pengguna.index')->with('success', 'Akun pengguna berhasil dihapus.');
+    }
+}

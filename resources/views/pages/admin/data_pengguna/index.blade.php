@@ -1,0 +1,397 @@
+@extends('layouts.admin.admin')
+
+@section('title', 'Daftar Akun Pengguna - SIKELA')
+
+@section('content')
+<main class="flex-1 space-y-6 px-4 py-6 pb-24 sm:px-6 lg:px-8">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+        <div class="flex items-start gap-4">
+            <div class="mt-1 hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100 sm:flex">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/>
+                </svg>
+            </div>
+            <div>
+                <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 font-label text-label-sm text-light-outline">
+                    <a href="{{ route('admin.dashboard') }}" class="hover:text-light-primary">Dashboard</a>
+                    <span>/</span><span>Manajemen Pengguna</span><span>/</span><span class="text-light-primary">Daftar Akun Pengguna</span>
+                </nav>
+                <h2 class="mt-1 font-headline text-headline-md tracking-tight text-light-on-surface">Daftar Akun Pengguna</h2>
+                <p class="mt-1 font-body text-body-sm text-light-outline">Kelola akun akses sistem, peran pengguna, dan status aktif dengan aman.</p>
+            </div>
+        </div>
+        <button type="button" onclick="openUserModal()" class="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 font-label text-label-md text-white shadow-sm shadow-emerald-900/10 transition hover:bg-emerald-800">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <span>Tambah Akun</span>
+        </button>
+    </div>
+
+    @if(session('success'))
+        <div class="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-emerald-800">
+            <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <p class="font-body text-body-sm">{{ session('success') }}</p>
+        </div>
+    @endif
+    @if(session('error'))
+        <div class="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50/80 px-4 py-3 text-red-700">
+            <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <p class="font-body text-body-sm">{{ session('error') }}</p>
+        </div>
+    @endif
+    @if($errors->any())
+        <div class="rounded-xl border border-red-200 bg-red-50/80 px-4 py-3 text-red-700">
+            <p class="font-label text-label-md">Periksa kembali input berikut:</p>
+            <ul class="mt-1 list-disc pl-5 font-body text-body-sm">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+        </div>
+    @endif
+
+    <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <article class="rounded-xl border border-light-outline-variant bg-white p-5 shadow-sm shadow-slate-200/40">
+            <p class="font-label text-label-md text-light-outline">Total Akun</p>
+            <p class="mt-3 font-headline text-headline-lg tracking-tight text-light-on-surface tabular-nums">{{ $stats['total'] }}</p>
+            <p class="mt-2 font-body text-body-sm text-light-outline">Seluruh akun terdaftar di sistem.</p>
+        </article>
+        <article class="rounded-xl border border-emerald-200/70 bg-emerald-50/40 p-5 shadow-sm shadow-emerald-100/40">
+            <p class="font-label text-label-md text-emerald-800/80">Akun Aktif</p>
+            <p class="mt-3 font-headline text-headline-lg tracking-tight text-emerald-950 tabular-nums">{{ $stats['aktif'] }}</p>
+            <p class="mt-2 font-body text-body-sm text-emerald-800/70">Dapat digunakan untuk masuk.</p>
+        </article>
+        <article class="rounded-xl border border-light-outline-variant bg-white p-5 shadow-sm shadow-slate-200/40">
+            <p class="font-label text-label-md text-light-outline">Akun Nonaktif</p>
+            <p class="mt-3 font-headline text-headline-lg tracking-tight text-light-on-surface tabular-nums">{{ $stats['nonaktif'] }}</p>
+            <p class="mt-2 font-body text-body-sm text-light-outline">Akses dinonaktifkan sementara.</p>
+        </article>
+        <article class="rounded-xl border border-light-outline-variant bg-white p-5 shadow-sm shadow-slate-200/40">
+            <p class="font-label text-label-md text-light-outline">Akun Admin</p>
+            <p class="mt-3 font-headline text-headline-lg tracking-tight text-light-on-surface tabular-nums">{{ $stats['admin'] }}</p>
+            <p class="mt-2 font-body text-body-sm text-light-outline">Pengelola akses administrasi.</p>
+        </article>
+    </section>
+
+    <section class="rounded-xl border border-light-outline-variant bg-white shadow-sm shadow-slate-200/40">
+        <div class="border-b border-light-outline-variant px-5 py-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h3 class="font-headline text-title-lg text-light-on-surface">Akun Pengguna</h3>
+                    <p class="mt-0.5 font-body text-body-sm text-light-outline">Cari akun, filter per peran/status, lalu kelola akses dari satu tempat.</p>
+                </div>
+                <div class="rounded-lg bg-slate-50 px-3 py-2 font-label text-label-sm text-light-outline ring-1 ring-slate-200">{{ $users->count() }} ditampilkan</div>
+            </div>
+
+            <form method="GET" action="{{ route('admin.pengguna.index') }}" class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-12">
+                <div class="md:col-span-5">
+                    <label class="relative block">
+                        <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        </span>
+                        <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari nama, email, atau username..." class="w-full rounded-lg border border-slate-300 py-2.5 pl-9 pr-3 font-body text-body-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                    </label>
+                </div>
+                <div class="md:col-span-3">
+                    <select name="role" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 font-body text-body-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                        <option value="">Semua Peran</option>
+                        @foreach($roleOptions as $value => $label)
+                            <option value="{{ $value }}" {{ request('role') === $value ? 'selected' : '' }}>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="md:col-span-2">
+                    <select name="status" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 font-body text-body-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                        <option value="">Semua Status</option>
+                        <option value="aktif" {{ request('status') === 'aktif' ? 'selected' : '' }}>Aktif</option>
+                        <option value="nonaktif" {{ request('status') === 'nonaktif' ? 'selected' : '' }}>Nonaktif</option>
+                    </select>
+                </div>
+                <div class="md:col-span-2 flex gap-2">
+                    <button type="submit" class="inline-flex flex-1 items-center justify-center rounded-lg bg-slate-900 px-3 py-2.5 font-label text-label-sm text-white hover:bg-slate-800">Filter</button>
+                    <a href="{{ route('admin.pengguna.index') }}" class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-label text-label-sm text-slate-700 hover:bg-slate-50">Reset</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[980px] border-collapse text-left">
+                <thead>
+                    <tr class="border-b border-light-outline-variant bg-slate-50/80 font-label text-label-sm uppercase tracking-[0.06em] text-light-outline">
+                        <th class="px-5 py-3.5">Pengguna</th>
+                        <th class="px-5 py-3.5">Kontak / Username</th>
+                        <th class="px-5 py-3.5">Peran</th>
+                        <th class="px-5 py-3.5">Status</th>
+                        <th class="px-5 py-3.5">Relasi</th>
+                        <th class="px-5 py-3.5">Aktivitas</th>
+                        <th class="px-5 py-3.5 text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant font-body text-body-sm">
+                    @forelse($users as $u)
+                    @php
+                        $isSelf = auth()->id() === $u->id;
+                        $roleLabel = $roleOptions[$u->role] ?? ucfirst(str_replace('_',' ', (string) $u->role));
+                        $statusAktif = ($u->status ?? 'aktif') === 'aktif';
+                    @endphp
+                    <tr class="align-top transition hover:bg-slate-50/70">
+                        <td class="px-5 py-4">
+                            <div class="flex items-start gap-3">
+                                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 font-label text-label-sm font-semibold text-emerald-800 ring-1 ring-emerald-100">
+                                    {{ strtoupper(mb_substr($u->name ?? 'U', 0, 1)) }}
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <p class="font-medium text-light-on-surface">{{ $u->name }}</p>
+                                        @if($isSelf)
+                                            <span class="rounded-md bg-slate-100 px-2 py-0.5 font-label text-[11px] text-slate-600 ring-1 ring-slate-200">Akun Anda</span>
+                                        @endif
+                                    </div>
+                                    <p class="mt-0.5 text-xs text-light-outline">ID #{{ $u->id }} ? dibuat {{ optional($u->created_at)->format('d M Y') ?? '-' }}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-5 py-4">
+                            <p class="text-slate-800">{{ $u->email }}</p>
+                            <p class="mt-0.5 text-xs text-light-outline">{{ $u->username ? '@'.$u->username : 'Username belum diatur' }}</p>
+                        </td>
+                        <td class="px-5 py-4">
+                            <span class="inline-flex rounded-full bg-slate-100 px-2.5 py-1 font-label text-label-sm text-slate-700 ring-1 ring-slate-200">{{ $roleLabel }}</span>
+                        </td>
+                        <td class="px-5 py-4">
+                            <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-label text-label-sm {{ $statusAktif ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : 'bg-slate-100 text-slate-600 ring-1 ring-slate-200' }}">
+                                <span class="h-1.5 w-1.5 rounded-full {{ $statusAktif ? 'bg-emerald-500' : 'bg-slate-400' }}"></span>
+                                {{ $statusAktif ? 'Aktif' : 'Nonaktif' }}
+                            </span>
+                        </td>
+                        <td class="px-5 py-4 text-light-outline">
+                            @if($u->siswa)
+                                <p class="text-slate-700">Siswa: {{ $u->siswa->nama_lengkap ?? '-' }}</p>
+                                <p class="mt-0.5 text-xs">NIS {{ $u->siswa->NIS ?? '-' }}</p>
+                            @else
+                                <span>-</span>
+                            @endif
+                        </td>
+                        <td class="px-5 py-4 text-light-outline">
+                            <p>{{ $u->last_login_at ? $u->last_login_at->format('d M Y, H:i') : 'Belum ada login' }}</p>
+                        </td>
+                        <td class="px-5 py-4">
+                            <div class="flex items-center justify-end gap-2">
+                                <button type="button" onclick='openUserModal(@json($u))' title="Edit akun" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700">
+                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
+                                </button>
+                                @if(!$isSelf)
+                                @php
+                                    $isLastAdmin = $u->role === 'admin' && $stats['admin'] <= 1;
+                                @endphp
+                                <button type="button"
+                                        data-user-id="{{ $u->id }}"
+                                        data-user-name="{{ $u->name }}"
+                                        data-user-email="{{ $u->email }}"
+                                        onclick="openDeleteModal(this)"
+                                        title="{{ $isLastAdmin ? 'Akun administrator terakhir tidak dapat dihapus' : 'Hapus akun' }}"
+                                        aria-label="Hapus akun {{ $u->name }}"
+                                        @disabled($isLastAdmin)
+                                        class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-slate-200 disabled:hover:bg-white disabled:hover:text-slate-600">
+                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                                </button>
+                                <form action="{{ route('admin.pengguna.toggle-status', $u) }}" method="POST" class="inline-block" onsubmit="return confirm('{{ $statusAktif ? 'Nonaktifkan akun ini?' : 'Aktifkan kembali akun ini?' }}')">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" title="{{ $statusAktif ? 'Nonaktifkan' : 'Aktifkan' }}" class="inline-flex h-9 items-center justify-center rounded-lg border border-slate-200 bg-white px-3 font-label text-label-sm text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-800">
+                                        {{ $statusAktif ? 'Nonaktifkan' : 'Aktifkan' }}
+                                    </button>
+                                </form>
+                                @endif
+                            </div>
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="7" class="px-5 py-14 text-center">
+                            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+                                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0z"/></svg>
+                            </div>
+                            <p class="mt-4 font-label text-label-lg text-light-on-surface">Belum ada akun yang cocok</p>
+                            <p class="mt-1 font-body text-body-sm text-light-outline">Coba ubah filter, atau tambahkan akun pengguna baru.</p>
+                        </td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<!-- Modal Tambah/Edit Akun -->
+<div id="modal-user" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]">
+    <div class="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/10">
+        <div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
+            <div>
+                <p class="font-label text-label-sm uppercase tracking-[0.08em] text-emerald-700">Manajemen Pengguna</p>
+                <h3 id="modal-user-title" class="mt-1 font-headline text-headline-sm text-light-on-surface">Tambah Akun Pengguna</h3>
+                <p id="modal-user-subtitle" class="mt-1 font-body text-body-sm text-light-outline">Buat akun baru dengan peran dan status yang sesuai.</p>
+            </div>
+            <button type="button" onclick="closeUserModal()" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700"><svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
+        </div>
+
+        <form id="form-user" method="POST" action="{{ route('admin.pengguna.store') }}" class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            @csrf
+            <input type="hidden" name="_method" id="form-user-method" value="POST">
+            <input type="hidden" name="user_id" id="form-user-id" value="">
+
+            <div id="form-user-errors" class="hidden sm:col-span-2 rounded-lg border border-red-200 bg-red-50/80 px-4 py-3 text-red-700">
+                <p class="font-label text-label-sm">Periksa kembali input berikut:</p>
+                <ul id="form-user-errors-list" class="mt-1 list-disc space-y-0.5 pl-5 font-body text-body-sm"></ul>
+            </div>
+
+            <div class="sm:col-span-2">
+                <label class="block font-label text-label-sm text-light-on-surface">Nama Lengkap <span class="text-red-500">*</span></label>
+                <input type="text" name="name" id="u-name" required class="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 font-body text-body-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15" placeholder="Nama pengguna">
+            </div>
+            <div>
+                <label class="block font-label text-label-sm text-light-on-surface">Email <span class="text-red-500">*</span></label>
+                <input type="email" name="email" id="u-email" required class="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 font-body text-body-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15" placeholder="nama@sekolah.sch.id">
+            </div>
+            <div>
+                <label class="block font-label text-label-sm text-light-on-surface">Username</label>
+                <input type="text" name="username" id="u-username" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 font-body text-body-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15" placeholder="Opsional (huruf/angka/underscore)">
+            </div>
+            <div>
+                <label class="block font-label text-label-sm text-light-on-surface">Peran <span class="text-red-500">*</span></label>
+                <select name="role" id="u-role" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 font-body text-body-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                    @foreach($roleOptions as $value => $label)
+                        <option value="{{ $value }}">{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="block font-label text-label-sm text-light-on-surface">Status <span class="text-red-500">*</span></label>
+                <select name="status" id="u-status" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 font-body text-body-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                    <option value="aktif">Aktif</option>
+                    <option value="nonaktif">Nonaktif</option>
+                </select>
+            </div>
+            <div>
+                <label class="block font-label text-label-sm text-light-on-surface">Password <span id="u-password-required" class="text-red-500">*</span></label>
+                <input type="password" name="password" id="u-password" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 font-body text-body-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15" placeholder="Minimal 8 karakter">
+                <p id="u-password-hint" class="mt-1 text-xs text-light-outline">Wajib saat membuat akun baru.</p>
+            </div>
+            <div>
+                <label class="block font-label text-label-sm text-light-on-surface">Konfirmasi Password <span id="u-password-confirm-required" class="text-red-500">*</span></label>
+                <input type="password" name="password_confirmation" id="u-password-confirmation" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 font-body text-body-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15" placeholder="Ulangi password">
+            </div>
+
+            <div class="sm:col-span-2 flex justify-end gap-3 border-t border-slate-200 pt-4">
+                <button type="button" onclick="closeUserModal()" class="rounded-lg border border-slate-300 bg-white px-4 py-2.5 font-label text-label-md text-slate-700 hover:bg-slate-50">Batal</button>
+                <button type="submit" class="rounded-lg bg-emerald-700 px-4 py-2.5 font-label text-label-md text-white shadow-sm shadow-emerald-900/10 hover:bg-emerald-800">Simpan Akun</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Konfirmasi Hapus Akun -->
+<div id="modal-delete" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]">
+    <div class="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl shadow-slate-900/10">
+        <div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
+            <div>
+                <p class="font-label text-label-sm uppercase tracking-[0.08em] text-red-600">Keamanan Akun</p>
+                <h3 class="mt-1 font-headline text-headline-sm text-light-on-surface">Hapus Pengguna?</h3>
+                <p class="mt-1 font-body text-body-sm text-light-outline">Tindakan ini akan menghapus akses akun pengguna.</p>
+            </div>
+            <button type="button" onclick="closeDeleteModal()" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700"><svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
+        </div>
+        <div class="mt-5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+            <p id="delete-user-name" class="font-label text-label-md text-light-on-surface">-</p>
+            <p id="delete-user-email" class="mt-0.5 font-body text-body-sm text-light-outline">-</p>
+        </div>
+        <p class="mt-4 font-body text-body-sm text-slate-600">Apakah kamu yakin ingin menghapus akun <span id="delete-user-confirm-name" class="font-semibold text-light-on-surface">-</span>? Tindakan ini perlu dipertimbangkan karena dapat memengaruhi data yang berkaitan dengan pengguna.</p>
+        <form id="form-delete" method="POST" action="#" class="mt-5 flex justify-end gap-3 border-t border-slate-200 pt-4">
+            @csrf
+            @method('DELETE')
+            <button type="button" onclick="closeDeleteModal()" class="rounded-lg border border-slate-300 bg-white px-4 py-2.5 font-label text-label-md text-slate-700 hover:bg-slate-50">Batal</button>
+            <button type="submit" class="rounded-lg bg-red-600 px-4 py-2.5 font-label text-label-md text-white shadow-sm shadow-red-900/10 hover:bg-red-700">Ya, Hapus</button>
+        </form>
+    </div>
+</div>
+@endsection
+
+@push('scripts')
+<script>
+function openUserModal(user = null) {
+    const modal = document.getElementById('modal-user');
+    const form = document.getElementById('form-user');
+    const method = document.getElementById('form-user-method');
+    const title = document.getElementById('modal-user-title');
+    const subtitle = document.getElementById('modal-user-subtitle');
+    const pass = document.getElementById('u-password');
+    const pass2 = document.getElementById('u-password-confirmation');
+    const req1 = document.getElementById('u-password-required');
+    const req2 = document.getElementById('u-password-confirm-required');
+    const hint = document.getElementById('u-password-hint');
+
+    modal.classList.remove('hidden'); modal.classList.add('flex');
+    form.reset();
+    document.getElementById('form-user-id').value = '';
+    document.getElementById('form-user-errors').classList.add('hidden');
+    document.getElementById('form-user-errors-list').innerHTML = '';
+
+    if (user && user.id) {
+        document.getElementById('form-user-id').value = user.id;
+        title.textContent = 'Edit Akun Pengguna';
+        subtitle.textContent = 'Perbarui data akun. Kosongkan password jika tidak ingin mengubahnya.';
+        form.action = "{{ url('admin/pengguna') }}/" + user.id;
+        method.value = 'PUT';
+        document.getElementById('u-name').value = user.name || '';
+        document.getElementById('u-email').value = user.email || '';
+        document.getElementById('u-username').value = user.username || '';
+        document.getElementById('u-role').value = user.role || 'admin';
+        document.getElementById('u-status').value = user.status || 'aktif';
+        pass.required = false; pass2.required = false;
+        req1.classList.add('hidden'); req2.classList.add('hidden');
+        hint.textContent = 'Kosongkan jika password tidak diubah.';
+    } else {
+        title.textContent = 'Tambah Akun Pengguna';
+        subtitle.textContent = 'Buat akun baru dengan peran dan status yang sesuai.';
+        form.action = "{{ route('admin.pengguna.store') }}";
+        method.value = 'POST';
+        pass.required = true; pass2.required = true;
+        req1.classList.remove('hidden'); req2.classList.remove('hidden');
+        hint.textContent = 'Wajib saat membuat akun baru (minimal 8 karakter).';
+    }
+}
+function closeUserModal(){ const m=document.getElementById('modal-user'); m.classList.add('hidden'); m.classList.remove('flex'); }
+function openDeleteModal(button) {
+    const modal = document.getElementById('modal-delete');
+    const form = document.getElementById('form-delete');
+    const name = button.dataset.userName || 'pengguna ini';
+    const email = button.dataset.userEmail || '-';
+    form.action = "{{ url('admin/pengguna') }}/" + button.dataset.userId;
+    document.getElementById('delete-user-name').textContent = name;
+    document.getElementById('delete-user-email').textContent = email;
+    document.getElementById('delete-user-confirm-name').textContent = name;
+    modal.classList.remove('hidden'); modal.classList.add('flex');
+}
+function closeDeleteModal(){ const m=document.getElementById('modal-delete'); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+// Buka kembali modal Edit beserta pesan validasi bila update gagal.
+document.addEventListener('DOMContentLoaded', function () {
+    const modalErrors = @json($errors->all());
+    if (!modalErrors.length) return;
+
+    @if(old('user_id'))
+        openUserModal({
+            id: {{ (int) old('user_id') }},
+            name: @json(old('name', '')),
+            email: @json(old('email', '')),
+            username: @json(old('username', '')),
+            role: @json(old('role', '')),
+            status: @json(old('status', ''))
+        });
+
+        const list = document.getElementById('form-user-errors-list');
+        modalErrors.forEach(function (message) {
+            const item = document.createElement('li');
+            item.textContent = message;
+            list.appendChild(item);
+        });
+        document.getElementById('form-user-errors').classList.remove('hidden');
+    @endif
+});
+</script>
+@endpush

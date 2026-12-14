@@ -3,68 +3,22 @@
 namespace App\Http\Controllers\Siswa;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\ChatbotKnowledge;
 use App\Models\ChatbotLog;
+use App\Services\ChatbotService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
 
 class ChatbotController extends Controller
 {
-    private const DEFAULT_KNOWLEDGE = [
-        [
-            'id' => 'tagihan',
-            'pertanyaan' => 'Bagaimana cara melihat tagihan SPP?',
-            'kata_kunci' => 'tagihan, spp, bayar, pembayaran, nominal',
-            'jawaban' => 'Kamu bisa membuka menu Tagihan atau klik tombol Bayar Tagihan di Dashboard untuk melihat tagihan SPP.',
-        ],
-        [
-            'id' => 'verifikasi',
-            'pertanyaan' => 'Kenapa pembayaran saya masih menunggu verifikasi?',
-            'kata_kunci' => 'verifikasi, menunggu, pembayaran, transaksi, bendahara',
-            'jawaban' => 'Status Menunggu Verifikasi berarti pembayaranmu sedang diperiksa bendahara. Kamu bisa memantau statusnya di halaman Riwayat Pembayaran.',
-        ],
-        [
-            'id' => 'pengajuan-surat',
-            'pertanyaan' => 'Bagaimana cara mengajukan surat?',
-            'kata_kunci' => 'surat, pengajuan, layanan, administrasi',
-            'jawaban' => 'Buka menu Layanan lalu pilih Pengajuan untuk mengajukan surat. Status pengajuan bisa dipantau melalui menu Status Layanan.',
-        ],
-        [
-            'id' => 'riwayat',
-            'pertanyaan' => 'Bagaimana cara melihat riwayat pembayaran?',
-            'kata_kunci' => 'riwayat, pembayaran, transaksi, lunas',
-            'jawaban' => 'Buka menu Riwayat Pembayaran atau klik Lihat Semua pada bagian Riwayat Pembayaran di Dashboard.',
-        ],
-    ];
-
-    // Mengambil data pengetahuan untuk tombol FAQ cepat di chatbot
-    public function getKnowledge()
+    public function __construct(private ChatbotService $chatbotService)
     {
-        $defaultQuestions = collect(self::DEFAULT_KNOWLEDGE)
-            ->map(fn (array $item) => [
-                'id' => $item['id'],
-                'pertanyaan' => $item['pertanyaan'],
-            ]);
-
-        try {
-            $questions = ChatbotKnowledge::query()
-                ->selectRaw('id, pertanyaaan as pertanyaan')
-                ->get();
-
-            if ($questions->isNotEmpty()) {
-                return response()->json($questions);
-            }
-        } catch (\Throwable $exception) {
-            Log::warning('Chatbot knowledge could not be loaded.', [
-                'error' => $exception->getMessage(),
-            ]);
-        }
-
-        return response()->json($defaultQuestions);
     }
 
-    // Menerima pesan, mencari jawaban, dan menyimpan ke tabel chatbot_logs
+    public function getKnowledge()
+    {
+        return response()->json($this->chatbotService->getQuickQuestions(ChatbotService::TYPE_KEUANGAN));
+    }
+
     public function storeLog(Request $request)
     {
         $validated = $request->validate([
@@ -73,98 +27,50 @@ class ChatbotController extends Controller
         $userMessage = trim($validated['message']);
 
         if ($this->containsProfanity($userMessage)) {
-            $botReply = 'Percakapan ini dihentikan karena pesan mengandung kata yang tidak pantas. Kamu bisa menghubungi Bendahara melalui WhatsApp untuk bantuan lebih lanjut.';
-
-            $this->saveChatLog($userMessage, $botReply);
-
+            $reply = 'Percakapan ini dihentikan karena pesan mengandung kata yang tidak pantas. Silakan hubungi Bendahara/TU sekolah untuk bantuan lebih lanjut.';
+            try {
+                ChatbotLog::create([
+                    'user_id' => Auth::id(),
+                    'bot_type' => ChatbotService::TYPE_KEUANGAN,
+                    'pesan_user' => $userMessage,
+                    'balasan_bot' => $reply,
+                    'konteks' => 'pembayaran_siswa',
+                    'status' => 'failed',
+                    'waktu_respon' => 0,
+                    'metadata' => ['reason' => 'profanity'],
+                ]);
+            } catch (\Throwable $e) {
+                // jangan gagalkan respons chat
+            }
             return response()->json([
-                'reply' => $botReply,
+                'reply' => $reply,
                 'ended' => true,
                 'handoff' => true,
             ]);
         }
 
-        try {
-            $knowledge = ChatbotKnowledge::query()
-                ->selectRaw('pertanyaaan as pertanyaan, kata_kunci, jawaban')
-                ->get()
-                ->map(fn ($item) => [
-                    'pertanyaan' => (string) ($item->pertanyaan ?? $item->pertanyaaan ?? ''),
-                    'kata_kunci' => (string) ($item->kata_kunci ?? ''),
-                    'jawaban' => (string) ($item->jawaban ?? ''),
-                ])
-                ->all();
-        } catch (\Throwable $exception) {
-            Log::warning('Chatbot knowledge could not be used for a reply.', [
-                'error' => $exception->getMessage(),
-            ]);
-            $knowledge = [];
-        }
-
-        $knowledge = $knowledge ?: self::DEFAULT_KNOWLEDGE;
-        $matchedAnswer = $this->findAnswer($userMessage, $knowledge);
-        $needsHandoff = $matchedAnswer === null;
-        $botReply = $matchedAnswer
-            ?? 'Pertanyaanmu belum ada dalam konteks layanan chatbot ini. Silakan hubungi Bendahara melalui WhatsApp untuk bantuan lebih lanjut.';
-
-        // Simpan riwayat chat ke tabel chatbot_logs
-        $this->saveChatLog($userMessage, $botReply);
+        $result = $this->chatbotService->respond(ChatbotService::TYPE_KEUANGAN, $userMessage, Auth::user(), false);
 
         return response()->json([
-            'reply' => $botReply,
+            'reply' => $result['reply'],
             'ended' => false,
-            'handoff' => $needsHandoff,
+            'handoff' => $result['handoff'],
         ]);
     }
 
-    private function saveChatLog(string $message, string $reply): void
+    private function containsProfanity(string $text): bool
     {
-        try {
-            ChatbotLog::create([
-                'user_id' => Auth::id(),
-                'konteks' => 'pembayaran_siswa',
-                'pesan_user' => $message,
-                'balasan_bot' => $reply,
-            ]);
-        } catch (\Throwable $exception) {
-            Log::warning('Chatbot log could not be saved.', [
-                'message' => $message,
-                'error' => $exception->getMessage(),
-            ]);
-        }
-    }
-
-    private function containsProfanity(string $message): bool
-    {
-        $normalized = $this->normalize($message);
-        $profanities = [
-            'anjing',
-            'bangsat',
-            'bajingan',
-            'babi',
-            'brengsek',
-            'kontol',
-            'memek',
-            'ngentot',
-            'tolol',
-            'goblok',
-            'bodoh',
-            'idiot',
-            'fuck',
-            'shit',
-            'bitch',
-            'bastard',
-        ];
-
-        foreach ($profanities as $word) {
-            if (preg_match('/(^|\s)' . preg_quote($word, '/') . '($|\s)/', $normalized)) {
+        $normalized = $this->normalize($text);
+        $badWords = ['anjing','bangsat','babi','kontol','memek','tolol','goblok','bajingan','brengsek','tai'];
+        foreach ($badWords as $badWord) {
+            if (preg_match('/\b' . preg_quote($badWord, '/') . '\b/u', $normalized)) {
                 return true;
             }
         }
-
         return false;
     }
 
+<<<<<<< Updated upstream
     private function findAnswer(string $message, array $knowledge): ?string
     {
         $normalizedMessage = $this->normalize($message);
@@ -245,58 +151,12 @@ class ChatbotController extends Controller
         return $bestScore >= 2 && !$isAmbiguous ? $bestAnswer : null;
     }
 
+=======
+>>>>>>> Stashed changes
     private function normalize(string $text): string
     {
         $text = mb_strtolower($text);
         $text = preg_replace('/[^\p{L}\p{N}\s]/u', ' ', $text);
-
-        return trim(preg_replace('/\s+/', ' ', $text));
-    }
-
-    private function expandTokens(array $tokens): array
-    {
-        $aliases = [
-            'bayar' => ['bayar', 'bayaran', 'pembayaran', 'melunasi', 'lunas', 'tagihan'],
-            'pembayaran' => ['bayar', 'bayaran', 'pembayaran', 'tagihan', 'transaksi'],
-            'tagihan' => ['tagihan', 'tunggakan', 'spp', 'pembayaran'],
-            'spp' => ['spp', 'tagihan', 'pembayaran'],
-            'verifikasi' => ['verifikasi', 'dicek', 'diperiksa', 'konfirmasi', 'validasi'],
-            'menunggu' => ['menunggu', 'belum', 'proses', 'pending'],
-            'cek' => ['cek', 'lihat', 'tampilkan', 'cekstatus', 'status'],
-            'lihat' => ['cek', 'lihat', 'buka', 'tampilkan', 'mana'],
-            'riwayat' => ['riwayat', 'history', 'transaksi', 'pembayaran', 'lunas'],
-            'surat' => ['surat', 'dokumen', 'keterangan', 'administrasi'],
-            'pengajuan' => ['pengajuan', 'ajukan', 'ajukanlah', 'mengajukan', 'minta', 'permohonan'],
-            'layanan' => ['layanan', 'administrasi', 'pengajuan', 'surat'],
-            'proses' => ['proses', 'diproses', 'menunggu', 'pending'],
-        ];
-
-        $expanded = [];
-        foreach ($tokens as $token) {
-            $expanded[] = $token;
-            foreach ($aliases as $key => $values) {
-                if (in_array($token, $values, true)) {
-                    $expanded = array_merge($expanded, $aliases[$key]);
-                }
-            }
-        }
-
-        return array_values(array_unique($expanded));
-    }
-
-    private function tokens(string $text): array
-    {
-        $stopWords = [
-            'apa', 'apakah', 'bagaimana', 'berapa', 'bisa', 'buat', 'dan',
-            'dari', 'di', 'dong', 'ini', 'itu', 'ke', 'kenapa', 'kok',
-            'mau', 'mengapa', 'masih', 'nya', 'pada', 'saya', 'sih',
-            'tolong', 'untuk', 'yang',
-        ];
-
-        return array_values(array_diff(
-            array_unique(explode(' ', $text)),
-            $stopWords,
-            ['']
-        ));
+        return trim(preg_replace('/\s+/', ' ', (string) $text));
     }
 }

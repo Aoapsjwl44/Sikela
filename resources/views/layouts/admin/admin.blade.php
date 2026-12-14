@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>@yield('title', 'Dashboard Admin — SIKELA v2.0')</title>
-  
+
   <!-- Tailwind CSS & Plugins -->
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">
@@ -142,6 +142,46 @@
 
       <!-- Main Content / View Dynamic Injection -->
       <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        @if (session('success'))
+          <div class="mb-4 flex items-start justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-900">
+            <div class="flex items-start gap-2">
+              <span class="material-symbols-outlined mt-0.5 text-[18px] text-emerald-700">check_circle</span>
+              <p class="font-body text-body-sm">{{ session('success') }}</p>
+            </div>
+            <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700/70 hover:text-emerald-900" aria-label="Tutup">
+              <span class="material-symbols-outlined text-[18px]">close</span>
+            </button>
+          </div>
+        @endif
+
+        @if (session('error'))
+          <div class="mb-4 flex items-start justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-900">
+            <div class="flex items-start gap-2">
+              <span class="material-symbols-outlined mt-0.5 text-[18px] text-red-700">error</span>
+              <p class="font-body text-body-sm">{{ session('error') }}</p>
+            </div>
+            <button type="button" onclick="this.parentElement.remove()" class="text-red-700/70 hover:text-red-900" aria-label="Tutup">
+              <span class="material-symbols-outlined text-[18px]">close</span>
+            </button>
+          </div>
+        @endif
+
+        @if ($errors->any())
+          <div class="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-amber-950">
+            <div class="flex items-start gap-2">
+              <span class="material-symbols-outlined mt-0.5 text-[18px] text-amber-700">warning</span>
+              <div>
+                <p class="font-label text-label-md">Periksa kembali input Anda.</p>
+                <ul class="mt-1 list-disc pl-5 font-body text-body-sm">
+                  @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                  @endforeach
+                </ul>
+              </div>
+            </div>
+          </div>
+        @endif
+
         @yield('content')
       </main>
 
@@ -152,41 +192,51 @@
 
   <!-- Global Script untuk Sidebar Dropdown & Toggle Mobile -->
   <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      const sidebar = document.querySelector('aside');
-      if (!sidebar) return;
+    (function () {
+      function initSidebarDropdowns() {
+        const sidebar = document.querySelector('aside');
+        if (!sidebar) return;
 
-      sidebar.querySelectorAll('.sidebar-menu-toggle').forEach(function (button) {
-        const menuId = button.dataset.sidebarMenu;
-        const submenu = document.getElementById(menuId);
-        if (!submenu) return;
+        sidebar.querySelectorAll('.sidebar-menu-toggle').forEach(function (button) {
+          const menuId = button.dataset.sidebarMenu;
+          const submenu = menuId ? document.getElementById(menuId) : null;
+          if (!submenu) return;
 
-        const isOpen = button.getAttribute('aria-expanded') === 'true';
-        submenu.classList.toggle('hidden', !isOpen);
+          const isOpen = button.getAttribute('aria-expanded') === 'true';
+          submenu.classList.toggle('hidden', !isOpen);
 
-        const chevron = button.querySelector('.sidebar-chevron');
-        if (chevron) {
-          chevron.classList.toggle('rotate-180', isOpen);
-        }
-
-        button.addEventListener('click', function (event) {
-          event.preventDefault();
-          event.stopImmediatePropagation();
-
-          const currentlyOpen = button.getAttribute('aria-expanded') === 'true';
-          const shouldOpen = !currentlyOpen;
-
-          button.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
-          submenu.classList.toggle('hidden', !shouldOpen);
-
+          const chevron = button.querySelector('.sidebar-chevron');
           if (chevron) {
-            chevron.classList.toggle('rotate-180', shouldOpen);
+            chevron.classList.toggle('rotate-180', isOpen);
           }
+
+          if (button.dataset.dropdownBound === 'true') return;
+          button.dataset.dropdownBound = 'true';
+
+          button.addEventListener('click', function (event) {
+            event.preventDefault();
+
+            const currentlyOpen = button.getAttribute('aria-expanded') === 'true';
+            const shouldOpen = !currentlyOpen;
+
+            button.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+            submenu.classList.toggle('hidden', !shouldOpen);
+
+            if (chevron) {
+              chevron.classList.toggle('rotate-180', shouldOpen);
+            }
+          });
         });
-      });
-    });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initSidebarDropdowns);
+      } else {
+        initSidebarDropdowns();
+      }
+    })();
   </script>
-  
+
   @stack('scripts')
 </body>
 </html>

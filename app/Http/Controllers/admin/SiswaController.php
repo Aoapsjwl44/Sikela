@@ -3,10 +3,11 @@
 namespace App\Http\Controllers\admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\Siswa;
 use App\Models\Kelas;
+use App\Models\Siswa;
 use App\Models\TingkatKelas;
+use App\Services\ActivityLogService;
+use Illuminate\Http\Request;
 
 class SiswaController extends Controller
 {
@@ -15,13 +16,13 @@ class SiswaController extends Controller
         $siswas = Siswa::with(['kelas', 'tingkat'])->get();
         $kelas = Kelas::all();
         $tingkatKelas = TingkatKelas::all();
-        
+
         return view('pages.admin.siswa.index', compact('siswas', 'kelas', 'tingkatKelas'));
     }
 
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'NISN' => 'required|digits:10|unique:siswa,NISN',
             'NIS' => 'required|string|unique:siswa,NIS',
             'nama_lengkap' => 'required|string|max:255',
@@ -34,22 +35,24 @@ class SiswaController extends Controller
             'status' => 'required|in:Aktif,Nonaktif,Lulus,Pindah',
         ]);
 
-        // Simpan data (user_id bisa disesuaikan jika menggunakan relasi otomatis dengan tabel users)
-        Siswa::create([
-            'user_id' => $request->user_id ?? 1, // Default atau disesuaikan dengan auth/form
-            'tingkat_id' => $request->tingkat_id,
-            'username' => $request->username,
-            'nama_lengkap' => $request->nama_lengkap,
-            'NIS' => $request->NIS,
-            'NISN' => $request->NISN,
-            'jenis_kelamin' => $request->jenis_kelamin,
-            'kelas_id' => $request->kelas_id,
-            'tahun_masuk' => $request->tahun_masuk,
-            'nama_wali' => $request->nama_wali,
+        // Tabel siswa masih memakai kolom user_id dari skema lama, sehingga nilai default tetap disediakan.
+        $siswa = Siswa::create([
+            'user_id' => $request->user_id ?? 1,
+            'tingkat_id' => $validated['tingkat_id'],
+            'username' => $validated['username'],
+            'nama_lengkap' => $validated['nama_lengkap'],
+            'NIS' => $validated['NIS'],
+            'NISN' => $validated['NISN'],
+            'jenis_kelamin' => $validated['jenis_kelamin'],
+            'kelas_id' => $validated['kelas_id'],
+            'tahun_masuk' => $validated['tahun_masuk'],
+            'nama_wali' => $validated['nama_wali'],
             'no_hp_wali' => $request->no_hp_wali,
-            'status' => $request->status ?? 'Aktif',
+            'status' => $validated['status'],
             'kategori_keringanan' => $request->kategori_keringanan ?? 'Reguler',
         ]);
+
+        app(ActivityLogService::class)->record('data_master', 'create', 'Menambahkan data siswa '.$siswa->nama_lengkap.'.', $siswa, ['nis' => $siswa->NIS, 'status' => $siswa->status], $request);
 
         return redirect()->route('admin.siswa.index')->with('success', 'Data siswa berhasil ditambahkan.');
     }
@@ -59,8 +62,8 @@ class SiswaController extends Controller
         $siswa = Siswa::findOrFail($id);
 
         $request->validate([
-            'NISN' => 'required|digits:10|unique:siswa,NISN,' . $id,
-            'NIS' => 'required|string|unique:siswa,NIS,' . $id,
+            'NISN' => 'required|digits:10|unique:siswa,NISN,'.$id,
+            'NIS' => 'required|string|unique:siswa,NIS,'.$id,
             'nama_lengkap' => 'required|string|max:255',
             'username' => 'required|string|max:255',
             'jenis_kelamin' => 'required|in:Laki-laki,Perempuan',
@@ -73,13 +76,19 @@ class SiswaController extends Controller
 
         $siswa->update($request->all());
 
+        app(ActivityLogService::class)->record('data_master', 'update', 'Memperbarui data siswa '.$siswa->nama_lengkap.'.', $siswa, ['nis' => $siswa->NIS, 'status' => $siswa->status], $request);
+
         return redirect()->route('admin.siswa.index')->with('success', 'Data siswa berhasil diperbarui.');
     }
 
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
         $siswa = Siswa::findOrFail($id);
-        $siswa->delete(); // Soft delete akan otomatis berjalan
+        $name = $siswa->nama_lengkap;
+        $metadata = ['nis' => $siswa->NIS, 'status' => $siswa->status];
+        $siswa->delete();
+
+        app(ActivityLogService::class)->record('data_master', 'delete', 'Menghapus data siswa '.$name.'.', null, $metadata, $request);
 
         return redirect()->route('admin.siswa.index')->with('success', 'Data siswa berhasil dihapus.');
     }

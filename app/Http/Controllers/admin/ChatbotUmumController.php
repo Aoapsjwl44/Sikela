@@ -3,36 +3,57 @@
 namespace App\Http\Controllers\admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\PengaturanChatbotUmum;
 use App\Models\ChatbotKnowledge;
+use App\Models\ChatbotLog;
+use App\Models\PengaturanChatbotUmum;
+use App\Services\ActivityLogService;
+use App\Services\ChatbotService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 
 class ChatbotUmumController extends Controller
 {
+    public function __construct(private ChatbotService $chatbotService) {}
+
     public function index()
     {
-        // Mengambil atau membuat data konfigurasi default khusus Informasi Umum
         $config = PengaturanChatbotUmum::firstOrCreate(
             ['jenis_bot' => 'umum'],
             [
                 'nama_bot' => 'SIKELA Asisten Sekolah',
-                'deskripsi' => 'Membantu informasi profil sekolah, tahun ajaran, dan panduan SIKELA.',
-                'pesan_sambutan' => 'Halo! Saya Asisten Informasi Umum SIKELA. Ada yang ingin ditanyakan tentang sekolah atau cara penggunaan aplikasi?',
-                'pesan_fallback' => 'Maaf, informasi tersebut belum tersedia di basis pengetahuan kami. Silakan hubungi Tata Usaha sekolah.',
-                'pesan_pengalihan' => 'Hubungi Tata Usaha Sekolah di (021) 555-0192 atau loket administrasi.',
+                'deskripsi' => 'Membantu informasi umum sekolah, pengumuman, dan panduan penggunaan aplikasi SIKELA.',
+                'pesan_sambutan' => 'Halo! Saya Asisten Informasi Umum SIKELA. Ada yang ingin ditanyakan tentang sekolah atau penggunaan aplikasi?',
+                'pesan_fallback' => 'Maaf, informasi tersebut belum tersedia di basis pengetahuan kami.',
+                'pesan_pengalihan' => 'Silakan hubungi Tata Usaha sekolah untuk bantuan lebih lanjut.',
                 'maks_panjang_jawaban' => 450,
                 'status_aktif' => true,
             ]
         );
 
+        $knowledges = collect();
         $kbCount = 0;
-        if (Schema::hasTable('chatbot_knowledge')) {
-            $kbCount = ChatbotKnowledge::where('active', true)->count();
-        }
-        $faqCount = 3; // Sesuaikan dengan data FAQ Anda
+        $logCount = 0;
+        $recentLogs = collect();
 
-        return view('pages.admin.chatbot_umum.index', compact('config', 'faqCount', 'kbCount'));
+        if (Schema::hasTable('chatbot_knowledge')) {
+            $knowledges = ChatbotKnowledge::forBot('umum')
+                ->orderByDesc('active')
+                ->orderByDesc('prioritas')
+                ->orderByDesc('id')
+                ->get();
+            $kbCount = $knowledges->where('active', true)->count();
+        }
+
+        if (Schema::hasTable('chatbot_logs')) {
+            $logCount = ChatbotLog::where(function ($q) {
+                $q->where('bot_type', 'umum')->orWhere('konteks', 'informasi_umum');
+            })->count();
+            $recentLogs = ChatbotLog::with('user')->where(function ($q) {
+                $q->where('bot_type', 'umum')->orWhere('konteks', 'informasi_umum');
+            })->latest()->take(8)->get();
+        }
+
+        return view('pages.admin.chatbot_umum.index', compact('config', 'knowledges', 'kbCount', 'logCount', 'recentLogs'));
     }
 
     public function update(Request $request)
@@ -50,25 +71,81 @@ class ChatbotUmumController extends Controller
         $config = PengaturanChatbotUmum::where('jenis_bot', 'umum')->firstOrFail();
         $config->update($validated);
 
+        app(ActivityLogService::class)->record('chatbot', 'update', 'Memperbarui pengaturan chatbot informasi umum.', $config, ['status_aktif' => (bool) $config->status_aktif], $request);
+
         return response()->json([
             'success' => true,
-            'message' => 'Pengaturan Chatbot Informasi Umum berhasil disimpan.',
+            'message' => 'Pengaturan Chatbot Umum berhasil disimpan.',
             'updated_at' => $config->updated_at->translatedFormat('d M Y, H:i'),
         ]);
     }
 
-    public function toggleStatus()
+    public function toggleStatus(Request $request)
     {
         $config = PengaturanChatbotUmum::where('jenis_bot', 'umum')->firstOrFail();
-        $config->status_aktif = !$config->status_aktif;
+        $config->status_aktif = ! $config->status_aktif;
         $config->save();
+        app(ActivityLogService::class)->record('chatbot', 'update', 'Mengubah status chatbot informasi umum menjadi '.($config->status_aktif ? 'aktif' : 'nonaktif').'.', $config, ['status_aktif' => (bool) $config->status_aktif], $request);
 
         return response()->json([
             'success' => true,
             'active' => $config->status_aktif,
-            'message' => $config->status_aktif 
-                ? 'Chatbot Informasi Umum berhasil diaktifkan.' 
-                : 'Chatbot Informasi Umum berhasil dinonaktifkan.',
+            'message' => $config->status_aktif ? 'Chatbot Umum berhasil diaktifkan.' : 'Chatbot Umum berhasil dinonaktifkan.',
         ]);
+    }
+
+    public function storeKnowledge(Request $request)
+    {
+        $data = $request->validate($this->knowledgeRules());
+        $data['bot_type'] = 'umum';
+        $data['active'] = $request->boolean('active', true);
+        $data['prioritas'] = $data['prioritas'] ?? 0;
+        $knowledge = ChatbotKnowledge::create($data);
+        app(ActivityLogService::class)->record('chatbot', 'create', 'Menambahkan FAQ chatbot informasi umum: '.$knowledge->pertanyaaan.'.', $knowledge, ['kategori' => $knowledge->kategori, 'active' => (bool) $knowledge->active], $request);
+
+        return redirect()->route('admin.chatbot.umum')->with('success', 'FAQ/basis pengetahuan umum berhasil ditambahkan.');
+    }
+
+    public function updateKnowledge(Request $request, ChatbotKnowledge $knowledge)
+    {
+        $data = $request->validate($this->knowledgeRules());
+        $data['bot_type'] = 'umum';
+        $data['active'] = $request->boolean('active', false);
+        $data['prioritas'] = $data['prioritas'] ?? 0;
+        $knowledge->update($data);
+
+        app(ActivityLogService::class)->record('chatbot', 'update', 'Memperbarui FAQ chatbot informasi umum: '.$knowledge->pertanyaaan.'.', $knowledge, ['kategori' => $knowledge->kategori, 'active' => (bool) $knowledge->active], $request);
+
+        return redirect()->route('admin.chatbot.umum')->with('success', 'FAQ/basis pengetahuan umum berhasil diperbarui.');
+    }
+
+    public function destroyKnowledge(Request $request, ChatbotKnowledge $knowledge)
+    {
+        $question = $knowledge->pertanyaaan;
+        $knowledge->delete();
+        app(ActivityLogService::class)->record('chatbot', 'delete', 'Menghapus FAQ chatbot informasi umum: '.$question.'.', null, ['pertanyaan' => $question], $request);
+
+        return redirect()->route('admin.chatbot.umum')->with('success', 'FAQ/basis pengetahuan umum berhasil dihapus.');
+    }
+
+    public function simulate(Request $request)
+    {
+        $data = $request->validate(['message' => 'required|string|max:1000']);
+        $result = $this->chatbotService->respond('umum', $data['message'], $request->user(), true);
+
+        return response()->json($result);
+    }
+
+    private function knowledgeRules(): array
+    {
+        return [
+            'kategori' => 'nullable|string|max:60',
+            'target_audience' => 'nullable|string|max:60',
+            'pertanyaaan' => 'required|string|max:255',
+            'kata_kunci' => 'required|string|max:500',
+            'jawaban' => 'required|string|max:2000',
+            'prioritas' => 'nullable|integer|min:0|max:100',
+            'active' => 'nullable|boolean',
+        ];
     }
 }

@@ -17,19 +17,19 @@
             return url($cleanPath);
         }
 
-        if (\Illuminate\Support\Facades\Route::has('dashboard-siswa')) {
-            return route('dashboard-siswa');
+        if (\Illuminate\Support\Facades\Route::has('siswa.dashboard-siswa')) {
+            return route('siswa/dashboard-siswa');
         }
 
         return url('/');
     };
 
-    $homeHref = $resolveMenuHref('dashboard-siswa', 'dashboard-siswa');
+    $homeHref = $resolveMenuHref('siswa.dashboard-siswa', 'siswa.dashboard-siswa');
 @endphp
 
 {{-- Sidebar Utama Siswa (Emerald Finance Theme) --}}
 <aside
-    class="fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-gradient-to-b from-emerald-950 via-emerald-900 to-teal-950 text-white shadow-2xl transition-transform duration-300 ease-in-out -translate-x-full peer-checked:translate-x-0 lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen shrink-0">
+    class="fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-gradient-to-b from-emerald-950 via-emerald-900 to-teal-950 text-white shadow-2xl transition-transform duration-300 ease-in-out -translate-x-full peer-checked:translate-x-0 lg:relative lg:inset-auto lg:translate-x-0 lg:h-screen lg:w-72 lg:shrink-0">
 
     {{-- Brand Header di dalam Sidebar --}}
     <div class="flex items-center justify-between border-b border-emerald-800/70 px-6 py-5">
@@ -98,7 +98,6 @@
                         'label' => 'Tagihan Saya',
                         'route' => 'siswa.tagihan.index',
                         'fallback_url' => 'siswa/tagihan/index',
-                        // Hanya aktif jika benar-benar di halaman index tagihan (bukan bayar)
                         'active' => request()->routeIs('siswa.tagihan.index') || request()->is('siswa/tagihan/index'),
                         'badge' => '2 Aktif',
                         'icon' => 'M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z',
@@ -109,7 +108,6 @@
                         'label' => 'Bayar Tagihan',
                         'route' => 'siswa.tagihan.bayar',
                         'fallback_url' => 'siswa/tagihan/bayar',
-                        // Hanya aktif khusus untuk halaman bayar
                         'active' => request()->routeIs('siswa.tagihan.bayar') || request()->is('siswa/tagihan/bayar*'),
                         'badge' => 'Bayar',
                         'icon' => 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z',
@@ -131,6 +129,14 @@
                         'active' => request()->routeIs('siswa.kontak.*') || request()->is('siswa/kontak*'),
                         'badge' => null,
                         'icon' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4',
+                    ],
+                    [
+                        'label' => 'Pengumuman',
+                        'route' => 'siswa.pengumuman.index',
+                        'fallback_url' => 'siswa/pengumuman',
+                        'active' => request()->routeIs('siswa.pengumuman.*') || request()->is('siswa/pengumuman*'),
+                        'badge' => null,
+                        'icon' => 'M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z',
                     ],
                     [
                         'label' => 'Profil Siswa',

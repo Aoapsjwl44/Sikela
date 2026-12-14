@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Siswa;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Models\TransaksiSpp;
+use App\Services\ActivityLogService;
 
 class TagihanController extends Controller
 {
@@ -30,7 +32,7 @@ class TagihanController extends Controller
             'bukti_bayar'       => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ]);
 
-        TransaksiSpp::create([
+        $transaksi = TransaksiSpp::create([
             'siswa_id'          => Auth::id(),
             'petugas_id'        => null,
             'tahun_ajaran_id'   => $request->tahun_ajaran_id,
@@ -40,6 +42,15 @@ class TagihanController extends Controller
             'metode_pembayaran' => $request->metode_pembayaran,
             'catatan'           => $request->catatan,
         ]);
+
+        app(ActivityLogService::class)->record(
+            'keuangan',
+            'create',
+            'Mengirim data pembayaran untuk periode '.$transaksi->bulan_saat_bayar.'.',
+            $transaksi,
+            ['kode_transaksi' => $transaksi->kode_transaksi, 'status' => $transaksi->status ?? 'menunggu_verifikasi'],
+            $request
+        );
 
         return redirect()->route('siswa.tagihan.index')
                          ->with('success', 'Bukti pembayaran berhasil dikirim dan sedang menunggu verifikasi!');

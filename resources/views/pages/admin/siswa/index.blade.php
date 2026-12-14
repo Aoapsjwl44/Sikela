@@ -3,100 +3,117 @@
 @section('title', 'Data Siswa — SIKELA v2.0')
 
 @section('content')
-<div class="space-y-5 pb-24">
+<div class="space-y-6 pb-24">
     <div class="flex flex-wrap items-start justify-between gap-4">
-      <div>
-        <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 font-label text-label-sm text-light-outline">
-          <a href="{{ route('admin.dashboard') }}" class="hover:text-light-primary">Dashboard</a>
-          <span>/</span><span>Data Master</span><span>/</span><span class="text-light-primary">Data Siswa</span>
-        </nav>
-        <h2 class="mt-1 font-headline text-headline-md text-light-on-surface">Data Siswa</h2>
-        <p class="font-body text-body-sm text-light-outline">Kelola identitas master siswa, penempatan kelas, wali, dan status keaktifan.</p>
+      <div class="flex items-start gap-4">
+        <div class="mt-1 hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100 sm:flex">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
+        </div>
+        <div>
+          <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 font-label text-label-sm text-light-outline">
+            <a href="{{ route('admin.dashboard') }}" class="hover:text-light-primary">Dashboard</a>
+            <span>/</span><span>Data Master</span><span>/</span><span class="text-light-primary">Data Siswa</span>
+          </nav>
+          <h2 class="mt-1 font-headline text-headline-md tracking-tight text-light-on-surface">Data Siswa</h2>
+          <p class="mt-1 font-body text-body-sm text-light-outline">Kelola identitas siswa, penempatan kelas, wali, dan status akademik secara terpusat.</p>
+        </div>
       </div>
-      <button type="button" onclick="openSiswaModal()" class="inline-flex items-center gap-2 rounded-md bg-light-primary px-4 py-2.5 font-label text-label-md text-light-on-primary transition-colors hover:bg-emerald-800">
-        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_add</span>
+      <button type="button" onclick="openSiswaModal()" class="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 font-label text-label-md text-white shadow-sm shadow-emerald-900/10 transition hover:bg-emerald-800">
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
         <span>Tambah Siswa</span>
       </button>
     </div>
 
     <!-- Kartu Statistik Ringkasan Data Siswa -->
     <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Ringkasan Data Siswa">
-      <article class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-5 transition-colors hover:border-light-primary/40">
-        <div class="flex items-start justify-between gap-2">
+      <article class="rounded-xl border border-light-outline-variant bg-white p-5 shadow-sm shadow-slate-200/40">
+        <div class="flex items-start justify-between gap-3">
           <div>
             <p class="font-label text-label-md text-light-outline">Total Siswa</p>
-            <p id="stat-total-siswa" class="mt-2 font-headline text-headline-lg text-light-on-surface tabular-nums">0</p>
+            <p id="stat-total-siswa" class="mt-3 font-headline text-headline-lg tracking-tight text-light-on-surface tabular-nums">0</p>
+            <p class="mt-2 font-body text-body-sm text-light-outline">Seluruh data siswa tercatat.</p>
           </div>
-          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-success-surface text-light-primary">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">groups</span>
-          </div>
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-50 text-slate-600 ring-1 ring-slate-200"><svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0z"/></svg></div>
         </div>
       </article>
-      <article class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-5 transition-colors hover:border-light-primary/40">
-        <div class="flex items-start justify-between gap-2">
+      <article class="rounded-xl border border-emerald-200/70 bg-emerald-50/40 p-5 shadow-sm shadow-emerald-100/40">
+        <div class="flex items-start justify-between gap-3">
           <div>
-            <p class="font-label text-label-md text-light-outline">Siswa Aktif</p>
-            <p id="stat-aktif-siswa" class="mt-2 font-headline text-headline-lg text-light-on-surface tabular-nums">0</p>
+            <p class="font-label text-label-md text-emerald-800/80">Siswa Aktif</p>
+            <p id="stat-aktif-siswa" class="mt-3 font-headline text-headline-lg tracking-tight text-emerald-950 tabular-nums">0</p>
+            <p class="mt-2 font-body text-body-sm text-emerald-800/70">Siswa dengan status aktif.</p>
           </div>
-          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-success-surface text-light-primary">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">how_to_reg</span>
-          </div>
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-emerald-700 ring-1 ring-emerald-200"><svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div>
         </div>
       </article>
-      <article class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-5 transition-colors hover:border-light-primary/40">
-        <div class="flex items-start justify-between gap-2">
+      <article class="rounded-xl border border-light-outline-variant bg-white p-5 shadow-sm shadow-slate-200/40">
+        <div class="flex items-start justify-between gap-3">
           <div>
             <p class="font-label text-label-md text-light-outline">Lulus / Pindah / Nonaktif</p>
-            <p id="stat-nonaktif-siswa" class="mt-2 font-headline text-headline-lg text-light-on-surface tabular-nums">0</p>
+            <p id="stat-nonaktif-siswa" class="mt-3 font-headline text-headline-lg tracking-tight text-light-on-surface tabular-nums">0</p>
+            <p class="mt-2 font-body text-body-sm text-light-outline">Siswa di luar status aktif.</p>
           </div>
-          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-success-surface text-light-primary">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">school</span>
-          </div>
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-50 text-slate-600 ring-1 ring-slate-200"><svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422A12.083 12.083 0 0118 20.5c-1.47-.988-3.794-1.72-6-1.972-2.206.252-4.53.984-6 1.972a12.078 12.078 0 01-.16-9.922L12 14z"/></svg></div>
         </div>
       </article>
-      <article class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-5 transition-colors hover:border-light-primary/40">
-        <div class="flex items-start justify-between gap-2">
+      <article class="rounded-xl border border-light-outline-variant bg-white p-5 shadow-sm shadow-slate-200/40">
+        <div class="flex items-start justify-between gap-3">
           <div>
             <p class="font-label text-label-md text-light-outline">Kelas Terisi</p>
-            <p id="stat-kelas-siswa" class="mt-2 font-headline text-headline-lg text-light-on-surface tabular-nums">0</p>
+            <p id="stat-kelas-siswa" class="mt-3 font-headline text-headline-lg tracking-tight text-light-on-surface tabular-nums">0</p>
+            <p class="mt-2 font-body text-body-sm text-light-outline">Kelas dengan siswa aktif.</p>
           </div>
-          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-success-surface text-light-primary">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">meeting_room</span>
-          </div>
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-50 text-slate-600 ring-1 ring-slate-200"><svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9-4 9 4-9 4-9-4z"/><path stroke-linecap="round" stroke-linejoin="round" d="M7 10v4c0 1.657 2.239 3 5 3s5-1.343 5-3v-4"/></svg></div>
         </div>
       </article>
     </section>
 
-    <section class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-5">
-      <div class="grid grid-cols-1 gap-3 border-b border-light-outline-variant pb-4 md:grid-cols-12">
-        <div class="md:col-span-4"><input type="text" id="f-search" placeholder="Cari NISN, NIS, atau nama siswa..." class="w-full rounded-md border border-light-outline-variant px-3 py-2 font-body text-body-sm focus:border-light-primary focus:outline-none"></div>
-        <div class="md:col-span-3"><select id="f-kelas" class="w-full rounded-md border border-light-outline-variant px-3 py-2 font-body text-body-sm"><option value="">Semua Kelas</option></select></div>
-        <div class="md:col-span-2"><select id="f-jk" class="w-full rounded-md border border-light-outline-variant px-3 py-2 font-body text-body-sm"><option value="">Semua Gender</option><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></div>
-        <div class="md:col-span-2"><select id="f-status" class="w-full rounded-md border border-light-outline-variant px-3 py-2 font-body text-body-sm"><option value="">Semua Status</option><option value="Aktif">Aktif</option><option value="Nonaktif">Nonaktif</option><option value="Lulus">Lulus</option><option value="Pindah">Pindah</option></select></div>
-        <div class="md:col-span-1"><button type="button" onclick="resetSiswaFilter()" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-low px-3 py-2 font-label text-label-sm">Reset</button></div>
+    <section class="rounded-xl border border-light-outline-variant bg-white shadow-sm shadow-slate-200/40">
+      <div class="border-b border-light-outline-variant px-5 py-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 class="font-headline text-title-lg text-light-on-surface">Daftar Siswa</h3>
+            <p class="mt-0.5 font-body text-body-sm text-light-outline">Cari dan filter siswa berdasarkan identitas, kelas, gender, atau status.</p>
+          </div>
+        </div>
+        <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-12">
+          <div class="md:col-span-4">
+            <label class="relative block">
+              <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></span>
+              <input type="text" id="f-search" placeholder="Cari NISN, NIS, atau nama siswa..." class="w-full rounded-lg border border-slate-300 py-2.5 pl-9 pr-3 font-body text-body-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+            </label>
+          </div>
+          <div class="md:col-span-3"><select id="f-kelas" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 font-body text-body-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15"><option value="">Semua Kelas</option></select></div>
+          <div class="md:col-span-2"><select id="f-jk" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 font-body text-body-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15"><option value="">Semua Gender</option><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></div>
+          <div class="md:col-span-2"><select id="f-status" class="w-full rounded-lg border border-slate-300 px-3 py-2.5 font-body text-body-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15"><option value="">Semua Status</option><option value="Aktif">Aktif</option><option value="Nonaktif">Nonaktif</option><option value="Lulus">Lulus</option><option value="Pindah">Pindah</option></select></div>
+          <div class="md:col-span-1"><button type="button" onclick="resetSiswaFilter()" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-label text-label-sm text-slate-700 hover:bg-slate-50">Reset</button></div>
+        </div>
       </div>
 
-      <div class="mt-4 overflow-x-auto">
-        <table class="w-full min-w-[820px] border-collapse text-left">
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[860px] border-collapse text-left">
           <thead>
-            <tr class="border-b border-light-outline-variant bg-light-surface-container-low/60 font-label text-label-sm uppercase tracking-wider text-light-outline">
-              <th class="px-3 py-3">No.</th>
-              <th class="px-3 py-3">NISN</th>
-              <th class="px-3 py-3">NIS</th>
-              <th class="px-3 py-3">Nama Lengkap</th>
-              <th class="px-3 py-3">Jenis Kelamin</th>
-              <th class="px-3 py-3">Kelas</th>
-              <th class="px-3 py-3">Status</th>
-              <th class="px-3 py-3 text-right">Aksi</th>
+            <tr class="border-b border-light-outline-variant bg-slate-50/80 font-label text-label-sm uppercase tracking-[0.06em] text-light-outline">
+              <th class="px-5 py-3.5">No.</th>
+              <th class="px-5 py-3.5">NISN</th>
+              <th class="px-5 py-3.5">NIS</th>
+              <th class="px-5 py-3.5">Nama Lengkap</th>
+              <th class="px-5 py-3.5">Jenis Kelamin</th>
+              <th class="px-5 py-3.5">Kelas</th>
+              <th class="px-5 py-3.5">Status</th>
+              <th class="px-5 py-3.5 text-right">Aksi</th>
             </tr>
           </thead>
           <tbody id="siswa-tbody" class="divide-y divide-light-outline-variant font-body text-body-sm"></tbody>
         </table>
       </div>
-      <div id="siswa-empty" class="hidden py-10 text-center"><p class="font-label text-label-lg text-light-on-surface">Tidak ada data siswa ditemukan</p></div>
+      <div id="siswa-empty" class="hidden px-5 py-14 text-center">
+        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-500"><svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0z"/></svg></div>
+        <p class="mt-4 font-label text-label-lg text-light-on-surface">Tidak ada data siswa ditemukan</p>
+        <p class="mt-1 font-body text-body-sm text-light-outline">Coba ubah kata kunci atau filter pencarian.</p>
+      </div>
     </section>
 </div>
-
 <!-- Modal Tambah/Edit Siswa -->
 <div id="modal-siswa" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
     <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-6 shadow-xl">
@@ -152,7 +169,7 @@
     const kelasData = @json($kelas);
     const tingkatData = @json($tingkatKelas ?? []);
 
-    let currentPage = 1; 
+    let currentPage = 1;
     const perPage = 5;
 
     function populateSelects() {
@@ -166,7 +183,7 @@
       const kId = document.getElementById('f-kelas').value;
       const jk = document.getElementById('f-jk').value;
       const st = document.getElementById('f-status').value;
-      
+
       return siswasData.filter(s => {
         const matchQ = !q || s.nama_lengkap.toLowerCase().includes(q) || s.NISN.toLowerCase().includes(q) || s.NIS.toLowerCase().includes(q);
         const matchK = !kId || String(s.kelas_id) === kId;
@@ -201,14 +218,14 @@
       const tbody = document.getElementById('siswa-tbody');
       const empty = document.getElementById('siswa-empty');
 
-      if (!pageRows.length) { 
-        tbody.innerHTML = ''; 
-        empty.classList.remove('hidden'); 
+      if (!pageRows.length) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
       } else {
         empty.classList.add('hidden');
         tbody.innerHTML = pageRows.map((s, idx) => {
           const kls = kelasData.find(k => k.id === s.kelas_id);
-          // Pastikan action form delete mengarah persis ke /admin/siswa/{id} (tanpa /index)
+          // URL aksi hapus harus mengarah ke /admin/siswa/{id} tanpa segmen /index.
           return `<tr class="hover:bg-light-surface-container-low/40">
             <td class="px-3 py-3 tabular-nums text-light-outline">${start + idx + 1}</td>
             <td class="px-3 py-3 font-mono text-mono-sm">${esc(s.NISN)}</td>
@@ -236,37 +253,36 @@
       const methodInput = document.getElementById('form-method');
       form.reset();
 
-      // Pastikan id benar-benar ada dan merupakan angka/valid
+      // Validasi id sebelum mengisi form edit.
       if (id !== null && id !== '' && !isNaN(id)) {
           const s = siswasData.find(x => x.id == id);
           if (s) {
               document.getElementById('modal-siswa-title').textContent = 'Edit Data Siswa';
-              
-              // Gunakan URL Helper Laravel yang aman
+
               form.action = "{{ url('admin/siswa') }}/" + s.id;
               methodInput.value = 'PUT';
-              
-              document.getElementById('s-id').value = s.id; 
-              document.getElementById('s-nisn').value = s.NISN; 
+
+              document.getElementById('s-id').value = s.id;
+              document.getElementById('s-nisn').value = s.NISN;
               document.getElementById('s-nis').value = s.NIS;
-              document.getElementById('s-nama').value = s.nama_lengkap; 
+              document.getElementById('s-nama').value = s.nama_lengkap;
               document.getElementById('s-username').value = s.username;
-              document.getElementById('s-jk').value = s.jenis_kelamin; 
+              document.getElementById('s-jk').value = s.jenis_kelamin;
               document.getElementById('s-tingkat').value = s.tingkat_id;
-              document.getElementById('s-kelas').value = s.kelas_id; 
+              document.getElementById('s-kelas').value = s.kelas_id;
               document.getElementById('s-tahun').value = s.tahun_masuk;
-              document.getElementById('s-status').value = s.status; 
+              document.getElementById('s-status').value = s.status;
               document.getElementById('s-wali').value = s.nama_wali;
               document.getElementById('s-hp-wali').value = s.no_hp_wali || '';
               document.getElementById('s-keringanan').value = s.kategori_keringanan || 'Reguler';
           }
-      } else { 
-          document.getElementById('modal-siswa-title').textContent = 'Tambah Data Siswa'; 
+      } else {
+          document.getElementById('modal-siswa-title').textContent = 'Tambah Data Siswa';
           form.action = "{{ route('admin.siswa.store') }}";
           methodInput.value = 'POST';
       }
-      
-      document.getElementById('modal-siswa').classList.remove('hidden'); 
+
+      document.getElementById('modal-siswa').classList.remove('hidden');
       document.getElementById('modal-siswa').classList.add('flex');
     }
 
@@ -293,7 +309,7 @@
 
     ['f-search','f-kelas','f-jk','f-status'].forEach(i => document.getElementById(i).addEventListener('input', () => { currentPage = 1; renderSiswa(); }));
 
-    populateSelects(); 
+    populateSelects();
     renderSiswa();
 </script>
 @endpush

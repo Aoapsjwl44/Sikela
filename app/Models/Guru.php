@@ -9,10 +9,8 @@ class Guru extends Model
 {
     use HasFactory;
 
-    // Nama tabel yang terkait dengan model ini
-    protected $table = 'gurus'; 
+    protected $table = 'gurus';
 
-    // Kolom-kolom yang diizinkan untuk diisi secara massal (Mass Assignment)
     protected $fillable = [
         'nip',
         'nama',

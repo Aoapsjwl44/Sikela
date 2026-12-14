@@ -10,12 +10,10 @@ class TingkatKelas extends Model
 {
     use HasFactory;
 
-    // Sesuaikan dengan nama tabel di database kamu
     protected $table = 'tingkat_kelas';
 
     protected $fillable = [
-        // Masukkan kolom yang ada pada tabel tingkat_kelas, contoh:
-        'nama_tingkat', 
+        'nama_tingkat',
         'nominal_spp',
     ];
 
@@ -26,7 +24,7 @@ class TingkatKelas extends Model
         ];
     }
 
-    // Relasi balik ke siswa (jika diperlukan)
+    // Relasi balik ke siswa.
     public function siswa(): HasMany
     {
         return $this->hasMany(Siswa::class, 'tingkat_id');

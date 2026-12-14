@@ -3,24 +3,23 @@
 namespace App\Http\Controllers\admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Guru;
 use Illuminate\Http\Request;
-use App\Models\Guru; // Sesuaikan dengan lokasi Model Guru Anda jika berbeda
+use App\Services\ActivityLogService;
 
 class GuruController extends Controller
 {
     public function index()
     {
-        // Ambil semua data guru dari database
-        $guru = Guru::all(); 
+        $guru = Guru::all();
 
-        // Mengarahkan ke view di resources/views/pages/admin/guru/index.blade.php
         return view('pages.admin.guru.index', compact('guru'));
     }
 
     public function store(Request $request)
     {
-        // Validasi opsional bisa ditambahkan di sini
-        Guru::create($request->all());
+        $guru = Guru::create($request->all());
+        app(ActivityLogService::class)->record('data_master', 'create', 'Menambahkan data guru '.$guru->nama.'.', $guru, ['nip' => $guru->nip], $request);
 
         return redirect()->route('admin.guru.index')->with('success', 'Data guru berhasil ditambahkan.');
     }
@@ -29,14 +28,19 @@ class GuruController extends Controller
     {
         $guru = Guru::findOrFail($id);
         $guru->update($request->all());
+        app(ActivityLogService::class)->record('data_master', 'update', 'Memperbarui data guru '.$guru->nama.'.', $guru, ['nip' => $guru->nip], $request);
 
         return redirect()->route('admin.guru.index')->with('success', 'Data guru berhasil diperbarui.');
     }
 
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
         $guru = Guru::findOrFail($id);
+        $name = $guru->nama;
+        $metadata = ['nip' => $guru->nip];
         $guru->delete();
+
+        app(ActivityLogService::class)->record('data_master', 'delete', 'Menghapus data guru '.$name.'.', null, $metadata, $request);
 
         return redirect()->route('admin.guru.index')->with('success', 'Data guru berhasil dihapus.');
     }

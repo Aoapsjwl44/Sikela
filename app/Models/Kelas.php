@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Kelas extends Model
@@ -16,12 +17,17 @@ class Kelas extends Model
         'nama_kelas',
         'tingkat_kelas',
         'tahun_ajaran',
+        'tahun_ajaran_id',
         'status',
     ];
 
-    // Relasi ke Siswa
     public function siswa(): HasMany
     {
         return $this->hasMany(Siswa::class, 'kelas_id');
+    }
+
+    public function tahunAjaran(): BelongsTo
+    {
+        return $this->belongsTo(TahunAjaran::class, 'tahun_ajaran_id');
     }
 }

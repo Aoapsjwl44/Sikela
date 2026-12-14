@@ -50,6 +50,21 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        $user = Auth::user();
+        if ($user && ($user->status ?? 'aktif') !== 'aktif') {
+            Auth::logout();
+
+            throw ValidationException::withMessages([
+                'email' => 'Akun Anda nonaktif. Hubungi administrator.',
+            ]);
+        }
+
+        if ($user && empty($user->last_login_at)) {
+            $user->forceFill(['last_login_at' => now()])->save();
+        } elseif ($user) {
+            $user->forceFill(['last_login_at' => now()])->save();
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 

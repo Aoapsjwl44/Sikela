@@ -18,7 +18,7 @@
             <span>Tambah Data Guru</span>
         </button>
     </div>
- 
+
     <!-- Ringkasan Data Guru -->
     <section class="grid grid-cols-1 gap-4 sm:grid-cols-3" aria-label="Ringkasan Data Guru">
         <article class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-5 transition-colors hover:border-light-primary/40">
@@ -134,12 +134,12 @@
             <h3 id="modal-guru-title" class="font-headline text-headline-sm">Tambah Data Guru</h3>
             <button type="button" onclick="closeGuruModal()" class="rounded p-1 text-light-outline"><span class="material-symbols-outlined text-[20px]">close</span></button>
         </div>
-        
+
         <form id="form-guru" method="POST" action="{{ route('admin.guru.store') }}" class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             @csrf
             <input type="hidden" name="_method" id="form-method" value="POST">
             <input type="hidden" id="g-id">
-            
+
             <div><label class="block font-label text-label-sm">NIP (Opsional)</label><input type="text" name="nip" id="g-nip" class="mt-1 w-full rounded-md border border-light-outline-variant px-3 py-2 font-mono text-mono-sm focus:border-light-primary focus:outline-none"></div>
             <div><label class="block font-label text-label-sm">Nama Lengkap *</label><input type="text" name="nama" id="g-nama" required class="mt-1 w-full rounded-md border border-light-outline-variant px-3 py-2 font-body text-body-sm focus:border-light-primary focus:outline-none"></div>
             <div><label class="block font-label text-label-sm">Jenis Kelamin *</label><select name="jk" id="g-form-jk" class="mt-1 w-full rounded-md border border-light-outline-variant px-3 py-2 font-body text-body-sm"><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></div>
@@ -148,7 +148,7 @@
             <div><label class="block font-label text-label-sm">Tanggal Lahir</label><input type="date" name="tglLahir" id="g-tgl" class="mt-1 w-full rounded-md border border-light-outline-variant px-3 py-2 font-mono text-mono-sm"></div>
             <div><label class="block font-label text-label-sm">Status *</label><select name="status" id="g-form-status" class="mt-1 w-full rounded-md border border-light-outline-variant px-3 py-2 font-body text-body-sm"><option value="Aktif">Aktif</option><option value="Nonaktif">Nonaktif</option></select></div>
             <div class="sm:col-span-2"><label class="block font-label text-label-sm">Alamat Lengkap</label><textarea name="alamat" id="g-alamat" rows="2" class="mt-1 w-full rounded-md border border-light-outline-variant px-3 py-2 font-body text-body-sm"></textarea></div>
-            
+
             <div class="sm:col-span-2 flex justify-end gap-2.5 border-t border-light-outline-variant pt-4">
                 <button type="button" onclick="closeGuruModal()" class="rounded-md border border-light-outline-variant px-4 py-2 font-label text-label-md">Batal</button>
                 <button type="submit" class="rounded-md bg-light-primary px-4 py-2 font-label text-label-md text-light-on-primary">Simpan Data</button>
@@ -213,7 +213,7 @@
     function detailGuru(data) {
         const modal = document.getElementById('modal-detail-guru');
         const body = document.getElementById('detail-guru-body');
-        
+
         body.innerHTML = `
             <div class="grid grid-cols-3 gap-2 border-b border-light-outline-variant pb-2"><span class="text-light-outline">NIP</span><span class="col-span-2 font-mono">${data.nip || '-'}</span></div>
             <div class="grid grid-cols-3 gap-2 border-b border-light-outline-variant pb-2"><span class="text-light-outline">Nama Lengkap</span><span class="col-span-2 font-semibold">${data.nama}</span></div>
@@ -234,8 +234,8 @@
         modal.classList.remove('flex');
     }
 
-    // Client-side filter search & select
-    document.addEventListener('DOMContentLoaded', function() {
+    // Filter tabel berdasarkan pencarian, jenis kelamin, dan status.
+    document.addEventListener('DOMContentLoaded', function () {
         const searchInput = document.getElementById('g-search');
         const jkSelect = document.getElementById('g-jk');
         const statusSelect = document.getElementById('g-status');
@@ -244,10 +244,10 @@
             const query = searchInput.value.toLowerCase();
             const jk = jkSelect.value;
             const status = statusSelect.value;
-            
+
             const rows = document.querySelectorAll('#guru-tbody tr');
             rows.forEach(row => {
-                if (!row.dataset.jk) return; 
+                if (!row.dataset.jk) return;
                 const text = row.innerText.toLowerCase();
                 const rowJk = row.dataset.jk;
                 const rowStatus = row.dataset.status;
@@ -264,9 +264,9 @@
             });
         }
 
-        if(searchInput) searchInput.addEventListener('input', filterTable);
-        if(jkSelect) jkSelect.addEventListener('change', filterTable);
-        if(statusSelect) statusSelect.addEventListener('change', filterTable);
+        if (searchInput) searchInput.addEventListener('input', filterTable);
+        if (jkSelect) jkSelect.addEventListener('change', filterTable);
+        if (statusSelect) statusSelect.addEventListener('change', filterTable);
     });
 
     function resetGuruFilter() {

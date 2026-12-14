@@ -12,14 +12,14 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-stone-50 font-['Plus_Jakarta_Sans',sans-serif] antialiased text-stone-800">
-    <div class="flex min-h-screen">
+<body class="overflow-x-hidden bg-stone-50 font-['Plus_Jakarta_Sans',sans-serif] antialiased text-stone-800">
+    <div class="min-h-screen lg:grid lg:grid-cols-[18rem_minmax(0,1fr)]">
         @include('layouts.siswa.sidebar-siswa')
 
-        <div class="flex-1 flex flex-col min-w-0">
+        <div class="min-w-0 flex flex-col">
             @include('layouts.siswa.header-siswa')
 
-            <main class="flex-1 p-6 md:p-8 max-w-7xl w-full mx-auto">
+            <main class="w-full max-w-7xl flex-1 mx-auto p-6 md:p-8">
                 @yield('content')
             </main>
 
