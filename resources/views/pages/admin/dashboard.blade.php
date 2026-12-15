@@ -16,58 +16,58 @@
   $pctSebagian = $pct($countSebagian, $totalTagihanCount);
 @endphp
 
-<div class="space-y-6 pb-10">
+<div class="space-y-4 pb-4">
 
   <!-- Ringkasan Data Master -->
   <section aria-label="Ringkasan Data Master">
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <article class="rounded-xl border border-light-outline-variant bg-white p-5 shadow-sm">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <article class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm">
         <div class="flex items-start justify-between gap-3">
           <div>
-            <p class="font-label text-label-md text-light-outline">Siswa Aktif</p>
-            <p class="mt-2 font-headline text-headline-md tabular-nums text-light-on-surface">{{ number_format($siswaAktif, 0, ',', '.') }}</p>
-            <p class="mt-2 font-body text-body-sm text-light-outline">Dari {{ number_format($totalSiswa, 0, ',', '.') }} total siswa tercatat.</p>
+            <p class="font-label text-[12px] text-light-outline">Siswa Aktif</p>
+            <p class="mt-1.5 font-headline text-[24px] leading-7 tabular-nums text-light-on-surface">{{ number_format($siswaAktif, 0, ',', '.') }}</p>
+            <p class="mt-1.5 font-body text-[12px] leading-4 text-light-outline">Dari {{ number_format($totalSiswa, 0, ',', '.') }} total siswa tercatat.</p>
           </div>
-          <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100">
+          <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100">
             <span class="material-symbols-outlined text-[20px]">school</span>
           </div>
         </div>
       </article>
 
-      <article class="rounded-xl border border-light-outline-variant bg-white p-5 shadow-sm">
+      <article class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm">
         <div class="flex items-start justify-between gap-3">
           <div>
-            <p class="font-label text-label-md text-light-outline">Total Guru</p>
-            <p class="mt-2 font-headline text-headline-md tabular-nums text-light-on-surface">{{ number_format($totalGuru, 0, ',', '.') }}</p>
-            <p class="mt-2 font-body text-body-sm text-light-outline">Data master tenaga pendidik.</p>
+            <p class="font-label text-[12px] text-light-outline">Total Guru</p>
+            <p class="mt-1.5 font-headline text-[24px] leading-7 tabular-nums text-light-on-surface">{{ number_format($totalGuru, 0, ',', '.') }}</p>
+            <p class="mt-1.5 font-body text-[12px] leading-4 text-light-outline">Data master tenaga pendidik.</p>
           </div>
-          <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100">
+          <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100">
             <span class="material-symbols-outlined text-[20px]">badge</span>
           </div>
         </div>
       </article>
 
-      <article class="rounded-xl border border-light-outline-variant bg-white p-5 shadow-sm">
+      <article class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm">
         <div class="flex items-start justify-between gap-3">
           <div>
-            <p class="font-label text-label-md text-light-outline">Pengguna Sistem</p>
-            <p class="mt-2 font-headline text-headline-md tabular-nums text-light-on-surface">{{ number_format($totalUser, 0, ',', '.') }}</p>
-            <p class="mt-2 font-body text-body-sm text-light-outline">Akun terdaftar di sistem.</p>
+            <p class="font-label text-[12px] text-light-outline">Pengguna Sistem</p>
+            <p class="mt-1.5 font-headline text-[24px] leading-7 tabular-nums text-light-on-surface">{{ number_format($totalUser, 0, ',', '.') }}</p>
+            <p class="mt-1.5 font-body text-[12px] leading-4 text-light-outline">Akun terdaftar di sistem.</p>
           </div>
-          <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100">
+          <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100">
             <span class="material-symbols-outlined text-[20px]">manage_accounts</span>
           </div>
         </div>
       </article>
 
-      <article class="rounded-xl border border-light-outline-variant bg-white p-5 shadow-sm">
+      <article class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm">
         <div class="flex items-start justify-between gap-3">
           <div>
-            <p class="font-label text-label-md text-light-outline">Siswa Menunggak</p>
-            <p class="mt-2 font-headline text-headline-md tabular-nums text-light-on-surface">{{ number_format($siswaMenunggakCount, 0, ',', '.') }}</p>
-            <p class="mt-2 font-body text-body-sm text-light-outline">Siswa unik dengan tunggakan/menunggu verifikasi.</p>
+            <p class="font-label text-[12px] text-light-outline">Siswa Menunggak</p>
+            <p class="mt-1.5 font-headline text-[24px] leading-7 tabular-nums text-light-on-surface">{{ number_format($siswaMenunggakCount, 0, ',', '.') }}</p>
+            <p class="mt-1.5 font-body text-[12px] leading-4 text-light-outline">Siswa unik dengan tunggakan/menunggu verifikasi.</p>
           </div>
-          <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 text-amber-700 ring-1 ring-amber-100">
+          <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-700 ring-1 ring-amber-100">
             <span class="material-symbols-outlined text-[20px]">warning</span>
           </div>
         </div>
@@ -77,177 +77,177 @@
 
   <!-- KPI Keuangan -->
   <section aria-label="Ringkasan Keuangan">
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <article class="rounded-xl border border-light-outline-variant bg-white p-5 shadow-sm">
-        <p class="font-label text-label-md text-light-outline">Total Nominal Transaksi</p>
-        <p class="mt-2 font-headline text-[22px] font-bold leading-tight tabular-nums text-light-on-surface">{{ $fmtRp($totalTagihanNominal) }}</p>
-        <p class="mt-3 font-body text-body-sm text-light-outline">{{ number_format($totalTagihanCount, 0, ',', '.') }} transaksi tercatat.</p>
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <article class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm">
+        <p class="font-label text-[12px] text-light-outline">Total Nominal Transaksi</p>
+        <p class="mt-1.5 font-headline text-[24px] font-bold leading-7 tabular-nums text-light-on-surface">{{ $fmtRp($totalTagihanNominal) }}</p>
+        <p class="mt-2 font-body text-[12px] leading-4 text-light-outline">{{ number_format($totalTagihanCount, 0, ',', '.') }} transaksi tercatat.</p>
       </article>
 
-      <article class="rounded-xl border border-light-outline-variant bg-white p-5 shadow-sm">
-        <p class="font-label text-label-md text-light-outline">Pembayaran Lunas</p>
-        <p class="mt-2 font-headline text-[22px] font-bold leading-tight tabular-nums text-emerald-700">{{ $fmtRp($totalPembayaranNominal) }}</p>
-        <p class="mt-3 font-body text-body-sm text-light-outline">{{ $persenRealisasi }}% dari total nominal transaksi.</p>
+      <article class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm">
+        <p class="font-label text-[12px] text-light-outline">Pembayaran Lunas</p>
+        <p class="mt-1.5 font-headline text-[24px] font-bold leading-7 tabular-nums text-emerald-700">{{ $fmtRp($totalPembayaranNominal) }}</p>
+        <p class="mt-2 font-body text-[12px] leading-4 text-light-outline">{{ $persenRealisasi }}% dari total nominal transaksi.</p>
       </article>
 
-      <article class="rounded-xl border border-light-outline-variant bg-white p-5 shadow-sm">
-        <p class="font-label text-label-md text-light-outline">Nominal Belum Tuntas</p>
-        <p class="mt-2 font-headline text-[22px] font-bold leading-tight tabular-nums text-amber-700">{{ $fmtRp($totalTunggakanNominal) }}</p>
-        <p class="mt-3 font-body text-body-sm text-light-outline">Termasuk status belum, menunggu verifikasi, dan ditolak.</p>
+      <article class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm">
+        <p class="font-label text-[12px] text-light-outline">Nominal Belum Tuntas</p>
+        <p class="mt-1.5 font-headline text-[24px] font-bold leading-7 tabular-nums text-amber-700">{{ $fmtRp($totalTunggakanNominal) }}</p>
+        <p class="mt-2 font-body text-[12px] leading-4 text-light-outline">Termasuk status belum, menunggu verifikasi, dan ditolak.</p>
       </article>
 
-      <article class="rounded-xl border border-light-outline-variant bg-white p-5 shadow-sm">
-        <p class="font-label text-label-md text-light-outline">Pembayaran Hari Ini</p>
-        <p class="mt-2 font-headline text-[22px] font-bold leading-tight tabular-nums text-light-on-surface">{{ $fmtRp($pembayaranHariIni) }}</p>
-        <p class="mt-3 font-body text-body-sm text-light-outline">{{ number_format($transaksiHariIniCount, 0, ',', '.') }} transaksi pada {{ \Carbon\Carbon::today()->locale('id')->translatedFormat('d M Y') }}.</p>
+      <article class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm">
+        <p class="font-label text-[12px] text-light-outline">Pembayaran Hari Ini</p>
+        <p class="mt-1.5 font-headline text-[24px] font-bold leading-7 tabular-nums text-light-on-surface">{{ $fmtRp($pembayaranHariIni) }}</p>
+        <p class="mt-2 font-body text-[12px] leading-4 text-light-outline">{{ number_format($transaksiHariIniCount, 0, ',', '.') }} transaksi pada {{ \Carbon\Carbon::today()->locale('id')->translatedFormat('d M Y') }}.</p>
       </article>
     </div>
   </section>
 
   <!-- Grafik + Status -->
-  <section class="grid grid-cols-1 gap-6 xl:grid-cols-12" aria-label="Grafik dan status pembayaran">
-    <div class="rounded-xl border border-light-outline-variant bg-white p-5 shadow-sm xl:col-span-8">
+  <section class="grid grid-cols-1 gap-4 xl:grid-cols-12" aria-label="Grafik dan status pembayaran">
+    <div class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm xl:col-span-8">
       <div class="flex flex-wrap items-start justify-between gap-3 border-b border-light-outline-variant pb-4">
         <div>
-          <h2 class="font-headline text-headline-sm text-light-on-surface">Tren Transaksi 6 Bulan Terakhir</h2>
-          <p class="font-body text-body-sm text-light-outline">Perbandingan nominal transaksi masuk dan transaksi berstatus lunas.</p>
+          <h2 class="font-headline text-[16px] font-semibold text-light-on-surface">Tren Transaksi 6 Bulan Terakhir</h2>
+          <p class="font-body text-[12px] text-light-outline">Perbandingan nominal transaksi masuk dan transaksi berstatus lunas.</p>
         </div>
-        <div class="flex items-center gap-4 font-label text-label-sm text-light-on-surface-variant">
+        <div class="flex items-center gap-4 font-label text-[11px] text-light-on-surface-variant">
           <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-emerald-600"></span>Pembayaran lunas</span>
           <span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-full bg-slate-400"></span>Total transaksi</span>
         </div>
       </div>
-      <div class="mt-4 h-72 w-full">
+      <div class="mt-3 h-60 w-full">
         <canvas id="financeLineChart" aria-label="Grafik transaksi 6 bulan terakhir"></canvas>
       </div>
       @if($totalTagihanCount === 0)
-        <p class="mt-3 font-body text-body-sm text-light-outline">Belum ada data transaksi untuk ditampilkan pada grafik.</p>
+        <p class="mt-2 font-body text-[12px] leading-4 text-light-outline">Belum ada data transaksi untuk ditampilkan pada grafik.</p>
       @endif
     </div>
 
-    <div class="rounded-xl border border-light-outline-variant bg-white p-5 shadow-sm xl:col-span-4">
+    <div class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm xl:col-span-4">
       <div class="border-b border-light-outline-variant pb-4">
-        <h2 class="font-headline text-headline-sm text-light-on-surface">Status Transaksi</h2>
-        <p class="font-body text-body-sm text-light-outline">Distribusi status berdasarkan jumlah transaksi.</p>
+        <h2 class="font-headline text-[16px] font-semibold text-light-on-surface">Status Transaksi</h2>
+        <p class="font-body text-[12px] text-light-outline">Distribusi status berdasarkan jumlah transaksi.</p>
       </div>
 
-      <div class="relative mx-auto my-4 h-48 w-48">
+      <div class="relative mx-auto my-3 h-44 w-44">
         <canvas id="statusDoughnutChart" aria-label="Diagram status transaksi"></canvas>
         <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span class="font-headline text-headline-md tabular-nums text-light-on-surface">{{ number_format($totalTagihanCount, 0, ',', '.') }}</span>
-          <span class="font-body text-body-sm text-light-outline">Total</span>
+          <span class="font-headline text-[22px] leading-7 tabular-nums text-light-on-surface">{{ number_format($totalTagihanCount, 0, ',', '.') }}</span>
+          <span class="font-body text-[12px] text-light-outline">Total</span>
         </div>
       </div>
 
-      <div class="space-y-2.5 border-t border-light-outline-variant pt-4 font-body text-body-sm">
+      <div class="space-y-2 border-t border-light-outline-variant pt-3 font-body text-[12px]">
         <div class="flex items-center justify-between">
           <span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-emerald-600"></span>Lunas</span>
-          <span class="font-label text-label-md tabular-nums text-light-on-surface">{{ number_format($countLunas,0,',','.') }} ({{ $pctLunas }}%)</span>
+          <span class="font-label text-[12px] tabular-nums text-light-on-surface">{{ number_format($countLunas,0,',','.') }} ({{ $pctLunas }}%)</span>
         </div>
         <div class="flex items-center justify-between">
           <span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-amber-500"></span>Sebagian</span>
-          <span class="font-label text-label-md tabular-nums text-light-on-surface">{{ number_format($countSebagian,0,',','.') }} ({{ $pctSebagian }}%)</span>
+          <span class="font-label text-[12px] tabular-nums text-light-on-surface">{{ number_format($countSebagian,0,',','.') }} ({{ $pctSebagian }}%)</span>
         </div>
         <div class="flex items-center justify-between">
           <span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-rose-500"></span>Belum tuntas</span>
-          <span class="font-label text-label-md tabular-nums text-light-on-surface">{{ number_format($countBelum,0,',','.') }} ({{ $pctBelum }}%)</span>
+          <span class="font-label text-[12px] tabular-nums text-light-on-surface">{{ number_format($countBelum,0,',','.') }} ({{ $pctBelum }}%)</span>
         </div>
       </div>
     </div>
   </section>
 
   <!-- Perlu perhatian + ringkasan chatbot -->
-  <section class="grid grid-cols-1 gap-6 xl:grid-cols-12">
-    <div class="rounded-xl border border-light-outline-variant bg-white p-5 shadow-sm xl:col-span-7">
+  <section class="grid grid-cols-1 gap-4 xl:grid-cols-12">
+    <div class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm xl:col-span-7">
       <div class="border-b border-light-outline-variant pb-4">
-        <h2 class="font-headline text-headline-sm text-light-on-surface">Perlu Perhatian</h2>
-        <p class="font-body text-body-sm text-light-outline">Item yang membutuhkan tindak lanjut berdasarkan data aktual.</p>
+        <h2 class="font-headline text-[16px] font-semibold text-light-on-surface">Perlu Perhatian</h2>
+        <p class="font-body text-[12px] text-light-outline">Item yang membutuhkan tindak lanjut berdasarkan data aktual.</p>
       </div>
 
       <div class="mt-4 space-y-3">
-        <div class="flex items-start justify-between gap-3 rounded-lg border border-light-outline-variant bg-light-surface-container-low/40 p-4">
+        <div class="flex items-start justify-between gap-3 rounded-lg border border-light-outline-variant bg-light-surface-container-low/40 p-3">
           <div class="flex items-start gap-3">
-            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-amber-50 text-amber-700 ring-1 ring-amber-100">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-amber-50 text-amber-700 ring-1 ring-amber-100">
               <span class="material-symbols-outlined text-[18px]">fact_check</span>
             </span>
             <div>
-              <p class="font-label text-label-lg text-light-on-surface">Pembayaran menunggu verifikasi</p>
-              <p class="mt-0.5 font-body text-body-sm text-light-outline">Transaksi dengan status menunggu verifikasi perlu ditinjau petugas.</p>
+              <p class="font-label text-[13px] font-medium text-light-on-surface">Pembayaran menunggu verifikasi</p>
+              <p class="mt-0.5 font-body text-[12px] leading-4 text-light-outline">Transaksi dengan status menunggu verifikasi perlu ditinjau petugas.</p>
             </div>
           </div>
           <div class="text-right">
-            <p class="font-headline text-headline-sm tabular-nums text-light-on-surface">{{ number_format($menungguVerifikasiCount,0,',','.') }}</p>
-            <a href="{{ route('admin.transaksi.index') }}" class="font-label text-label-sm text-light-primary hover:underline">Lihat transaksi</a>
+            <p class="font-headline text-[22px] leading-7 tabular-nums text-light-on-surface">{{ number_format($menungguVerifikasiCount,0,',','.') }}</p>
+            <a href="{{ route('admin.transaksi.index') }}" class="font-label text-[11px] text-light-primary hover:underline">Lihat transaksi</a>
           </div>
         </div>
 
-        <div class="flex items-start justify-between gap-3 rounded-lg border border-light-outline-variant bg-light-surface-container-low/40 p-4">
+        <div class="flex items-start justify-between gap-3 rounded-lg border border-light-outline-variant bg-light-surface-container-low/40 p-3">
           <div class="flex items-start gap-3">
-            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-rose-50 text-rose-700 ring-1 ring-rose-100">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-rose-50 text-rose-700 ring-1 ring-rose-100">
               <span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
             </span>
             <div>
-              <p class="font-label text-label-lg text-light-on-surface">Siswa dengan tunggakan / belum tuntas</p>
-              <p class="mt-0.5 font-body text-body-sm text-light-outline">Siswa unik yang masih memiliki transaksi belum tuntas.</p>
+              <p class="font-label text-[13px] font-medium text-light-on-surface">Siswa dengan tunggakan / belum tuntas</p>
+              <p class="mt-0.5 font-body text-[12px] leading-4 text-light-outline">Siswa unik yang masih memiliki transaksi belum tuntas.</p>
             </div>
           </div>
           <div class="text-right">
-            <p class="font-headline text-headline-sm tabular-nums text-light-on-surface">{{ number_format($siswaMenunggakCount,0,',','.') }}</p>
-            <a href="{{ route('admin.tunggakan.index') }}" class="font-label text-label-sm text-light-primary hover:underline">Lihat tunggakan</a>
+            <p class="font-headline text-[22px] leading-7 tabular-nums text-light-on-surface">{{ number_format($siswaMenunggakCount,0,',','.') }}</p>
+            <a href="{{ route('admin.tunggakan.index') }}" class="font-label text-[11px] text-light-primary hover:underline">Lihat tunggakan</a>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="rounded-xl border border-light-outline-variant bg-white p-5 shadow-sm xl:col-span-5">
+    <div class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm xl:col-span-5">
       <div class="flex items-start justify-between gap-3 border-b border-light-outline-variant pb-4">
         <div>
-          <h2 class="font-headline text-headline-sm text-light-on-surface">Ringkasan Chatbot</h2>
-          <p class="font-body text-body-sm text-light-outline">Statistik agregat dari log chatbot (data aktual).</p>
+          <h2 class="font-headline text-[16px] font-semibold text-light-on-surface">Ringkasan Chatbot</h2>
+          <p class="font-body text-[12px] text-light-outline">Statistik agregat dari log chatbot (data aktual).</p>
         </div>
       </div>
-      <div class="mt-4 grid grid-cols-3 gap-3">
-        <div class="rounded-lg border border-light-outline-variant bg-light-surface-container-low/30 p-3">
-          <p class="font-body text-body-sm text-light-outline">Total Log</p>
-          <p class="mt-1 font-headline text-headline-sm tabular-nums text-light-on-surface">{{ number_format($chatbotStats['total'],0,',','.') }}</p>
+      <div class="mt-3 grid grid-cols-3 gap-2.5">
+        <div class="rounded-lg border border-light-outline-variant bg-light-surface-container-low/30 p-2.5">
+          <p class="font-body text-[12px] text-light-outline">Total Log</p>
+          <p class="mt-1 font-headline text-[22px] leading-7 tabular-nums text-light-on-surface">{{ number_format($chatbotStats['total'],0,',','.') }}</p>
         </div>
-        <div class="rounded-lg border border-light-outline-variant bg-light-surface-container-low/30 p-3">
-          <p class="font-body text-body-sm text-light-outline">Terjawab</p>
-          <p class="mt-1 font-headline text-headline-sm tabular-nums text-emerald-700">{{ number_format($chatbotStats['terjawab'],0,',','.') }}</p>
+        <div class="rounded-lg border border-light-outline-variant bg-light-surface-container-low/30 p-2.5">
+          <p class="font-body text-[12px] text-light-outline">Terjawab</p>
+          <p class="mt-1 font-headline text-[22px] leading-7 tabular-nums text-emerald-700">{{ number_format($chatbotStats['terjawab'],0,',','.') }}</p>
         </div>
-        <div class="rounded-lg border border-light-outline-variant bg-light-surface-container-low/30 p-3">
-          <p class="font-body text-body-sm text-light-outline">Belum Terjawab</p>
-          <p class="mt-1 font-headline text-headline-sm tabular-nums text-amber-700">{{ number_format($chatbotStats['tidak_terjawab'],0,',','.') }}</p>
+        <div class="rounded-lg border border-light-outline-variant bg-light-surface-container-low/30 p-2.5">
+          <p class="font-body text-[12px] text-light-outline">Belum Terjawab</p>
+          <p class="mt-1 font-headline text-[22px] leading-7 tabular-nums text-amber-700">{{ number_format($chatbotStats['tidak_terjawab'],0,',','.') }}</p>
         </div>
       </div>
-      <p class="mt-4 font-body text-body-sm text-light-outline">Statistik ditampilkan secara agregat untuk menjaga privasi percakapan pengguna.</p>
+      <p class="mt-4 font-body text-[12px] text-light-outline">Statistik ditampilkan secara agregat untuk menjaga privasi percakapan pengguna.</p>
     </div>
   </section>
 
   <!-- Transaksi Terbaru -->
-  <section aria-label="Transaksi Terbaru" class="rounded-xl border border-light-outline-variant bg-white p-5 shadow-sm">
+  <section aria-label="Transaksi Terbaru" class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm">
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-light-outline-variant pb-4">
       <div>
-        <h2 class="font-headline text-headline-sm text-light-on-surface">Transaksi Terbaru</h2>
-        <p class="font-body text-body-sm text-light-outline">Daftar transaksi terakhir yang tercatat di sistem.</p>
+        <h2 class="font-headline text-[16px] font-semibold text-light-on-surface">Transaksi Terbaru</h2>
+        <p class="font-body text-[12px] text-light-outline">Daftar transaksi terakhir yang tercatat di sistem.</p>
       </div>
-      <a href="{{ route('admin.transaksi.index') }}" class="font-label text-label-md text-light-primary hover:underline">Lihat semua transaksi</a>
+      <a href="{{ route('admin.transaksi.index') }}" class="font-label text-[12px] text-light-primary hover:underline">Lihat semua transaksi</a>
     </div>
 
     <div class="mt-4 overflow-x-auto">
       <table class="w-full min-w-[760px] border-collapse text-left">
         <thead>
-          <tr class="border-b border-light-outline-variant bg-light-surface-container-low/60 font-label text-label-sm uppercase tracking-wider text-light-outline">
-            <th class="px-4 py-3">Kode</th>
-            <th class="px-4 py-3">Siswa</th>
-            <th class="px-4 py-3">Tanggal</th>
-            <th class="px-4 py-3 text-right">Nominal</th>
-            <th class="px-4 py-3">Metode</th>
-            <th class="px-4 py-3">Status</th>
-            <th class="px-4 py-3 text-right">Aksi</th>
+          <tr class="border-b border-light-outline-variant bg-light-surface-container-low/60 font-label text-[11px] uppercase tracking-wider text-light-outline">
+            <th class="px-3 py-2.5">Kode</th>
+            <th class="px-3 py-2.5">Siswa</th>
+            <th class="px-3 py-2.5">Tanggal</th>
+            <th class="px-3 py-2.5 text-right">Nominal</th>
+            <th class="px-3 py-2.5">Metode</th>
+            <th class="px-3 py-2.5">Status</th>
+            <th class="px-3 py-2.5 text-right">Aksi</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-light-outline-variant font-body text-body-md text-light-on-surface">
+        <tbody class="divide-y divide-light-outline-variant font-body text-[13px] text-light-on-surface">
           @forelse($transaksiTerbaru as $trx)
             @php
               $status = $trx->status ?? '-';
@@ -266,28 +266,28 @@
               };
             @endphp
             <tr class="transition-colors hover:bg-light-surface-container-low/40">
-              <td class="px-4 py-3.5 font-mono text-mono-sm text-light-primary">{{ $trx->kode_transaksi ?? ('#' . $trx->id) }}</td>
-              <td class="px-4 py-3.5">
+              <td class="px-3 py-2.5 font-mono text-[12px] text-light-primary">{{ $trx->kode_transaksi ?? ('#' . $trx->id) }}</td>
+              <td class="px-3 py-2.5">
                 <div class="font-medium text-light-on-surface">{{ $trx->siswa->nama_lengkap ?? '-' }}</div>
-                <div class="font-body text-body-sm text-light-outline">{{ $trx->siswa->NIS ?? $trx->siswa->nis ?? '-' }}</div>
+                <div class="font-body text-[12px] text-light-outline">{{ $trx->siswa->NIS ?? $trx->siswa->nis ?? '-' }}</div>
               </td>
-              <td class="px-4 py-3.5 text-light-outline tabular-nums">
+              <td class="px-3 py-2.5 text-light-outline tabular-nums">
                 {{ $trx->tanggal_bayar ? \Carbon\Carbon::parse($trx->tanggal_bayar)->locale('id')->translatedFormat('d M Y, H:i') : '-' }}
               </td>
-              <td class="px-4 py-3.5 text-right font-mono text-mono-sm font-semibold tabular-nums">{{ $fmtRp($trx->nominal_bayar) }}</td>
-              <td class="px-4 py-3.5 text-light-on-surface-variant">{{ $trx->metode_pembayaran ?: '-' }}</td>
-              <td class="px-4 py-3.5">
-                <span class="inline-flex items-center rounded-full px-2.5 py-0.5 font-label text-label-sm {{ $badge }}">{{ $statusLabel }}</span>
+              <td class="px-3 py-2.5 text-right font-mono text-[12px] font-semibold tabular-nums">{{ $fmtRp($trx->nominal_bayar) }}</td>
+              <td class="px-3 py-2.5 text-light-on-surface-variant">{{ $trx->metode_pembayaran ?: '-' }}</td>
+              <td class="px-3 py-2.5">
+                <span class="inline-flex items-center rounded-full px-2.5 py-0.5 font-label text-[11px] {{ $badge }}">{{ $statusLabel }}</span>
               </td>
-              <td class="px-4 py-3.5 text-right">
-                <a href="{{ route('admin.transaksi.show', $trx) }}" class="inline-flex items-center gap-1 rounded-md border border-light-outline-variant px-2.5 py-1.5 font-label text-label-sm text-light-on-surface hover:border-light-primary/40 hover:text-light-primary">Detail</a>
+              <td class="px-3 py-2.5 text-right">
+                <a href="{{ route('admin.transaksi.show', $trx) }}" class="inline-flex items-center gap-1 rounded-md border border-light-outline-variant px-2.5 py-1.5 font-label text-[11px] text-light-on-surface hover:border-light-primary/40 hover:text-light-primary">Detail</a>
               </td>
             </tr>
           @empty
             <tr>
               <td colspan="7" class="px-4 py-10 text-center">
-                <p class="font-label text-label-lg text-light-on-surface">Belum ada transaksi</p>
-                <p class="mt-1 font-body text-body-sm text-light-outline">Transaksi yang dicatat akan muncul di sini.</p>
+                <p class="font-label text-[13px] font-medium text-light-on-surface">Belum ada transaksi</p>
+                <p class="mt-1 font-body text-[12px] text-light-outline">Transaksi yang dicatat akan muncul di sini.</p>
               </td>
             </tr>
           @endforelse

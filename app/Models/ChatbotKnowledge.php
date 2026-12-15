@@ -22,8 +22,6 @@ class ChatbotKnowledge extends Model
         'active',
         'prioritas',
     ];
-<<<<<<< Updated upstream
-=======
 
     protected function casts(): array
     {
@@ -46,5 +44,4 @@ class ChatbotKnowledge extends Model
               ->orWhere('bot_type', '');
         });
     }
->>>>>>> Stashed changes
 }

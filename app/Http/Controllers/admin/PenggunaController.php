@@ -2,16 +2,20 @@
 
 namespace App\Http\Controllers\admin;
 
+use App\Exports\UserExport;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\ActivityLogService;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
+use Maatwebsite\Excel\Facades\Excel;
 
-class UserController extends Controller
+class PenggunaController extends Controller
 {
     private function roleOptions(): array
     {
@@ -23,7 +27,7 @@ class UserController extends Controller
         ];
     }
 
-    public function index(Request $request)
+    private function filteredQuery(Request $request): Builder
     {
         $query = User::query()->with('siswa')->latest('id');
 
@@ -44,7 +48,12 @@ class UserController extends Controller
             $query->where('status', $request->status);
         }
 
-        $users = $query->get();
+        return $query;
+    }
+
+    public function index(Request $request)
+    {
+        $users = $this->filteredQuery($request)->get();
         $roleOptions = $this->roleOptions();
 
         $stats = [
@@ -54,7 +63,30 @@ class UserController extends Controller
             'admin' => User::where('role', 'admin')->count(),
         ];
 
-        return view('pages.admin.data_pengguna.index', compact('users', 'roleOptions', 'stats'));
+        return view('pages.admin.pengguna.index', compact('users', 'roleOptions', 'stats'));
+    }
+
+    public function exportExcel(Request $request)
+    {
+        $filename = 'data-pengguna-' . now()->format('Ymd-His') . '.xlsx';
+
+        return Excel::download(new UserExport($this->filteredQuery($request)), $filename);
+    }
+
+    public function exportPdf(Request $request)
+    {
+        $items = $this->filteredQuery($request)->get();
+        $filters = $request->only(['q', 'role', 'status']);
+        $roleOptions = $this->roleOptions();
+
+        $pdf = Pdf::loadView('pages.admin.pengguna.export-pdf', [
+            'items' => $items,
+            'filters' => $filters,
+            'roleOptions' => $roleOptions,
+            'generatedAt' => now(),
+        ])->setPaper('a4', 'landscape');
+
+        return $pdf->download('data-pengguna-' . now()->format('Ymd-His') . '.pdf');
     }
 
     public function store(Request $request)

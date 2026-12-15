@@ -2,174 +2,248 @@
 
 namespace App\Http\Controllers\admin;
 
+use App\Exports\ActivityLogExport;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
-use Carbon\Carbon;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\View\View;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ActivityLogController extends Controller
 {
-    private const CATEGORIES = [
-        'pengguna' => 'Aktivitas Pengguna',
-        'keuangan' => 'Aktivitas Keuangan',
-        'data_master' => 'Aktivitas Data Master',
-        'chatbot' => 'Aktivitas Chatbot',
+    private const CATEGORY_PAGES = [
+        ActivityLog::CATEGORY_PENGGUNA => [
+            'title' => 'Aktivitas Pengguna',
+            'subtitle' => 'Riwayat penambahan, perubahan, dan penghapusan akun pengguna.',
+            'breadcrumb' => 'Pengguna',
+            'index_route' => 'admin.aktivitas.pengguna',
+            'export_excel_route' => 'admin.aktivitas.pengguna.export.excel',
+            'export_pdf_route' => 'admin.aktivitas.pengguna.export.pdf',
+        ],
+        ActivityLog::CATEGORY_KEUANGAN => [
+            'title' => 'Aktivitas Keuangan',
+            'subtitle' => 'Riwayat perubahan dan transaksi pada modul keuangan.',
+            'breadcrumb' => 'Keuangan',
+            'index_route' => 'admin.aktivitas.keuangan',
+            'export_excel_route' => 'admin.aktivitas.keuangan.export.excel',
+            'export_pdf_route' => 'admin.aktivitas.keuangan.export.pdf',
+        ],
+        ActivityLog::CATEGORY_DATA_MASTER => [
+            'title' => 'Aktivitas Data Master',
+            'subtitle' => 'Riwayat penambahan, perubahan, dan penghapusan data master.',
+            'breadcrumb' => 'Data Master',
+            'index_route' => 'admin.aktivitas.master',
+            'export_excel_route' => 'admin.aktivitas.master.export.excel',
+            'export_pdf_route' => 'admin.aktivitas.master.export.pdf',
+        ],
+        ActivityLog::CATEGORY_CHATBOT => [
+            'title' => 'Aktivitas Chatbot',
+            'subtitle' => 'Riwayat perubahan pengaturan dan pengetahuan chatbot.',
+            'breadcrumb' => 'Chatbot',
+            'index_route' => 'admin.aktivitas.chatbot',
+            'export_excel_route' => 'admin.aktivitas.chatbot.export.excel',
+            'export_pdf_route' => 'admin.aktivitas.chatbot.export.pdf',
+        ],
     ];
 
-    public function index(Request $request)
-    {
-        $activities = $this->filteredQuery($request)->paginate(15)->withQueryString();
-        $stats = $this->stats();
-        $chart = $this->activityChart();
 
-        return view('pages.admin.aktivitas.index', compact('activities', 'stats', 'chart'));
+    public function pengguna(Request $request): View
+    {
+        return $this->categoryPage($request, ActivityLog::CATEGORY_PENGGUNA);
     }
 
-    public function pengguna(Request $request)
+    public function keuangan(Request $request): View
     {
-        return $this->categoryPage($request, 'pengguna', 'pages.admin.aktivitas.pengguna.index');
+        return $this->categoryPage($request, ActivityLog::CATEGORY_KEUANGAN);
     }
 
-    public function keuangan(Request $request)
+    public function dataMaster(Request $request): View
     {
-        return $this->categoryPage($request, 'keuangan', 'pages.admin.aktivitas.keuangan.index');
+        return $this->categoryPage($request, ActivityLog::CATEGORY_DATA_MASTER);
     }
 
-    public function dataMaster(Request $request)
+    public function chatbot(Request $request): View
     {
-        return $this->categoryPage($request, 'data_master', 'pages.admin.aktivitas.master.index');
+        return $this->categoryPage($request, ActivityLog::CATEGORY_CHATBOT);
     }
 
-    public function chatbot(Request $request)
+    public function show(ActivityLog $activity): JsonResponse
     {
-        return $this->categoryPage($request, 'chatbot', 'pages.admin.aktivitas.chatbot.index');
-    }
-
-    public function show(ActivityLog $activity)
-    {
-        $activity->load('user');
+        $activity->loadMissing('user');
 
         return response()->json([
-            'id' => $activity->id,
             'user' => $activity->user?->name ?? 'Sistem',
-            'username' => $activity->user?->username,
-            'email' => $activity->user?->email,
-            'category' => self::CATEGORIES[$activity->category] ?? ucfirst(str_replace('_', ' ', $activity->category)),
-            'action' => $activity->action,
+            'created_at' => $activity->created_at?->translatedFormat('d M Y, H:i:s') ?? '-',
+            'category' => $activity->categoryLabel(),
+            'action' => $activity->actionLabel(),
             'description' => $activity->description,
             'subject_type' => $activity->subject_type,
             'subject_id' => $activity->subject_id,
-            'metadata' => $activity->metadata,
             'ip_address' => $activity->ip_address,
-            'created_at' => $activity->created_at?->translatedFormat('d M Y, H:i:s'),
+            'metadata' => $activity->metadata,
         ]);
     }
 
-    private function categoryPage(Request $request, string $category, string $view)
-    {
-        $query = $this->filteredQuery($request)->where('category', $category);
-        $activities = $query->paginate(15)->withQueryString();
-        $stats = $this->categoryStats($category);
 
-        return view($view, [
-            'activities' => $activities,
-            'stats' => $stats,
-            'category' => $category,
-            'categories' => self::CATEGORIES,
+    public function exportPenggunaExcel(Request $request): BinaryFileResponse
+    {
+        return $this->downloadExcel($this->categoryQuery($request, ActivityLog::CATEGORY_PENGGUNA), 'log-aktivitas-pengguna');
+    }
+
+    public function exportPenggunaPdf(Request $request)
+    {
+        return $this->downloadPdf($request, $this->categoryQuery($request, ActivityLog::CATEGORY_PENGGUNA), 'Log Aktivitas Pengguna', 'log-aktivitas-pengguna');
+    }
+
+    public function exportKeuanganExcel(Request $request): BinaryFileResponse
+    {
+        return $this->downloadExcel($this->categoryQuery($request, ActivityLog::CATEGORY_KEUANGAN), 'log-aktivitas-keuangan');
+    }
+
+    public function exportKeuanganPdf(Request $request)
+    {
+        return $this->downloadPdf($request, $this->categoryQuery($request, ActivityLog::CATEGORY_KEUANGAN), 'Log Aktivitas Keuangan', 'log-aktivitas-keuangan');
+    }
+
+    public function exportMasterExcel(Request $request): BinaryFileResponse
+    {
+        return $this->downloadExcel($this->categoryQuery($request, ActivityLog::CATEGORY_DATA_MASTER), 'log-aktivitas-data-master');
+    }
+
+    public function exportMasterPdf(Request $request)
+    {
+        return $this->downloadPdf($request, $this->categoryQuery($request, ActivityLog::CATEGORY_DATA_MASTER), 'Log Aktivitas Data Master', 'log-aktivitas-data-master');
+    }
+
+    public function exportChatbotExcel(Request $request): BinaryFileResponse
+    {
+        return $this->downloadExcel($this->categoryQuery($request, ActivityLog::CATEGORY_CHATBOT), 'log-aktivitas-chatbot');
+    }
+
+    public function exportChatbotPdf(Request $request)
+    {
+        return $this->downloadPdf($request, $this->categoryQuery($request, ActivityLog::CATEGORY_CHATBOT), 'Log Aktivitas Chatbot', 'log-aktivitas-chatbot');
+    }
+
+    private function categoryPage(Request $request, string $category): View
+    {
+        return view('pages.admin.aktivitas.category', [
+            'activities' => $this->categoryQuery($request, $category)->paginate(15)->withQueryString(),
+            'stats' => $this->categoryStats($category),
+            'page' => self::CATEGORY_PAGES[$category],
+            'filters' => $this->filters($request),
         ]);
     }
 
     private function filteredQuery(Request $request): Builder
     {
+        $filters = $this->filters($request);
         $query = ActivityLog::query()->with('user');
 
-        if ($request->filled('q')) {
-            $q = trim((string) $request->q);
-            $query->where(function (Builder $sub) use ($q) {
-                $sub->where('description', 'like', "%{$q}%")
-                    ->orWhere('action', 'like', "%{$q}%")
-                    ->orWhereHas('user', function (Builder $user) use ($q) {
-                        $user->where('name', 'like', "%{$q}%")
-                            ->orWhere('username', 'like', "%{$q}%")
-                            ->orWhere('email', 'like', "%{$q}%");
+        if ($filters['q'] !== '') {
+            $search = $filters['q'];
+            $query->where(function (Builder $builder) use ($search) {
+                $builder->where('description', 'like', "%{$search}%")
+                    ->orWhere('action', 'like', "%{$search}%")
+                    ->orWhereHas('user', function (Builder $userQuery) use ($search) {
+                        $userQuery->where('name', 'like', "%{$search}%")
+                            ->orWhere('username', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%");
                     });
             });
         }
 
-        if ($request->filled('category') && array_key_exists($request->category, self::CATEGORIES)) {
-            $query->where('category', $request->category);
+        if ($filters['category'] !== '' && array_key_exists($filters['category'], ActivityLog::CATEGORY_LABELS)) {
+            $query->where('category', $filters['category']);
         }
 
-        if ($request->filled('action')) {
-            $query->where('action', $request->action);
+        if (in_array($filters['action'], [ActivityLog::ACTION_CREATE, ActivityLog::ACTION_UPDATE, ActivityLog::ACTION_DELETE], true)) {
+            $query->where('action', $filters['action']);
         }
 
-        if ($request->filled('user_id')) {
-            $query->where('user_id', $request->user_id);
+        if ($filters['start_date'] !== null) {
+            $query->whereDate('created_at', '>=', $filters['start_date']->toDateString());
         }
 
-        if ($request->filled('start_date')) {
-            $query->whereDate('created_at', '>=', $request->start_date);
+        if ($filters['end_date'] !== null) {
+            $query->whereDate('created_at', '<=', $filters['end_date']->toDateString());
         }
 
-        if ($request->filled('end_date')) {
-            $query->whereDate('created_at', '<=', $request->end_date);
-        }
-
-        return $request->input('sort') === 'oldest'
+        return $filters['sort'] === 'oldest'
             ? $query->oldest('created_at')->oldest('id')
             : $query->latest('created_at')->latest('id');
     }
 
-    private function stats(): array
+    private function categoryQuery(Request $request, string $category): Builder
     {
-        $today = Carbon::today();
+        return $this->filteredQuery($request)->where('category', $category);
+    }
 
-        $stats = [
-            'total' => ActivityLog::count(),
-            'today' => ActivityLog::whereDate('created_at', $today)->count(),
+    private function filters(Request $request): array
+    {
+        $category = (string) $request->query('category', '');
+        $action = (string) $request->query('action', '');
+
+        return [
+            'q' => trim((string) $request->query('q', '')),
+            'category' => array_key_exists($category, ActivityLog::CATEGORY_LABELS) ? $category : '',
+            'action' => in_array($action, [ActivityLog::ACTION_CREATE, ActivityLog::ACTION_UPDATE, ActivityLog::ACTION_DELETE], true) ? $action : '',
+            'start_date' => $this->parseDate($request->query('start_date')),
+            'end_date' => $this->parseDate($request->query('end_date')),
+            'sort' => $request->query('sort') === 'oldest' ? 'oldest' : 'newest',
         ];
+    }
 
-        foreach (array_keys(self::CATEGORIES) as $category) {
-            $stats[$category] = ActivityLog::where('category', $category)->count();
+    private function parseDate(mixed $value): ?Carbon
+    {
+        if (! is_string($value) || trim($value) === '') {
+            return null;
         }
 
-        return $stats;
+        try {
+            return Carbon::createFromFormat('Y-m-d', $value)->startOfDay();
+        } catch (\Throwable) {
+            return null;
+        }
     }
+
 
     private function categoryStats(string $category): array
     {
-        $base = ActivityLog::where('category', $category);
+        $baseQuery = ActivityLog::query()->where('category', $category);
+        $today = now()->toDateString();
 
         return [
-            'total' => (clone $base)->count(),
-            'today' => (clone $base)->whereDate('created_at', Carbon::today())->count(),
-            'create' => (clone $base)->where('action', 'create')->count(),
-            'update' => (clone $base)->where('action', 'update')->count(),
-            'delete' => (clone $base)->where('action', 'delete')->count(),
+            'total' => (clone $baseQuery)->count(),
+            'today' => (clone $baseQuery)->whereDate('created_at', $today)->count(),
+            'create' => (clone $baseQuery)->where('action', ActivityLog::ACTION_CREATE)->count(),
+            'update' => (clone $baseQuery)->where('action', ActivityLog::ACTION_UPDATE)->count(),
+            'delete' => (clone $baseQuery)->where('action', ActivityLog::ACTION_DELETE)->count(),
         ];
     }
 
-    private function activityChart(): array
+
+    private function downloadExcel(Builder $query, string $filename): BinaryFileResponse
     {
-        $labels = [];
-        $totals = [];
+        return Excel::download(new ActivityLogExport($query), $filename . '-' . now()->format('Ymd-His') . '.xlsx');
+    }
 
-        foreach (range(6, 0) as $offset) {
-            $date = Carbon::today()->subDays($offset);
-            $labels[] = $date->translatedFormat('d M');
-            $totals[] = ActivityLog::whereDate('created_at', $date)->count();
-        }
+    private function downloadPdf(Request $request, Builder $query, string $title, string $filename)
+    {
+        $items = $query->get();
 
-        $categoryTotals = [];
-        foreach (self::CATEGORIES as $key => $label) {
-            $categoryTotals[$key] = [
-                'label' => $label,
-                'total' => ActivityLog::where('category', $key)->count(),
-            ];
-        }
+        $pdf = Pdf::loadView('pages.admin.aktivitas.export-pdf', [
+            'items' => $items,
+            'filters' => $this->filters($request),
+            'title' => $title,
+            'generatedAt' => now(),
+        ])->setPaper('a4', 'landscape');
 
-        return ['labels' => $labels, 'totals' => $totals, 'categories' => $categoryTotals];
+        return $pdf->download($filename . '-' . now()->format('Ymd-His') . '.pdf');
     }
 }

@@ -12,7 +12,7 @@ use App\Http\Controllers\admin\GuruController;
 use App\Http\Controllers\admin\KelasController;
 use App\Http\Controllers\admin\SiswaController;
 use App\Http\Controllers\admin\TahunAjaranController;
-use App\Http\Controllers\admin\UserController;
+use App\Http\Controllers\admin\PenggunaController;
 use App\Http\Controllers\admin\PengumumanController as AdminPengumumanController;
 use App\Http\Controllers\admin\LandingPageController as AdminLandingPageController;
 use App\Http\Controllers\admin\KontakController as AdminKontakController;
@@ -30,6 +30,7 @@ use App\Http\Controllers\Siswa\{
     KontakController
 };
 
+// pemanggilan controller role bendahara
 use App\Http\Controllers\Bendahara\{
     DashboardController as BendaharaDashController,
     KasUmumController,
@@ -39,14 +40,6 @@ use App\Http\Controllers\Bendahara\{
     TunggakanController,
     DistribusiTagihanController
 };
-
-Route::get('/', function () {
-    return view('welcome');
-});
-
-Route::get('/dashboard', function () {
-    return redirect()->route('dashboard-siswa');
-})->middleware(['auth', 'verified'])->name('dashboard');
 
 
 // Route landing page
@@ -93,27 +86,8 @@ Route::prefix('siswa')
         Route::get('/pembayaran', [PembayaranController::class, 'index'])->name('pembayaran.index');
     });
 
-Route::get('/dashboard-siswa', [DashboardController::class, 'index'])->name('dashboard-siswa');
+Route::get('/dashboard-siswa', [SiswaDashboardController::class, 'index'])->name('dashboard-siswa');
 
-Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () {
-    Route::get('/dashboard', function () {
-        return view('pages.admin.dashboard');
-    })->name('dashboard');
-
-    // Route untuk master data Siswa
-    Route::prefix('siswa')->name('siswa.')->group(function () {
-        Route::get('/', [SiswaController::class, 'index'])->name('index');
-        Route::post('/', [SiswaController::class, 'store'])->name('store');
-        Route::put('/{id}', [SiswaController::class, 'update'])->name('update');
-        Route::patch('/{id}', [SiswaController::class, 'update']);
-        Route::delete('/{id}', [SiswaController::class, 'destroy'])->name('destroy');
-    });
-
-    // Route untuk master data Guru
-    // Endpoint chatbot siswa (butuh auth; role siswa dicek di controller bila perlu)
-    Route::get('/chatbot/knowledge', [ChatbotController::class, 'getKnowledge'])->name('chatbot.knowledge');
-    Route::post('/chatbot/store', [ChatbotController::class, 'storeLog'])->name('chatbot.store');
-});
 
 // Route admin
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->group(function () {
@@ -124,6 +98,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     // Master data Siswa
     Route::prefix('siswa')->name('siswa.')->group(function () {
         Route::get('/', [SiswaController::class, 'index'])->name('index');
+        Route::get('/export/excel', [SiswaController::class, 'exportExcel'])->name('export.excel');
+        Route::get('/export/pdf', [SiswaController::class, 'exportPdf'])->name('export.pdf');
+        Route::get('/template-import', [SiswaController::class, 'downloadTemplate'])->name('template');
+        Route::post('/import', [SiswaController::class, 'import'])->name('import');
         Route::post('/', [SiswaController::class, 'store'])->name('store');
         Route::put('/{id}', [SiswaController::class, 'update'])->name('update');
         Route::patch('/{id}', [SiswaController::class, 'update']);
@@ -133,6 +111,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     // Master data Guru
     Route::prefix('guru')->name('guru.')->group(function () {
         Route::get('/', [GuruController::class, 'index'])->name('index');
+        Route::get('/export/excel', [GuruController::class, 'exportExcel'])->name('export.excel');
+        Route::get('/export/pdf', [GuruController::class, 'exportPdf'])->name('export.pdf');
+        Route::get('/template-import', [GuruController::class, 'downloadTemplate'])->name('template');
+        Route::post('/import', [GuruController::class, 'import'])->name('import');
         Route::post('/', [GuruController::class, 'store'])->name('store');
         Route::put('/{id}', [GuruController::class, 'update'])->name('update');
         Route::patch('/{id}', [GuruController::class, 'update']);
@@ -142,21 +124,131 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     // Master data Kelas
     Route::prefix('kelas')->name('kelas.')->group(function () {
         Route::get('/', [KelasController::class, 'index'])->name('index');
+        Route::get('/export/excel', [KelasController::class, 'exportExcel'])->name('export.excel');
+        Route::get('/export/pdf', [KelasController::class, 'exportPdf'])->name('export.pdf');
+        Route::get('/template-import', [KelasController::class, 'downloadTemplate'])->name('template');
+        Route::post('/import', [KelasController::class, 'import'])->name('import');
         Route::post('/', [KelasController::class, 'store'])->name('store');
         Route::put('/{id}', [KelasController::class, 'update'])->name('update');
         Route::patch('/{id}', [KelasController::class, 'update']);
         Route::delete('/{id}', [KelasController::class, 'destroy'])->name('destroy');
     });
 
-    // Route untuk pengaturan Chatbot Informasi Umum
+    // Data Master - Tahun Ajaran
+    Route::prefix('tahun-ajaran')->name('tahun-ajaran.')->group(function () {
+        Route::get('/', [TahunAjaranController::class, 'index'])->name('index');
+        Route::post('/', [TahunAjaranController::class, 'store'])->name('store');
+        Route::put('/{id}', [TahunAjaranController::class, 'update'])->name('update');
+        Route::patch('/{id}/activate', [TahunAjaranController::class, 'activate'])->name('activate');
+        Route::delete('/{id}', [TahunAjaranController::class, 'destroy'])->name('destroy');
+    });
+
+    // Manajemen Pengguna
+    Route::prefix('pengguna')->name('pengguna.')->group(function () {
+        Route::get('/', [PenggunaController::class, 'index'])->name('index');
+        Route::get('/export/excel', [PenggunaController::class, 'exportExcel'])->name('export.excel');
+        Route::get('/export/pdf', [PenggunaController::class, 'exportPdf'])->name('export.pdf');
+        Route::post('/', [PenggunaController::class, 'store'])->name('store');
+        Route::put('/{user}', [PenggunaController::class, 'update'])->name('update');
+        Route::patch('/{user}/toggle-status', [PenggunaController::class, 'toggleStatus'])->name('toggle-status');
+        Route::delete('/{user}', [PenggunaController::class, 'destroy'])->name('destroy');
+    });
+
+    // Pengaturan Chatbot Informasi Umum (route lama, tetap dipertahankan)
     Route::get('/chatbot-informasi-umum', [ChatbotUmumController::class, 'index'])->name('chatbot_umum.index');
     Route::put('/chatbot-informasi-umum/update', [ChatbotUmumController::class, 'update'])->name('chatbot_umum.update');
     Route::post('/chatbot-informasi-umum/toggle', [ChatbotUmumController::class, 'toggleStatus'])->name('chatbot_umum.toggle');
+    Route::post('/chatbot-informasi-umum/knowledge', [ChatbotUmumController::class, 'storeKnowledge'])->name('chatbot_umum.knowledge.store');
+    Route::put('/chatbot-informasi-umum/knowledge/{knowledge}', [ChatbotUmumController::class, 'updateKnowledge'])->name('chatbot_umum.knowledge.update');
+    Route::delete('/chatbot-informasi-umum/knowledge/{knowledge}', [ChatbotUmumController::class, 'destroyKnowledge'])->name('chatbot_umum.knowledge.destroy');
+    Route::post('/chatbot-informasi-umum/simulate', [ChatbotUmumController::class, 'simulate'])->name('chatbot_umum.simulate');
 
-    Route::get('/chatbot-ringkas', [DashboardChatbotController::class, 'index'])->name('chatbot_ringkas.index');
+    // Monitoring Keuangan
+    Route::get('/jenis-pembayaran', [MonitoringKeuanganController::class, 'jenisPembayaran'])->name('jenis-pembayaran.index');
+    Route::get('/jenis-pembayaran/export/excel', [MonitoringKeuanganController::class, 'exportJenisPembayaranExcel'])->name('jenis-pembayaran.export.excel');
+    Route::get('/jenis-pembayaran/export/pdf', [MonitoringKeuanganController::class, 'exportJenisPembayaranPdf'])->name('jenis-pembayaran.export.pdf');
+
+    Route::get('/tunggakan', [MonitoringKeuanganController::class, 'tunggakan'])->name('tunggakan.index');
+    Route::get('/tunggakan/export/excel', [MonitoringKeuanganController::class, 'exportTunggakanExcel'])->name('tunggakan.export.excel');
+    Route::get('/tunggakan/export/pdf', [MonitoringKeuanganController::class, 'exportTunggakanPdf'])->name('tunggakan.export.pdf');
+
+    Route::get('/transaksi', [MonitoringKeuanganController::class, 'transaksi'])->name('transaksi.index');
+    Route::get('/transaksi/export', [MonitoringKeuanganController::class, 'exportTransaksi'])->name('transaksi.export');
+    Route::get('/transaksi/export/excel', [MonitoringKeuanganController::class, 'exportTransaksiExcel'])->name('transaksi.export.excel');
+    Route::get('/transaksi/export/pdf', [MonitoringKeuanganController::class, 'exportTransaksiPdf'])->name('transaksi.export.pdf');
+    Route::get('/transaksi/{transaksi}', [MonitoringKeuanganController::class, 'showTransaksi'])->name('transaksi.show');
+
+    // Pengumuman
+    Route::get('/pengumuman', [AdminPengumumanController::class, 'index'])->name('pengumuman.index');
+    Route::get('/pengumuman/export/excel', [AdminPengumumanController::class, 'exportExcel'])->name('pengumuman.export.excel');
+    Route::get('/pengumuman/export/pdf', [AdminPengumumanController::class, 'exportPdf'])->name('pengumuman.export.pdf');
+    Route::post('/pengumuman', [AdminPengumumanController::class, 'store'])->name('pengumuman.store');
+    Route::get('/pengumuman/{pengumuman}', [AdminPengumumanController::class, 'show'])->name('pengumuman.show');
+    Route::put('/pengumuman/{pengumuman}', [AdminPengumumanController::class, 'update'])->name('pengumuman.update');
+    Route::delete('/pengumuman/{pengumuman}', [AdminPengumumanController::class, 'destroy'])->name('pengumuman.destroy');
+
+    Route::get('/landing-page', [AdminLandingPageController::class, 'index'])->name('landing-page.index');
+    Route::put('/landing-page', [AdminLandingPageController::class, 'update'])->name('landing-page.update');
+
+    Route::get('/kontak-wa', [AdminKontakController::class, 'index'])->name('kontak-wa.index');
+    Route::get('/kontak-wa/export/excel', [AdminKontakController::class, 'exportExcel'])->name('kontak-wa.export.excel');
+    Route::get('/kontak-wa/export/pdf', [AdminKontakController::class, 'exportPdf'])->name('kontak-wa.export.pdf');
+    Route::put('/kontak-wa/pengaturan', [AdminKontakController::class, 'updateSettings'])->name('kontak-wa.settings.update');
+    Route::get('/kontak-wa/pesan/{contactMessage}', [AdminKontakController::class, 'show'])->name('kontak-wa.show');
+    Route::put('/kontak-wa/pesan/{contactMessage}/status', [AdminKontakController::class, 'updateStatus'])->name('kontak-wa.status');
+    Route::delete('/kontak-wa/pesan/{contactMessage}', [AdminKontakController::class, 'destroy'])->name('kontak-wa.destroy');
+
+    // Layanan Chatbot
+    Route::prefix('chatbot')->name('chatbot.')->group(function () {
+        Route::get('/umum', [ChatbotUmumController::class, 'index'])->name('umum');
+
+        Route::get('/keuangan', [ChatbotKeuanganController::class, 'index'])->name('keuangan');
+        Route::put('/keuangan/update', [ChatbotKeuanganController::class, 'update'])->name('keuangan.update');
+        Route::post('/keuangan/toggle', [ChatbotKeuanganController::class, 'toggleStatus'])->name('keuangan.toggle');
+        Route::post('/keuangan/knowledge', [ChatbotKeuanganController::class, 'storeKnowledge'])->name('keuangan.knowledge.store');
+        Route::put('/keuangan/knowledge/{knowledge}', [ChatbotKeuanganController::class, 'updateKnowledge'])->name('keuangan.knowledge.update');
+        Route::delete('/keuangan/knowledge/{knowledge}', [ChatbotKeuanganController::class, 'destroyKnowledge'])->name('keuangan.knowledge.destroy');
+        Route::post('/keuangan/simulate', [ChatbotKeuanganController::class, 'simulate'])->name('keuangan.simulate');
+    });
+
+    // Laporan
+    Route::get('/laporan/keuangan', [LaporanController::class, 'keuangan'])->name('laporan.keuangan');
+    Route::get('/laporan/keuangan/export', [LaporanController::class, 'exportKeuangan'])->name('laporan.keuangan.export');
+    Route::get('/laporan/keuangan/export/excel', [LaporanController::class, 'exportKeuanganExcel'])->name('laporan.keuangan.export.excel');
+    Route::get('/laporan/keuangan/export/pdf', [LaporanController::class, 'exportKeuanganPdf'])->name('laporan.keuangan.export.pdf');
+
+    Route::get('/laporan/tunggakan', [LaporanController::class, 'tunggakan'])->name('laporan.tunggakan');
+    Route::get('/laporan/tunggakan/export', [LaporanController::class, 'exportTunggakan'])->name('laporan.tunggakan.export');
+    Route::get('/laporan/tunggakan/export/excel', [LaporanController::class, 'exportTunggakanExcel'])->name('laporan.tunggakan.export.excel');
+    Route::get('/laporan/tunggakan/export/pdf', [LaporanController::class, 'exportTunggakanPdf'])->name('laporan.tunggakan.export.pdf');
+
+    Route::get('/laporan/siswa', [LaporanController::class, 'siswa'])->name('laporan.siswa');
+    Route::get('/laporan/siswa/export', [LaporanController::class, 'exportSiswa'])->name('laporan.siswa.export');
+    Route::get('/laporan/siswa/export/excel', [LaporanController::class, 'exportSiswaExcel'])->name('laporan.siswa.export.excel');
+    Route::get('/laporan/siswa/export/pdf', [LaporanController::class, 'exportSiswaPdf'])->name('laporan.siswa.export.pdf');
+
+    // Log Aktivitas
+    Route::prefix('aktivitas')->name('aktivitas.')->controller(ActivityLogController::class)->group(function () {
+        Route::get('/detail/{activity}', 'show')->name('detail');
+
+        Route::get('/pengguna', 'pengguna')->name('pengguna');
+        Route::get('/pengguna/export/excel', 'exportPenggunaExcel')->name('pengguna.export.excel');
+        Route::get('/pengguna/export/pdf', 'exportPenggunaPdf')->name('pengguna.export.pdf');
+
+        Route::get('/keuangan', 'keuangan')->name('keuangan');
+        Route::get('/keuangan/export/excel', 'exportKeuanganExcel')->name('keuangan.export.excel');
+        Route::get('/keuangan/export/pdf', 'exportKeuanganPdf')->name('keuangan.export.pdf');
+
+        Route::get('/master', 'dataMaster')->name('master');
+        Route::get('/master/export/excel', 'exportMasterExcel')->name('master.export.excel');
+        Route::get('/master/export/pdf', 'exportMasterPdf')->name('master.export.pdf');
+
+        Route::get('/chatbot', 'chatbot')->name('chatbot');
+        Route::get('/chatbot/export/excel', 'exportChatbotExcel')->name('chatbot.export.excel');
+        Route::get('/chatbot/export/pdf', 'exportChatbotPdf')->name('chatbot.export.pdf');
+    });
+
 });
-
-require __DIR__.'/auth.php';
 
 // Route Khusus Bendahara
 Route::prefix('bendahara')->name('bendahara.')->group(function () {
@@ -213,84 +305,6 @@ Route::prefix('bendahara')->name('bendahara.')->group(function () {
         Route::delete('/{id}', [TunggakanController::class, 'destroy'])->name('destroy');
     });
 });
-    // Data Master - Tahun Ajaran
-    Route::prefix('tahun-ajaran')->name('tahun-ajaran.')->group(function () {
-        Route::get('/', [TahunAjaranController::class, 'index'])->name('index');
-        Route::post('/', [TahunAjaranController::class, 'store'])->name('store');
-        Route::put('/{id}', [TahunAjaranController::class, 'update'])->name('update');
-        Route::patch('/{id}/activate', [TahunAjaranController::class, 'activate'])->name('activate');
-        Route::delete('/{id}', [TahunAjaranController::class, 'destroy'])->name('destroy');
-    });
-
-    // Manajemen Pengguna
-    Route::prefix('pengguna')->name('pengguna.')->group(function () {
-        Route::get('/', [UserController::class, 'index'])->name('index');
-        Route::post('/', [UserController::class, 'store'])->name('store');
-        Route::put('/{user}', [UserController::class, 'update'])->name('update');
-        Route::patch('/{user}/toggle-status', [UserController::class, 'toggleStatus'])->name('toggle-status');
-        Route::delete('/{user}', [UserController::class, 'destroy'])->name('destroy');
-    });
-
-    // Pengaturan Chatbot Informasi Umum (route lama, tetap dipertahankan)
-    Route::get('/chatbot-informasi-umum', [ChatbotUmumController::class, 'index'])->name('chatbot_umum.index');
-    Route::put('/chatbot-informasi-umum/update', [ChatbotUmumController::class, 'update'])->name('chatbot_umum.update');
-    Route::post('/chatbot-informasi-umum/toggle', [ChatbotUmumController::class, 'toggleStatus'])->name('chatbot_umum.toggle');
-    Route::post('/chatbot-informasi-umum/knowledge', [ChatbotUmumController::class, 'storeKnowledge'])->name('chatbot_umum.knowledge.store');
-    Route::put('/chatbot-informasi-umum/knowledge/{knowledge}', [ChatbotUmumController::class, 'updateKnowledge'])->name('chatbot_umum.knowledge.update');
-    Route::delete('/chatbot-informasi-umum/knowledge/{knowledge}', [ChatbotUmumController::class, 'destroyKnowledge'])->name('chatbot_umum.knowledge.destroy');
-    Route::post('/chatbot-informasi-umum/simulate', [ChatbotUmumController::class, 'simulate'])->name('chatbot_umum.simulate');
-
-    // Monitoring Keuangan
-    Route::get('/jenis-pembayaran', [MonitoringKeuanganController::class, 'jenisPembayaran'])->name('jenis-pembayaran.index');
-    Route::get('/tunggakan', [MonitoringKeuanganController::class, 'tunggakan'])->name('tunggakan.index');
-    Route::get('/transaksi', [MonitoringKeuanganController::class, 'transaksi'])->name('transaksi.index');
-    Route::get('/transaksi/export', [MonitoringKeuanganController::class, 'exportTransaksi'])->name('transaksi.export');
-    Route::get('/transaksi/{transaksi}', [MonitoringKeuanganController::class, 'showTransaksi'])->name('transaksi.show');
-
-    // Pengumuman
-    Route::get('/pengumuman', [AdminPengumumanController::class, 'index'])->name('pengumuman.index');
-    Route::post('/pengumuman', [AdminPengumumanController::class, 'store'])->name('pengumuman.store');
-    Route::get('/pengumuman/{pengumuman}', [AdminPengumumanController::class, 'show'])->name('pengumuman.show');
-    Route::put('/pengumuman/{pengumuman}', [AdminPengumumanController::class, 'update'])->name('pengumuman.update');
-    Route::delete('/pengumuman/{pengumuman}', [AdminPengumumanController::class, 'destroy'])->name('pengumuman.destroy');
-
-    Route::get('/landing-page', [AdminLandingPageController::class, 'index'])->name('landing-page.index');
-    Route::put('/landing-page', [AdminLandingPageController::class, 'update'])->name('landing-page.update');
-
-    Route::get('/kontak-wa', [AdminKontakController::class, 'index'])->name('kontak-wa.index');
-    Route::put('/kontak-wa/pengaturan', [AdminKontakController::class, 'updateSettings'])->name('kontak-wa.settings.update');
-    Route::get('/kontak-wa/pesan/{contactMessage}', [AdminKontakController::class, 'show'])->name('kontak-wa.show');
-    Route::put('/kontak-wa/pesan/{contactMessage}/status', [AdminKontakController::class, 'updateStatus'])->name('kontak-wa.status');
-    Route::delete('/kontak-wa/pesan/{contactMessage}', [AdminKontakController::class, 'destroy'])->name('kontak-wa.destroy');
-
-    // Layanan Chatbot
-    Route::prefix('chatbot')->name('chatbot.')->group(function () {
-        Route::get('/umum', [ChatbotUmumController::class, 'index'])->name('umum');
-
-        Route::get('/keuangan', [ChatbotKeuanganController::class, 'index'])->name('keuangan');
-        Route::put('/keuangan/update', [ChatbotKeuanganController::class, 'update'])->name('keuangan.update');
-        Route::post('/keuangan/toggle', [ChatbotKeuanganController::class, 'toggleStatus'])->name('keuangan.toggle');
-        Route::post('/keuangan/knowledge', [ChatbotKeuanganController::class, 'storeKnowledge'])->name('keuangan.knowledge.store');
-        Route::put('/keuangan/knowledge/{knowledge}', [ChatbotKeuanganController::class, 'updateKnowledge'])->name('keuangan.knowledge.update');
-        Route::delete('/keuangan/knowledge/{knowledge}', [ChatbotKeuanganController::class, 'destroyKnowledge'])->name('keuangan.knowledge.destroy');
-        Route::post('/keuangan/simulate', [ChatbotKeuanganController::class, 'simulate'])->name('keuangan.simulate');
-    });
-
-    // Laporan
-    Route::get('/laporan/keuangan', [LaporanController::class, 'keuangan'])->name('laporan.keuangan');
-    Route::get('/laporan/keuangan/export', [LaporanController::class, 'exportKeuangan'])->name('laporan.keuangan.export');
-    Route::get('/laporan/tunggakan', [LaporanController::class, 'tunggakan'])->name('laporan.tunggakan');
-    Route::get('/laporan/tunggakan/export', [LaporanController::class, 'exportTunggakan'])->name('laporan.tunggakan.export');
-    Route::get('/laporan/siswa', [LaporanController::class, 'siswa'])->name('laporan.siswa');
-    Route::get('/laporan/siswa/export', [LaporanController::class, 'exportSiswa'])->name('laporan.siswa.export');
-
-    // Log Aktivitas
-    Route::get('/aktivitas', [ActivityLogController::class, 'index'])->name('aktivitas.index');
-    Route::get('/aktivitas/detail/{activity}', [ActivityLogController::class, 'show'])->name('aktivitas.detail');
-    Route::get('/aktivitas/pengguna', [ActivityLogController::class, 'pengguna'])->name('aktivitas.pengguna');
-    Route::get('/aktivitas/keuangan', [ActivityLogController::class, 'keuangan'])->name('aktivitas.keuangan');
-    Route::get('/aktivitas/master', [ActivityLogController::class, 'dataMaster'])->name('aktivitas.master');
-    Route::get('/aktivitas/chatbot', [ActivityLogController::class, 'chatbot'])->name('aktivitas.chatbot');
 
 // Route siswa
 Route::prefix('siswa')->name('siswa.')->middleware(['auth', 'role:siswa'])->group(function () {
@@ -302,8 +316,9 @@ Route::prefix('siswa')->name('siswa.')->middleware(['auth', 'role:siswa'])->grou
     Route::get('/profil', [ProfilController::class, 'index'])->name('profil.index');
 
     Route::prefix('layanan')->name('layanan.')->group(function () {
-        Route::get('/pengajuan', [LayananController::class, 'pengajuan'])->name('pengajuan');
-        Route::get('/status', [LayananController::class, 'status'])->name('status');
+        // TODO(route-broken): class missing, commented to unblock route:list
+        // Route::get('/pengajuan', [LayananController::class, 'pengajuan'])->name('pengajuan');
+        // Route::get('/status', [LayananController::class, 'status'])->name('status');
     });
 
     Route::prefix('tagihan')->name('tagihan.')->group(function () {
@@ -312,10 +327,11 @@ Route::prefix('siswa')->name('siswa.')->middleware(['auth', 'role:siswa'])->grou
         Route::post('/store', [TagihanController::class, 'store'])->name('store');
     });
 
-    Route::get('/pengaduan', [PengaduanController::class, 'index'])->name('pengaduan.index');
+    // TODO(route-broken): class missing, commented to unblock route:list
+    // Route::get('/pengaduan', [PengaduanController::class, 'index'])->name('pengaduan.index');
 
-    Route::get('/pengumuman', [SiswaPengumumanController::class, 'index'])->name('pengumuman.index');
-    Route::get('/pengumuman/{pengumuman}', [SiswaPengumumanController::class, 'show'])->name('pengumuman.show');
+    // Route::get('/pengumuman', [SiswaPengumumanController::class, 'index'])->name('pengumuman.index');
+    // Route::get('/pengumuman/{pengumuman}', [SiswaPengumumanController::class, 'show'])->name('pengumuman.show');
 });
 
 require __DIR__.'/auth.php';

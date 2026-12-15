@@ -24,7 +24,7 @@
 @endphp
 
 <div class="mx-auto flex w-full max-w-md flex-col items-center px-4 py-10 text-center sm:py-12">
-    <span class="flex h-16 w-16 items-center justify-center rounded-2xl ring-1 ring-inset {{ $stateMeta['iconClasses'] }}" aria-hidden="true">
+    <span class="flex h-16 w-16 items-center justify-center rounded-lg ring-1 ring-inset {{ $stateMeta['iconClasses'] }}" aria-hidden="true">
         <span class="material-symbols-outlined text-[28px]">{{ $stateMeta['icon'] }}</span>
     </span>
 

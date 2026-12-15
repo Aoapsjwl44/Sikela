@@ -107,6 +107,17 @@
             'label': ['"Instrument Sans"', 'sans-serif'],
             'mono': ['"Source Code Pro"', 'monospace'],
           },
+          fontSize: {
+            'title-lg': ['1.25rem', { lineHeight: '1.75rem', fontWeight: '600' }],
+            'title-md': ['1.0625rem', { lineHeight: '1.5rem', fontWeight: '600' }],
+            'headline-sm': ['1.125rem', { lineHeight: '1.625rem', fontWeight: '700' }],
+            'body-md': ['0.8125rem', { lineHeight: '1.25rem' }],
+            'body-sm': ['0.75rem', { lineHeight: '1.125rem' }],
+            'label-lg': ['0.8125rem', { lineHeight: '1.125rem', fontWeight: '500' }],
+            'label-md': ['0.75rem', { lineHeight: '1rem', fontWeight: '500' }],
+            'label-sm': ['0.6875rem', { lineHeight: '1rem', fontWeight: '500' }],
+            'mono-sm': ['0.75rem', { lineHeight: '1.125rem' }],
+          },
         },
       },
     };
@@ -141,7 +152,7 @@
       @include('layouts.admin.header')
 
       <!-- Main Content / View Dynamic Injection -->
-      <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+      <main class="flex-1 px-4 py-4 sm:px-5 lg:px-6">
         @if (session('success'))
           <div class="mb-4 flex items-start justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-900">
             <div class="flex items-start gap-2">
@@ -175,6 +186,22 @@
                 <ul class="mt-1 list-disc pl-5 font-body text-body-sm">
                   @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
+                  @endforeach
+                </ul>
+              </div>
+            </div>
+          </div>
+        @endif
+
+        @if (session('import_errors'))
+          <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-900">
+            <div class="flex items-start gap-2">
+              <span class="material-symbols-outlined mt-0.5 text-[18px] text-red-700">error</span>
+              <div>
+                <p class="font-label text-label-md">Detail kesalahan import ({{ count(session('import_errors')) }} baris bermasalah):</p>
+                <ul class="mt-1 max-h-48 list-disc overflow-auto pl-5 font-body text-body-sm">
+                  @foreach (session('import_errors') as $err)
+                    <li>{{ $err }}</li>
                   @endforeach
                 </ul>
               </div>

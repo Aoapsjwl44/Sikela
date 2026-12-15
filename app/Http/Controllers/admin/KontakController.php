@@ -2,23 +2,40 @@
 
 namespace App\Http\Controllers\admin;
 
+use App\Exports\KontakPesanExport;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\LandingController;
 use App\Models\ContactMessage;
 use App\Models\SiteSetting;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\View\View;
+use Maatwebsite\Excel\Facades\Excel;
 
 class KontakController extends Controller
 {
-    public function index(Request $request): View
+    private function contactDefaults(): array
     {
-        $this->ensureAdmin($request);
+        return [
+            'contact_email' => '',
+            'contact_phone' => '',
+            'contact_whatsapp' => '',
+            'contact_address' => '',
+            'contact_hours' => '',
+            'contact_map_url' => '',
+        ];
+    }
 
-        $settings = SiteSetting::getMany(LandingController::defaults());
+    private function settingsForPage(): array
+    {
+        return SiteSetting::getMany(array_merge(LandingController::defaults(), $this->contactDefaults()));
+    }
 
+    private function filteredQuery(Request $request): Builder
+    {
         $q = trim((string) $request->query('q', ''));
         $status = (string) $request->query('status', '');
 
@@ -34,6 +51,20 @@ class KontakController extends Controller
         if ($status !== '') {
             $messagesQuery->where('status', $status);
         }
+
+        return $messagesQuery->orderByDesc('created_at');
+    }
+
+    public function index(Request $request): View
+    {
+        $this->ensureAdmin($request);
+
+        $settings = $this->settingsForPage();
+
+        $q = trim((string) $request->query('q', ''));
+        $status = (string) $request->query('status', '');
+
+        $messagesQuery = $this->filteredQuery($request);
 
         $loadError = false;
 
@@ -65,6 +96,27 @@ class KontakController extends Controller
         return view('pages.admin.kontak-wa.index', compact('settings', 'messages', 'stats', 'q', 'status', 'loadError'));
     }
 
+    public function exportExcel(Request $request)
+    {
+        $this->ensureAdmin($request);
+
+        return Excel::download(new KontakPesanExport($this->filteredQuery($request)), 'pesan-kontak-' . now()->format('Ymd-His') . '.xlsx');
+    }
+
+    public function exportPdf(Request $request)
+    {
+        $this->ensureAdmin($request);
+
+        $items = $this->filteredQuery($request)->get();
+        $pdf = Pdf::loadView('pages.admin.kontak-wa.export-pdf', [
+            'items' => $items,
+            'filters' => $request->only(['q', 'status']),
+            'generatedAt' => now(),
+        ])->setPaper('a4', 'landscape');
+
+        return $pdf->download('pesan-kontak-' . now()->format('Ymd-His') . '.pdf');
+    }
+
     public function updateSettings(Request $request): RedirectResponse
     {
         $this->ensureAdmin($request);
@@ -87,7 +139,7 @@ class KontakController extends Controller
         if ($contactMessage->status === 'baru') {
             $contactMessage->update(['status' => 'dibaca', 'read_at' => now()]);
         }
-        $settings = SiteSetting::getMany(LandingController::defaults());
+        $settings = $this->settingsForPage();
 
         return view('pages.admin.kontak-wa.show', compact('contactMessage', 'settings'));
     }

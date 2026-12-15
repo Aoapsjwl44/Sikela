@@ -2,20 +2,22 @@
 
 namespace App\Http\Controllers\admin;
 
+use App\Exports\PengumumanExport;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PengumumanRequest;
 use App\Models\Pengumuman;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Maatwebsite\Excel\Facades\Excel;
 
 class PengumumanController extends Controller
 {
-    public function index(Request $request): View
+    private function filteredQuery(Request $request): Builder
     {
-        $this->ensureAdmin($request);
-
         $query = Pengumuman::query()->with(['creator', 'updater']);
 
         $q = trim((string) $request->query('q', ''));
@@ -33,7 +35,6 @@ class PengumumanController extends Controller
         }
 
         if ($status !== '') {
-            // Filter status efektif: terbit, terjadwal, kedaluwarsa, draft, dan arsip.
             $now = now();
             if ($status === 'draft') {
                 $query->where('status', 'draft');
@@ -71,21 +72,32 @@ class PengumumanController extends Controller
             $query->where('target_audiens', $target);
         }
 
-        $pengumuman = $query
+        return $query
             ->orderByDesc('is_pinned')
             ->orderByRaw("CASE WHEN status = 'terjadwal' THEN 0 ELSE 1 END")
             ->orderByDesc('tanggal_terbit')
-            ->orderByDesc('created_at')
-            ->paginate(10)
-            ->withQueryString();
+            ->orderByDesc('created_at');
+    }
+
+    public function index(Request $request): View
+    {
+        $this->ensureAdmin($request);
+
+        $q = trim((string) $request->query('q', ''));
+        $status = (string) $request->query('status', '');
+        $kategori = (string) $request->query('kategori', '');
+        $prioritas = (string) $request->query('prioritas', '');
+        $target = (string) $request->query('target_audiens', '');
+
+        $pengumuman = $this->filteredQuery($request)->paginate(10)->withQueryString();
 
         $stats = [
             'total' => Pengumuman::count(),
             'terbit' => Pengumuman::published()->count(),
             'draft' => Pengumuman::where('status', 'draft')->count(),
             'terjadwal' => Pengumuman::where('status', 'terjadwal')
-                ->where(function ($q) {
-                    $q->whereNull('tanggal_terbit')->orWhere('tanggal_terbit', '>', now());
+                ->where(function ($q2) {
+                    $q2->whereNull('tanggal_terbit')->orWhere('tanggal_terbit', '>', now());
                 })
                 ->count(),
         ];
@@ -93,6 +105,27 @@ class PengumumanController extends Controller
         $kategoriOptions = Pengumuman::query()->whereNotNull('kategori')->where('kategori', '!=', '')->distinct()->orderBy('kategori')->pluck('kategori');
 
         return view('pages.admin.pengumuman.index', compact('pengumuman', 'stats', 'kategoriOptions', 'q', 'status', 'kategori', 'prioritas', 'target'));
+    }
+
+    public function exportExcel(Request $request)
+    {
+        $this->ensureAdmin($request);
+
+        return Excel::download(new PengumumanExport($this->filteredQuery($request)), 'data-pengumuman-' . now()->format('Ymd-His') . '.xlsx');
+    }
+
+    public function exportPdf(Request $request)
+    {
+        $this->ensureAdmin($request);
+        $items = $this->filteredQuery($request)->get();
+
+        $pdf = Pdf::loadView('pages.admin.pengumuman.export-pdf', [
+            'items' => $items,
+            'filters' => $request->only(['q', 'status', 'kategori', 'prioritas', 'target_audiens']),
+            'generatedAt' => now(),
+        ])->setPaper('a4', 'landscape');
+
+        return $pdf->download('data-pengumuman-' . now()->format('Ymd-His') . '.pdf');
     }
 
     public function store(PengumumanRequest $request): RedirectResponse

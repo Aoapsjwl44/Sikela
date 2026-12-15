@@ -53,16 +53,12 @@ class Siswa extends Model
         return $this->belongsTo(Kelas::class, 'kelas_id');
     }
 
-<<<<<<< Updated upstream
-    public function transaksiSpp(): HasMany
-=======
     public function tahunAjaran(): BelongsTo
     {
         return $this->belongsTo(TahunAjaran::class, 'tahun_ajaran_id');
     }
 
-    public function transaksiSpp()
->>>>>>> Stashed changes
+    public function transaksiSpp(): HasMany
     {
         return $this->hasMany(TransaksiSpp::class, 'siswa_id');
     }

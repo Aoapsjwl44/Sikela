@@ -2,11 +2,16 @@
 
 namespace App\Http\Controllers\admin;
 
+use App\Exports\LaporanKeuanganExport;
+use App\Exports\LaporanSiswaExport;
+use App\Exports\TunggakanExport;
 use App\Http\Controllers\Controller;
 use App\Models\Kelas;
 use App\Models\TahunAjaran;
 use App\Services\LaporanService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LaporanController extends Controller
@@ -238,5 +243,80 @@ class LaporanController extends Controller
 
             fclose($handle);
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    public function exportKeuanganExcel(Request $request)
+    {
+        $filters = $request->all();
+        $filename = 'laporan-keuangan-' . now()->format('Ymd-His') . '.xlsx';
+
+        return Excel::download(new LaporanKeuanganExport($this->service->keuanganQuery($filters)), $filename);
+    }
+
+    public function exportKeuanganPdf(Request $request)
+    {
+        $filters = $request->all();
+        $normalized = $this->service->keuanganFilters($filters);
+        $summary = $this->service->keuanganSummary($filters);
+        $rows = $this->service->keuanganQuery($filters)->get();
+
+        $pdf = Pdf::loadView('pages.admin.laporan.keuangan.export-pdf', [
+            'rows' => $rows,
+            'summary' => $summary,
+            'normalized' => $normalized,
+            'generatedAt' => now(),
+        ])->setPaper('a4', 'landscape');
+
+        return $pdf->download('laporan-keuangan-' . now()->format('Ymd-His') . '.pdf');
+    }
+
+    public function exportTunggakanExcel(Request $request)
+    {
+        $data = $this->service->tunggakanData($request->all());
+
+        return Excel::download(new TunggakanExport(collect($data['rows'])), 'laporan-tunggakan-' . now()->format('Ymd-His') . '.xlsx');
+    }
+
+    public function exportTunggakanPdf(Request $request)
+    {
+        $filters = $request->all();
+        $data = $this->service->tunggakanData($filters);
+
+        $pdf = Pdf::loadView('pages.admin.laporan.tunggakan.export-pdf', [
+            'rows' => $data['rows'],
+            'summary' => [
+                'total_nominal' => $data['total_nominal'],
+                'jumlah_tunggakan' => $data['jumlah_tunggakan'],
+                'jumlah_siswa_menunggak' => $data['jumlah_siswa_menunggak'],
+            ],
+            'perKelas' => $data['per_kelas'],
+            'filters' => $filters,
+            'generatedAt' => now(),
+        ])->setPaper('a4', 'landscape');
+
+        return $pdf->download('laporan-tunggakan-' . now()->format('Ymd-His') . '.pdf');
+    }
+
+    public function exportSiswaExcel(Request $request)
+    {
+        $filters = $request->all();
+
+        return Excel::download(new LaporanSiswaExport($this->service->siswaQuery($filters)), 'laporan-data-siswa-' . now()->format('Ymd-His') . '.xlsx');
+    }
+
+    public function exportSiswaPdf(Request $request)
+    {
+        $filters = $request->all();
+        $summary = $this->service->siswaSummary($filters);
+        $rows = $this->service->siswaQuery($filters)->get();
+
+        $pdf = Pdf::loadView('pages.admin.laporan.siswa.export-pdf', [
+            'rows' => $rows,
+            'summary' => $summary,
+            'filters' => $filters,
+            'generatedAt' => now(),
+        ])->setPaper('a4', 'landscape');
+
+        return $pdf->download('laporan-data-siswa-' . now()->format('Ymd-His') . '.pdf');
     }
 }

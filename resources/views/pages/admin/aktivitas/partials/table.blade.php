@@ -1,78 +1,200 @@
-<section class="overflow-hidden rounded-xl border border-light-outline-variant bg-white shadow-sm">
+<section class="rounded-lg border border-light-outline-variant bg-white shadow-sm shadow-slate-200/40 overflow-hidden">
+    <div class="flex flex-wrap items-start justify-between gap-3 border-b border-light-outline-variant px-4 py-3">
+        <div>
+            <h3 class="font-headline text-[18px] font-semibold text-light-on-surface">Daftar Aktivitas</h3>
+            <p class="mt-0.5 font-body text-[12px] text-light-outline">
+                @if($activities->total() > 0)
+                    Menampilkan {{ $activities->firstItem() }}-{{ $activities->lastItem() }} dari {{ number_format($activities->total()) }} aktivitas.
+                @else
+                    Belum ada data untuk ditampilkan.
+                @endif
+            </p>
+        </div>
+        <div class="rounded-lg bg-slate-50 px-3 py-2 font-label text-[11px] text-light-outline ring-1 ring-slate-200">
+            {{ number_format($activities->total()) }} data
+        </div>
+    </div>
+
     <div class="overflow-x-auto">
-        <table class="w-full min-w-[980px] text-left">
-            <thead class="border-b border-light-outline-variant bg-slate-50/80">
-                <tr class="font-label text-label-sm uppercase tracking-[0.05em] text-light-outline">
-                    <th class="px-5 py-3.5">No.</th>
-                    <th class="px-5 py-3.5">Pengguna</th>
-                    <th class="px-5 py-3.5">Aktivitas</th>
-                    <th class="px-5 py-3.5">Kategori</th>
-                    <th class="px-5 py-3.5">Objek</th>
-                    <th class="px-5 py-3.5">Waktu</th>
-                    <th class="px-5 py-3.5 text-right">Aksi</th>
+        <table class="w-full min-w-[980px] border-collapse text-left">
+            <thead>
+                <tr class="border-b border-light-outline-variant bg-slate-50/80 font-label text-[11px] uppercase tracking-[0.06em] text-light-outline">
+                    <th class="px-3 py-2.5 w-14">No</th>
+                    <th class="px-3 py-2.5">Pengguna</th>
+                    <th class="px-3 py-2.5">Aktivitas</th>
+                    <th class="px-3 py-2.5">Kategori</th>
+                    <th class="px-3 py-2.5">Objek</th>
+                    <th class="px-3 py-2.5">Waktu</th>
+                    <th class="px-3 py-2.5 text-right w-20">Detail</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-light-outline-variant font-body text-body-sm">
+            <tbody class="divide-y divide-light-outline-variant font-body text-[12px]">
                 @forelse($activities as $index => $activity)
                     @php
-                        $categoryLabels = ['pengguna'=>'Pengguna','keuangan'=>'Keuangan','data_master'=>'Data Master','chatbot'=>'Chatbot'];
-                        $categoryClasses = ['pengguna'=>'bg-sky-50 text-sky-700 ring-sky-200','keuangan'=>'bg-amber-50 text-amber-700 ring-amber-200','data_master'=>'bg-violet-50 text-violet-700 ring-violet-200','chatbot'=>'bg-emerald-50 text-emerald-700 ring-emerald-200'];
+                        $categoryClasses = [
+                            \App\Models\ActivityLog::CATEGORY_PENGGUNA => 'bg-sky-50 text-sky-700 ring-sky-200',
+                            \App\Models\ActivityLog::CATEGORY_KEUANGAN => 'bg-amber-50 text-amber-700 ring-amber-200',
+                            \App\Models\ActivityLog::CATEGORY_DATA_MASTER => 'bg-violet-50 text-violet-700 ring-violet-200',
+                            \App\Models\ActivityLog::CATEGORY_CHATBOT => 'bg-emerald-50 text-emerald-700 ring-emerald-200',
+                        ];
+                        $actionClasses = [
+                            \App\Models\ActivityLog::ACTION_CREATE => 'bg-emerald-50 text-emerald-700 ring-emerald-200',
+                            \App\Models\ActivityLog::ACTION_UPDATE => 'bg-amber-50 text-amber-700 ring-amber-200',
+                            \App\Models\ActivityLog::ACTION_DELETE => 'bg-rose-50 text-rose-700 ring-rose-200',
+                        ];
                     @endphp
                     <tr class="align-top transition hover:bg-slate-50/70">
-                        <td class="px-5 py-4 text-slate-500">{{ $activities->firstItem() + $index }}</td>
-                        <td class="px-5 py-4">
-                            <p class="font-medium text-light-on-surface">{{ $activity->user->name ?? 'Sistem' }}</p>
-                            <p class="mt-0.5 text-xs text-light-outline">{{ $activity->user->email ?? '-' }}</p>
+                        <td class="px-4 py-3 text-slate-500 tabular-nums">{{ $activities->firstItem() + $index }}</td>
+                        <td class="px-4 py-3">
+                            <p class="font-medium text-slate-900">{{ $activity->user?->name ?? 'Sistem' }}</p>
+                            <p class="mt-0.5 text-[11px] text-slate-500">{{ $activity->user?->email ?? '-' }}</p>
                         </td>
-                        <td class="max-w-md px-5 py-4">
-                            <p class="font-medium text-slate-800">{{ $activity->description }}</p>
-                            <p class="mt-1 text-xs uppercase text-light-outline">{{ str_replace('_',' ', $activity->action) }}</p>
+                        <td class="max-w-[26rem] px-4 py-3">
+                            <p class="leading-5 text-slate-800">{{ $activity->description }}</p>
+                            <span class="mt-1.5 inline-flex rounded-full px-2 py-0.5 font-label text-[10px] font-medium ring-1 {{ $actionClasses[$activity->action] ?? 'bg-slate-100 text-slate-600 ring-slate-200' }}">
+                                {{ $activity->actionLabel() }}
+                            </span>
                         </td>
-                        <td class="px-5 py-4">
-                            <span class="inline-flex rounded-full px-2.5 py-1 font-label text-label-sm ring-1 {{ $categoryClasses[$activity->category] ?? 'bg-slate-100 text-slate-700 ring-slate-200' }}">{{ $categoryLabels[$activity->category] ?? ucfirst($activity->category) }}</span>
+                        <td class="px-4 py-3">
+                            <span class="inline-flex rounded-full px-2.5 py-1 font-label text-[10px] font-medium ring-1 {{ $categoryClasses[$activity->category] ?? 'bg-slate-100 text-slate-700 ring-slate-200' }}">
+                                {{ $activity->categoryLabel() }}
+                            </span>
                         </td>
-                        <td class="px-5 py-4 text-light-outline">{{ $activity->subject_type ? class_basename($activity->subject_type).' #'.$activity->subject_id : '-' }}</td>
-                        <td class="px-5 py-4 text-light-outline"><p>{{ $activity->created_at?->format('d M Y') }}</p><p class="mt-0.5 text-xs">{{ $activity->created_at?->format('H:i:s') }}</p></td>
-                        <td class="px-5 py-4 text-right">
-                            <button type="button" onclick="openActivityDetail({{ $activity->id }})" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700" title="Lihat detail">
-                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12s3.75-6.75 9.75-6.75S21.75 12 21.75 12 18 18.75 12 18.75 2.25 12 2.25 12z"/><circle cx="12" cy="12" r="2.25"/></svg>
+                        <td class="px-4 py-3 text-slate-600">
+                            <span class="font-medium text-slate-700">{{ $activity->subject_type ? class_basename($activity->subject_type) : '-' }}</span>
+                            @if($activity->subject_id)
+                                <span class="text-slate-400">#{{ $activity->subject_id }}</span>
+                            @endif
+                        </td>
+                        <td class="px-4 py-3 whitespace-nowrap text-slate-600">
+                            <p class="font-medium text-slate-700">{{ $activity->created_at?->format('d M Y') ?? '-' }}</p>
+                            <p class="mt-0.5 text-[11px] text-slate-500">{{ $activity->created_at?->format('H:i:s') ?? '-' }} WIB</p>
+                        </td>
+                        <td class="px-4 py-3 text-right">
+                            <button
+                                type="button"
+                                class="activity-detail-btn inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-500 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                                title="Lihat detail"
+                                aria-label="Lihat detail aktivitas"
+                                data-detail-url="{{ route('admin.aktivitas.detail', $activity) }}"
+                            >
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12s3.75-6.75 9.75-6.75S21.75 12 21.75 12 18 18.75 12 18.75 2.25 12 2.25 12z"/>
+                                    <circle cx="12" cy="12" r="2.25"/>
+                                </svg>
                             </button>
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="px-5 py-16 text-center"><p class="font-label text-title-md text-light-on-surface">Belum ada aktivitas tercatat</p><p class="mt-1 font-body text-body-sm text-light-outline">Aktivitas baru akan muncul setelah modul terkait digunakan.</p></td></tr>
+                    <tr>
+                        <td colspan="7" class="px-4 py-12 text-center">
+                            <div class="mx-auto flex max-w-sm flex-col items-center">
+                                <span class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400 ring-1 ring-slate-200">
+                                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                </span>
+                                <p class="mt-3 font-label text-[13px] font-semibold text-slate-800">Belum ada aktivitas</p>
+                                <p class="mt-1 font-body text-[12px] leading-5 text-slate-500">Tidak ada riwayat aktivitas untuk kategori atau filter yang dipilih. Coba ubah filter atau lakukan aktivitas pada modul terkait.</p>
+                            </div>
+                        </td>
+                    </tr>
                 @endforelse
             </tbody>
         </table>
     </div>
+
     @if($activities->hasPages())
-        <div class="border-t border-light-outline-variant px-5 py-4">{{ $activities->links() }}</div>
+        <div class="border-t border-light-outline-variant bg-slate-50/30 px-4 py-3">{{ $activities->links() }}</div>
     @endif
 </section>
 
-<div id="activityDetailModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-950/40 p-4">
-    <div class="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
-        <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4"><div><p class="font-headline text-title-lg text-slate-900">Detail Aktivitas</p><p class="text-sm text-slate-500">Informasi audit yang tersedia</p></div><button type="button" onclick="closeActivityDetail()" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100">&times;</button></div>
-        <div id="activityDetailContent" class="space-y-3 p-5 text-sm text-slate-700"></div>
+<div id="activityDetailModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-950/40 p-4 backdrop-blur-[1px]" aria-hidden="true">
+    <div class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl bg-white shadow-2xl ring-1 ring-slate-200">
+        <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+            <div class="flex items-center gap-3">
+                <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/></svg>
+                </span>
+                <div>
+                    <p class="font-headline text-[16px] font-semibold text-slate-900">Detail Aktivitas</p>
+                    <p class="font-body text-[12px] text-slate-500">Informasi audit aktivitas pengguna pada sistem.</p>
+                </div>
+            </div>
+            <button type="button" id="activityDetailClose" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700" aria-label="Tutup">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <div id="activityDetailContent" class="space-y-4 p-5 font-body text-[12px] text-slate-700"></div>
     </div>
 </div>
 
 <script>
-async function openActivityDetail(id) {
+(function () {
     const modal = document.getElementById('activityDetailModal');
     const content = document.getElementById('activityDetailContent');
-    content.innerHTML = '<p class="text-slate-500">Memuat detail...</p>'; modal.classList.remove('hidden'); modal.classList.add('flex');
-    try {
-        const response = await fetch(`{{ url('/admin/aktivitas/detail') }}/${id}`, {headers:{'Accept':'application/json'}});
-        if (!response.ok) throw new Error('Gagal memuat detail');
-        const data = await response.json();
-        const metadata = data.metadata ? JSON.stringify(data.metadata, null, 2) : '-';
-        content.innerHTML = `
-            <div class="grid grid-cols-2 gap-3"><div class="rounded-lg bg-slate-50 p-3"><p class="text-xs text-slate-500">Pengguna</p><p class="mt-1 font-medium">${data.user}</p></div><div class="rounded-lg bg-slate-50 p-3"><p class="text-xs text-slate-500">Waktu</p><p class="mt-1 font-medium">${data.created_at}</p></div><div class="rounded-lg bg-slate-50 p-3"><p class="text-xs text-slate-500">Kategori</p><p class="mt-1 font-medium">${data.category}</p></div><div class="rounded-lg bg-slate-50 p-3"><p class="text-xs text-slate-500">Jenis Aktivitas</p><p class="mt-1 font-medium">${data.action}</p></div></div>
-            <div class="rounded-lg border border-slate-200 p-3"><p class="text-xs text-slate-500">Deskripsi</p><p class="mt-1">${data.description}</p></div>
-            <div class="grid grid-cols-2 gap-3"><div class="rounded-lg border border-slate-200 p-3"><p class="text-xs text-slate-500">Objek</p><p class="mt-1">${data.subject_type ? data.subject_type.split('\\\\').pop() : '-'} ${data.subject_id ? '#'+data.subject_id : ''}</p></div><div class="rounded-lg border border-slate-200 p-3"><p class="text-xs text-slate-500">Alamat IP</p><p class="mt-1">${data.ip_address || '-'}</p></div></div>
-            ${metadata !== '-' ? `<div class="rounded-lg border border-slate-200 p-3"><p class="text-xs text-slate-500">Metadata Aman</p><pre class="mt-2 whitespace-pre-wrap text-xs">${metadata}</pre></div>` : ''}`;
-    } catch (error) { content.innerHTML = `<p class="text-red-600">${error.message}</p>`; }
-}
-function closeActivityDetail(){const modal=document.getElementById('activityDetailModal');modal.classList.add('hidden');modal.classList.remove('flex');}
+    const closeBtn = document.getElementById('activityDetailClose');
+    if (!modal || !content) return;
+
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    function closeModal() {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        modal.setAttribute('aria-hidden', 'true');
+    }
+
+    async function openModal(url) {
+        content.innerHTML = '<div class="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-4 text-slate-500"><svg class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg><span>Memuat detail aktivitas...</span></div>';
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        modal.setAttribute('aria-hidden', 'false');
+
+        try {
+            const response = await fetch(url, { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
+            if (!response.ok) throw new Error('Gagal memuat detail aktivitas.');
+            const data = await response.json();
+            const metadata = data.metadata ? escapeHtml(JSON.stringify(data.metadata, null, 2)) : '';
+            const subjectType = data.subject_type ? String(data.subject_type).split('\\').pop() : '';
+            const subject = subjectType ? escapeHtml(subjectType) + (data.subject_id ? ' #' + escapeHtml(data.subject_id) : '') : '-';
+
+            content.innerHTML = `
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div class="rounded-lg border border-slate-200 bg-slate-50/70 p-3"><p class="font-label text-[10px] font-medium uppercase tracking-[0.06em] text-slate-500">Pengguna</p><p class="mt-1.5 font-medium text-slate-900">${escapeHtml(data.user)}</p></div>
+                    <div class="rounded-lg border border-slate-200 bg-slate-50/70 p-3"><p class="font-label text-[10px] font-medium uppercase tracking-[0.06em] text-slate-500">Waktu</p><p class="mt-1.5 font-medium text-slate-900">${escapeHtml(data.created_at)}</p></div>
+                    <div class="rounded-lg border border-slate-200 bg-slate-50/70 p-3"><p class="font-label text-[10px] font-medium uppercase tracking-[0.06em] text-slate-500">Kategori</p><p class="mt-1.5 font-medium text-slate-900">${escapeHtml(data.category)}</p></div>
+                    <div class="rounded-lg border border-slate-200 bg-slate-50/70 p-3"><p class="font-label text-[10px] font-medium uppercase tracking-[0.06em] text-slate-500">Jenis Aktivitas</p><p class="mt-1.5 font-medium text-slate-900">${escapeHtml(data.action)}</p></div>
+                </div>
+                <div class="rounded-lg border border-slate-200 p-4"><p class="font-label text-[10px] font-medium uppercase tracking-[0.06em] text-slate-500">Deskripsi</p><p class="mt-2 leading-5 text-slate-800">${escapeHtml(data.description)}</p></div>
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div class="rounded-lg border border-slate-200 p-3"><p class="font-label text-[10px] font-medium uppercase tracking-[0.06em] text-slate-500">Objek</p><p class="mt-1.5 text-slate-800">${subject}</p></div>
+                    <div class="rounded-lg border border-slate-200 p-3"><p class="font-label text-[10px] font-medium uppercase tracking-[0.06em] text-slate-500">Alamat IP</p><p class="mt-1.5 text-slate-800">${escapeHtml(data.ip_address || '-')}</p></div>
+                </div>
+                ${metadata ? `<div class="rounded-lg border border-slate-200 p-4"><p class="font-label text-[10px] font-medium uppercase tracking-[0.06em] text-slate-500">Metadata</p><pre class="mt-2 overflow-x-auto whitespace-pre-wrap rounded-lg bg-slate-50 p-3 font-mono text-[10px] leading-5 text-slate-700 ring-1 ring-slate-200">${metadata}</pre></div>` : ''}`;
+        } catch (error) {
+            content.innerHTML = `<div class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-rose-700">${escapeHtml(error.message || 'Terjadi kesalahan saat memuat detail.')}</div>`;
+        }
+    }
+
+    document.addEventListener('click', function (event) {
+        const button = event.target.closest('.activity-detail-btn');
+        if (button) {
+            openModal(button.dataset.detailUrl);
+            return;
+        }
+        if (event.target === modal) closeModal();
+    });
+
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') closeModal();
+    });
+})();
 </script>

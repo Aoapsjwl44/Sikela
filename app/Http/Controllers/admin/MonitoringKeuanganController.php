@@ -2,13 +2,18 @@
 
 namespace App\Http\Controllers\admin;
 
+use App\Exports\JenisPembayaranExport;
+use App\Exports\TransaksiSppExport;
+use App\Exports\TunggakanExport;
 use App\Http\Controllers\Controller;
 use App\Models\Kelas;
 use App\Models\TahunAjaran;
 use App\Models\TingkatKelas;
 use App\Models\TransaksiSpp;
 use App\Services\MonitoringKeuanganService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class MonitoringKeuanganController extends Controller
@@ -170,5 +175,76 @@ class MonitoringKeuanganController extends Controller
         }, $filename, [
             'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
+    }
+
+    public function exportTransaksiExcel(Request $request)
+    {
+        $filename = 'riwayat-transaksi-spp-' . now()->format('Ymd-His') . '.xlsx';
+
+        return Excel::download(new TransaksiSppExport($this->service->transaksiQuery($request->all())), $filename);
+    }
+
+    public function exportTransaksiPdf(Request $request)
+    {
+        $filters = $request->all();
+        $items = $this->service->transaksiQuery($filters)->get();
+        $summary = $this->service->summary($filters);
+
+        $pdf = Pdf::loadView('pages.admin.transaksi.export-pdf', [
+            'items' => $items,
+            'filters' => $filters,
+            'summary' => $summary,
+            'generatedAt' => now(),
+        ])->setPaper('a4', 'landscape');
+
+        return $pdf->download('riwayat-transaksi-spp-' . now()->format('Ymd-His') . '.pdf');
+    }
+
+    public function exportJenisPembayaranExcel()
+    {
+        $rows = TingkatKelas::withCount('siswa')->orderBy('nama_tingkat')->get();
+
+        return Excel::download(new JenisPembayaranExport($rows), 'jenis-pembayaran-' . now()->format('Ymd-His') . '.xlsx');
+    }
+
+    public function exportJenisPembayaranPdf()
+    {
+        $items = TingkatKelas::withCount('siswa')->orderBy('nama_tingkat')->get();
+        $tahunAjarans = TahunAjaran::orderByDesc('is_active')->orderByDesc('tahun')->get();
+
+        $pdf = Pdf::loadView('pages.admin.jenis-pembayaran.export-pdf', [
+            'items' => $items,
+            'tahunAjarans' => $tahunAjarans,
+            'generatedAt' => now(),
+        ])->setPaper('a4', 'portrait');
+
+        return $pdf->download('jenis-pembayaran-' . now()->format('Ymd-His') . '.pdf');
+    }
+
+    public function exportTunggakanExcel(Request $request)
+    {
+        $filters = $request->only(['tahun_ajaran_id', 'kelas_id', 'q', 'bulan_saat_bayar']);
+        $data = $this->service->tunggakanData($filters);
+
+        return Excel::download(new TunggakanExport(collect($data['rows'])), 'data-tunggakan-' . now()->format('Ymd-His') . '.xlsx');
+    }
+
+    public function exportTunggakanPdf(Request $request)
+    {
+        $filters = $request->only(['tahun_ajaran_id', 'kelas_id', 'q', 'bulan_saat_bayar']);
+        $data = $this->service->tunggakanData($filters);
+
+        $pdf = Pdf::loadView('pages.admin.tunggakan.export-pdf', [
+            'rows' => $data['rows'],
+            'summary' => [
+                'total_nominal' => $data['total_nominal'],
+                'jumlah_tunggakan' => $data['jumlah_tunggakan'],
+                'jumlah_siswa_menunggak' => $data['jumlah_siswa_menunggak'],
+            ],
+            'filters' => $filters,
+            'generatedAt' => now(),
+        ])->setPaper('a4', 'landscape');
+
+        return $pdf->download('data-tunggakan-' . now()->format('Ymd-His') . '.pdf');
     }
 }

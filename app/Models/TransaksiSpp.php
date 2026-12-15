@@ -5,10 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-<<<<<<< Updated upstream
-=======
 use Illuminate\Support\Str;
->>>>>>> Stashed changes
 
 class TransaksiSpp extends Model
 {
@@ -43,14 +40,6 @@ class TransaksiSpp extends Model
         ];
     }
 
-<<<<<<< Updated upstream
-    /**
-     * Relasi ke tabel User (untuk mengetahui siswa mana yang melakukan pembayaran ini)
-     */
-    public function user(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'siswa_id');
-=======
     protected static function booted(): void
     {
         static::creating(function (self $trx) {
@@ -61,7 +50,14 @@ class TransaksiSpp extends Model
                 $trx->kode_transaksi = 'TRX-' . now()->format('YmdHis') . '-' . strtoupper(Str::random(4));
             }
         });
->>>>>>> Stashed changes
+    }
+
+    /**
+     * Relasi ke tabel User (untuk mengetahui siswa mana yang melakukan pembayaran ini)
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'siswa_id');
     }
 
     public function siswa(): BelongsTo
