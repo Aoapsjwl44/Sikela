@@ -23,8 +23,6 @@ class ChatbotLog extends Model
         'metadata',
     ];
 
-<<<<<<< Updated upstream
-=======
     protected function casts(): array
     {
         return [
@@ -33,7 +31,6 @@ class ChatbotLog extends Model
         ];
     }
 
->>>>>>> Stashed changes
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');

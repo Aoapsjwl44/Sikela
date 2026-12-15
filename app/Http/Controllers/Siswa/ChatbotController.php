@@ -70,7 +70,6 @@ class ChatbotController extends Controller
         return false;
     }
 
-<<<<<<< Updated upstream
     private function findAnswer(string $message, array $knowledge): ?string
     {
         $normalizedMessage = $this->normalize($message);
@@ -151,8 +150,6 @@ class ChatbotController extends Controller
         return $bestScore >= 2 && !$isAmbiguous ? $bestAnswer : null;
     }
 
-=======
->>>>>>> Stashed changes
     private function normalize(string $text): string
     {
         $text = mb_strtolower($text);
