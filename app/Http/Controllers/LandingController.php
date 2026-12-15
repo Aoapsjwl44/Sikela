@@ -1,0 +1,82 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\ContactMessage;
+
+class LandingController extends Controller
+{
+    /**
+     * Menampilkan halaman utama profil sekolah.
+     */
+    public function index()
+    {
+        // Data profil sekolah yang dikirim ke Blade view
+        $schoolData = [
+            'name'          => 'SMKS Nurul Islam Cianjur',
+            'npsn'          => '20203728',
+            'accreditation' => 'Terakreditasi A (Unggul)',
+            'address'       => 'Jl. RAYA CIANJUR BANDUNG KM 09, 1/7, Selajambe, Kec. Sukaluyu, Kab. Cianjur, Prov. Jawa Barat, 43284',
+            'phone'         => '(0263) 325749',
+            'email'         => 'info@smakniscjr.sch.id',
+            'hours'         => 'Senin – Sabtu: 06.30 – 17.00 WIB',
+        ];
+
+        // Daftar program belajar & pembinaan
+        $programs = [
+            [
+                'icon'        => 'code-2',
+                'title'       => 'PPLG (Pengembangan Perangkat Lunak & Gim)',
+                'description' => 'Kurikulum berbasis project untuk pengembangan aplikasi, website, dan gim, serta pengenalan teknologi AI dan IoT.',
+            ],
+            [
+                'icon'        => 'network',
+                'title'       => 'TJKT (Teknik Jaringan Komputer & Telekomunikasi)',
+                'description' => 'Pembelajaran tentang jaringan komputer, keamanan siber, dan pengelolaan sistem telekomunikasi, termasuk praktik langsung di laboratorium.',
+            ],
+            [
+                'icon'        => 'wrench',
+                'title'       => 'TO (Teknik Otomotif)',
+                'description' => 'Program pembelajaran otomotif yang mencakup perawatan kendaraan, diagnostik, dan teknologi kendaraan listrik, dengan kesempatan mengikuti kompetisi otomotif tingkat nasional.',
+            ],
+            [
+                'icon'        => 'palette',
+                'title'       => 'DKV (Desain Komunikasi Visual)',
+                'description' => 'Kurikulum kreatif yang menggabungkan seni, desain grafis, dan multimedia, dengan fokus pada pengembangan portofolio dan partisipasi dalam lomba desain tingkat nasional.',
+            ],
+            [
+                'icon'        => 'calculator',
+                'title'       => 'AKL (Akuntansi & Keuangan Lembaga)',
+                'description' => 'Program pembelajaran akuntansi dan keuangan yang mencakup pelaporan keuangan, perpajakan, dan manajemen keuangan lembaga, dengan kesempatan mengikuti kompetisi akuntansi tingkat nasional.',
+            ],
+            [
+                'icon'        => 'briefcase',
+                'title'       => 'MPLB (Manajemen Perkantoran & Layanan Bisnis)',
+                'description' => 'Program pembelajaran manajemen perkantoran dan layanan bisnis yang mencakup administrasi, komunikasi, dan pengelolaan layanan bisnis, dengan kesempatan mengikuti kompetisi manajemen tingkat nasional.',
+            ],
+        ];
+
+        return view('welcome', compact('schoolData', 'programs'));
+    }
+
+    /**
+     * Menyimpan pesan dari form Hubungi Kami ke database.
+     */
+    public function storeContact(Request $request)
+    {
+        // Validasi input dari form
+        $validated = $request->validate([
+            'name'    => 'required|string|max:100',
+            'contact' => 'required|string|max:100',
+            'message' => 'required|string|max:1000',
+        ]);
+
+        // Simpan pesan ke tabel contact_messages
+        ContactMessage::create($validated);
+
+        return redirect()
+            ->to(url()->previous() . '#kontak')
+            ->with('contact_success', 'Terima kasih! Pesan Anda telah diterima oleh sekretariat sekolah.');
+    }
+}

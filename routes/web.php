@@ -319,3 +319,15 @@ Route::prefix('siswa')->name('siswa.')->middleware(['auth', 'role:siswa'])->grou
 });
 
 require __DIR__.'/auth.php';
+
+// LANDING PAGE ROUTES
+// Halaman Utama Profil Sekolah
+Route::get('/', [LandingController::class, 'index'])->name('home');
+
+// Proses Kirim Pesan dari Form Hubungi Kami
+Route::post('/kontak', [LandingController::class, 'storeContact'])->name('contact.store');
+
+// Route dummy/tujuan tombol Login (bisa diganti sesuai halaman login yang Anda pakai)
+Route::get('/login', function () {
+    return 'Halaman Login SIAKAD';
+})->name('login');

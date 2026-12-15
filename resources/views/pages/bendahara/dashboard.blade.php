@@ -12,7 +12,6 @@
                 Saldo Kas Berdasarkan Pencatatan
             </span>
             <h3 class="text-3xl md:text-4xl font-bold mt-3 tracking-tight">Rp {{ number_format($saldoKas ?? 0, 0, ',', '.') }}</h3>
-            <p class="text-emerald-200 text-xs mt-1">Pemasukan SPP + non-SPP dikurangi pengeluaran</p>
             <p class="text-emerald-200 text-xs mt-1">Diperbarui otomatis per {{ now()->format('d M Y, H:i') }} WIB</p>
         </div>
         <div class="flex flex-wrap gap-3">
@@ -26,68 +25,68 @@
     </div>
 
     <!-- Grid 4 Kartu Utama (Dengan Lift Hover Effect) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
         <!-- Total Pemasukan -->
-        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
-            <div class="flex justify-between items-start">
-                <div>
-                    <p class="text-xs font-medium text-slate-500">Pemasukan Periode Berjalan</p>
-                    <h4 class="text-xl font-bold text-emerald-900 mt-1">Rp {{ number_format($totalPemasukan ?? 0, 0, ',', '.') }}</h4>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between h-full transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+            <div class="flex justify-between items-start gap-3">
+                <div class="min-w-0">
+                    <p class="text-xs font-medium text-slate-500 leading-snug min-h-[2rem] flex items-center">Pemasukan Periode Berjalan</p>
+                    <h4 class="text-xl font-bold text-emerald-900 mt-1 tabular-nums">Rp {{ number_format($totalPemasukan ?? 0, 0, ',', '.') }}</h4>
                 </div>
-                <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                <div class="w-10 h-10 shrink-0 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
                     <i class="fas fa-arrow-trend-up"></i>
                 </div>
             </div>
-            <p class="text-xs text-emerald-600 mt-3 font-medium"><i class="fas fa-check-circle mr-1"></i> Pemasukan non-SPP tahun {{ $tahun }}</p>
+            <p class="text-xs text-emerald-600 mt-3 pt-2 border-t border-slate-100 font-medium leading-snug min-h-[2.25rem] flex items-center"><i class="fas fa-check-circle mr-1.5 shrink-0"></i><span>Pemasukan non-SPP tahun {{ $tahun }}</span></p>
         </div>
 
         <!-- Total Pengeluaran -->
-        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
-            <div class="flex justify-between items-start">
-                <div>
-                    <p class="text-xs font-medium text-slate-500">Pengeluaran Periode Berjalan</p>
-                    <h4 class="text-xl font-bold text-slate-800 mt-1">Rp {{ number_format($totalPengeluaran ?? 0, 0, ',', '.') }}</h4>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between h-full transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+            <div class="flex justify-between items-start gap-3">
+                <div class="min-w-0">
+                    <p class="text-xs font-medium text-slate-500 leading-snug min-h-[2rem] flex items-center">Pengeluaran Periode Berjalan</p>
+                    <h4 class="text-xl font-bold text-slate-800 mt-1 tabular-nums">Rp {{ number_format($totalPengeluaran ?? 0, 0, ',', '.') }}</h4>
                 </div>
-                <div class="w-10 h-10 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+                <div class="w-10 h-10 shrink-0 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
                     <i class="fas fa-arrow-trend-down"></i>
                 </div>
             </div>
-            <p class="text-xs text-slate-500 mt-3">Pengeluaran kas umum tahun {{ $tahun }}</p>
+            <p class="text-xs text-slate-500 mt-3 pt-2 border-t border-slate-100 leading-snug min-h-[2.25rem] flex items-center">Pengeluaran kas umum tahun {{ $tahun }}</p>
         </div>
 
         <!-- Total Tagihan Siswa (Terkoneksi ke Tunggakan) -->
-        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
-            <div class="flex justify-between items-start">
-                <div>
-                    <p class="text-xs font-medium text-slate-500">Total Tagihan Siswa</p>
-                    <h4 class="text-xl font-bold text-slate-800 mt-1">Rp {{ number_format($totalTagihanSiswa ?? 0, 0, ',', '.') }}</h4>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between h-full transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+            <div class="flex justify-between items-start gap-3">
+                <div class="min-w-0">
+                    <p class="text-xs font-medium text-slate-500 leading-snug min-h-[2rem] flex items-center">Total Tagihan Siswa</p>
+                    <h4 class="text-xl font-bold text-slate-800 mt-1 tabular-nums">Rp {{ number_format($totalTagihanSiswa ?? 0, 0, ',', '.') }}</h4>
                 </div>
-                <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                <div class="w-10 h-10 shrink-0 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
                     <i class="fas fa-file-invoice"></i>
                 </div>
             </div>
-            <p class="text-xs text-amber-700 mt-3 font-medium">Akumulasi sisa tunggakan siswa</p>
+            <p class="text-xs text-amber-700 mt-3 pt-2 border-t border-slate-100 font-medium leading-snug min-h-[2.25rem] flex items-center">Akumulasi sisa tunggakan siswa</p>
         </div>
 
         <!-- Pembayaran Diterima -->
-        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
-            <div class="flex justify-between items-start">
-                <div>
-                    <p class="text-xs font-medium text-slate-500">Pembayaran Diterima</p>
-                    <h4 class="text-xl font-bold text-emerald-700 mt-1">Rp {{ number_format($pembayaranDiterima ?? 0, 0, ',', '.') }}</h4>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between h-full transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+            <div class="flex justify-between items-start gap-3">
+                <div class="min-w-0">
+                    <p class="text-xs font-medium text-slate-500 leading-snug min-h-[2rem] flex items-center">Pembayaran Diterima</p>
+                    <h4 class="text-xl font-bold text-emerald-700 mt-1 tabular-nums">Rp {{ number_format($pembayaranDiterima ?? 0, 0, ',', '.') }}</h4>
                 </div>
-                <div class="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center">
+                <div class="w-10 h-10 shrink-0 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center">
                     <i class="fas fa-hand-holding-dollar"></i>
                 </div>
             </div>
-            <p class="text-xs text-emerald-700 mt-3 font-medium">Akumulasi transaksi pembayaran SPP</p>
+            <p class="text-xs text-emerald-700 mt-3 pt-2 border-t border-slate-100 font-medium leading-snug min-h-[2.25rem] flex items-center">Akumulasi transaksi pembayaran SPP</p>
         </div>
     </div>
 
     <!-- Grafik & Pengajuan Anggaran -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Area Grafik Garis (Line Chart) dengan Dropdown Loop 10 Tahun -->
-        <div class="lg:col-span-2 bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+        <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
                 <div>
                     <h4 class="font-bold text-emerald-950">Grafik Pemasukan & Pengeluaran</h4>
@@ -101,7 +100,7 @@
                     </div>
                     <!-- Dropdown Pilihan Tahun (10 Tahun ke Belakang & 10 Tahun ke Depan) -->
                     <form method="GET" action="{{ route('bendahara.dashboard') }}" id="formTahunGrafik">
-                        <select name="tahun" onchange="document.getElementById('formTahunGrafik').submit()" class="text-xs border-slate-300 rounded-lg text-slate-600 focus:ring-emerald-500 px-3 py-1.5">
+                        <select name="tahun" onchange="document.getElementById('formTahunGrafik').submit()" class="text-xs border-slate-300 rounded-xl text-slate-600 focus:ring-emerald-500 px-3 py-1.5">
                             @php $currentYear = date('Y'); @endphp
                             @for ($y = $currentYear - 10; $y <= $currentYear + 10; $y++)
                                 <option value="{{ $y }}" {{ (isset($tahun) && $tahun == $y) ? 'selected' : '' }}>Tahun {{ $y }}</option>
@@ -143,7 +142,7 @@
                 $pemasukanAreaPath = "M {$chartLeft},{$chartBottom} L {$pemasukanPath} L {$chartRight},{$chartBottom} Z";
             @endphp
 
-            <div class="mt-5 overflow-x-auto rounded-lg border border-slate-100">
+            <div class="mt-5 overflow-x-auto rounded-xl border border-slate-100">
                 <svg class="block h-72 w-full" style="min-width: 700px" viewBox="0 0 760 300" role="img" aria-label="Grafik pemasukan dan pengeluaran tahun {{ $tahun }}">
                     @for ($tick = 4; $tick >= 0; $tick--)
                         @php
@@ -176,15 +175,15 @@
         </div>
 
         <!-- Pemeriksaan Anggaran -->
-        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
             <div>
                 <div class="flex justify-between items-center mb-4">
                     <h4 class="font-bold text-emerald-950">Pemeriksaan Anggaran</h4>
-                    <span class="bg-amber-100 text-amber-800 text-xs font-bold px-2 py-0.5 rounded">Pending</span>
+                    <span class="bg-amber-100 text-amber-800 text-xs font-bold px-2 py-0.5 rounded-lg">Pending</span>
                 </div>
                 <div class="space-y-3">
                     @forelse($anggaranPending ?? [] as $anggaran)
-                    <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
                         <div class="flex justify-between text-xs font-semibold text-emerald-900">
                             <span>{{ $anggaran->judul_kegiatan }}</span>
                             <span class="text-amber-700">Rp {{ number_format($anggaran->nominal, 0, ',', '.') }}</span>
@@ -196,7 +195,7 @@
                     @endforelse
                 </div>
             </div>
-            <a href="{{ route('bendahara.anggaran.index') }}" class="mt-4 w-full text-center block bg-emerald-900 hover:bg-emerald-800 text-amber-400 text-xs font-semibold py-2.5 rounded-lg transition">
+            <a href="{{ route('bendahara.anggaran.index') }}" class="mt-4 w-full text-center block bg-emerald-900 hover:bg-emerald-800 text-amber-400 text-xs font-semibold py-2.5 rounded-xl transition">
                 Tindak Lanjuti Pengajuan &rarr;
             </a>
         </div>

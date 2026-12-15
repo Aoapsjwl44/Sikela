@@ -36,10 +36,10 @@
 
 {{-- Sidebar Utama Bendahara (Emerald Finance Theme) --}}
 <aside
-    class="fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col bg-gradient-to-b from-emerald-950 via-emerald-900 to-teal-950 text-white shadow-2xl transition-transform duration-300 ease-in-out peer-checked:translate-x-0 lg:static lg:translate-x-0 lg:shadow-none">
+    class="fixed inset-y-0 left-0 z-50 flex h-screen w-72 shrink-0 -translate-x-full flex-col bg-gradient-to-b from-emerald-950 via-emerald-900 to-teal-950 text-white shadow-2xl transition-transform duration-300 ease-in-out peer-checked:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:shadow-none">
 
     {{-- Brand Header di dalam Sidebar --}}
-    <div class="flex items-center justify-between border-b border-emerald-800/70 px-6 py-5">
+    <div class="flex shrink-0 items-center justify-between border-b border-emerald-800/70 px-6 py-5">
         <a href="{{ $homeHref }}" class="flex items-center gap-3.5">
             <div
                 class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 ring-1 ring-emerald-400/40">
@@ -68,7 +68,7 @@
     </div>
 
     {{-- Ringkasan Status Akun Bendahara --}}
-    <div class="mx-4 mt-4 rounded-xl border border-emerald-700/60 bg-emerald-900/55 px-3.5 py-3">
+    <div class="mx-4 mt-4 shrink-0 rounded-xl border border-emerald-700/60 bg-emerald-900/55 px-3.5 py-3">
         <div class="flex items-center justify-between gap-2">
             <div class="min-w-0">
                 <p class="truncate text-xs font-bold text-white">
@@ -86,8 +86,9 @@
         </div>
     </div>
 
-    {{-- Navigasi Utama Bendahara --}}
-    <nav class="flex-1 space-y-5 overflow-y-auto px-4 py-5" aria-label="Menu Utama Bendahara">
+    {{-- Navigasi Utama Bendahara (Scrollbar Tipis & Halus) --}}
+    <nav class="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-5 [scrollbar-color:rgba(110,231,183,0.25)_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-emerald-400/25 hover:[&::-webkit-scrollbar-thumb]:bg-emerald-400/45 [&::-webkit-scrollbar-track]:bg-transparent"
+        aria-label="Menu Utama Bendahara">
         @php
             $menuGroups = [
                 'Utama & Tagihan' => [
@@ -181,36 +182,25 @@
                             </svg>
                             <span class="truncate">{{ $menu['label'] }}</span>
                         </span>
-
-                       
                     </a>
                 @endforeach
             </div>
         @endforeach
-
     </nav>
 
-    {{-- Footer Bantuan & Informasi Keuangan --}}
-    <div class="border-t border-emerald-800/70 p-4">
-        <a href="{{ $resolveMenuHref('bendahara.dashboard', 'bendahara/dashboard') }}"
-            class="flex items-center gap-3 rounded-2xl bg-emerald-900/70 p-3 ring-1 ring-emerald-700/60 transition hover:bg-emerald-900 hover:ring-emerald-500/60">
-            <svg class="h-11 w-11 shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="32" cy="32" r="30" fill="#065F46" />
-                <circle cx="32" cy="24" r="10" fill="#FDE68A" />
-                <path d="M22 22C22 16 27 13 32 13C37 13 42 16 42 22" fill="#1E293B" />
-                <circle cx="28.5" cy="24" r="1.4" fill="#0F172A" />
-                <circle cx="35.5" cy="24" r="1.4" fill="#0F172A" />
-                <path d="M29 28C30.5 29.5 33.5 29.5 35 28" stroke="#0F172A" stroke-width="1.6" stroke-linecap="round" />
-                <path d="M16 52C16 42 23 37 32 37C41 37 48 42 48 52" fill="#10B981" />
-                <rect x="26" y="42" width="12" height="9" rx="2" fill="#ECFDF5" />
-                <path d="M29 46.5H35" stroke="#059669" stroke-width="1.8" stroke-linecap="round" />
-            </svg>
-            <div class="min-w-0">
-                <p class="truncate text-xs font-bold text-white">Sistem Keuangan Aman</p>
-                <p class="mt-0.5 text-[11px] leading-snug text-emerald-200/80">
-                    Audit trail aktif untuk setiap transaksi.
-                </p>
-            </div>
-        </a>
+    {{-- Footer Menu Keluar --}}
+    <div class="shrink-0 border-t border-emerald-800/70 p-4">
+        <form method="POST" action="{{ $logoutRoute }}">
+            @csrf
+            <button type="submit"
+                class="group flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-emerald-100/85 transition-all hover:bg-emerald-800/60 hover:text-white focus:ring-2 focus:ring-emerald-400/40 focus:outline-none">
+                <svg class="h-5 w-5 shrink-0 text-emerald-300/80 transition-colors group-hover:text-rose-300"
+                    fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+                <span class="truncate">Keluar</span>
+            </button>
+        </form>
     </div>
 </aside>
