@@ -76,7 +76,7 @@ Route::prefix('siswa')
             Route::get('/index', [TagihanController::class, 'index'])->name('index');
             Route::post('/store', [TagihanController::class, 'store'])->name('store');
             });
-            
+
         Route::get('/dashboard-siswa', [DashboardController::class, 'index'])->name('dashboard-siswa');
     });
 
@@ -217,3 +217,16 @@ Route::prefix('bendahara')->name('bendahara.')->group(function () {
 });
 
 require __DIR__.'/auth.php';
+require __DIR__.'/auth.php';
+
+// LANDING PAGE ROUTES
+// Halaman Utama Profil Sekolah
+Route::get('/', [LandingController::class, 'index'])->name('home');
+
+// Proses Kirim Pesan dari Form Hubungi Kami
+Route::post('/kontak', [LandingController::class, 'storeContact'])->name('contact.store');
+
+// Route dummy/tujuan tombol Login (bisa diganti sesuai halaman login yang Anda pakai)
+Route::get('/login', function () {
+    return 'Halaman Login SIAKAD';
+})->name('login');
