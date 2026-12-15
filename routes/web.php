@@ -27,7 +27,8 @@ use App\Http\Controllers\Siswa\{
     TagihanController,
     PembayaranController,
     ProfilController,
-    KontakController
+    KontakController,
+    PengumumanController as SiswaPengumumanController
 };
 
 // pemanggilan controller role bendahara
@@ -67,27 +68,10 @@ Route::middleware('auth')->group(function () {
         Route::delete('/profile', 'destroy')->name('profile.destroy');
     });
 
-    Route::get('/chatbot/knowledge', [ChatbotController::class, 'getKnowledge']);
-    Route::post('/chatbot/store', [ChatbotController::class, 'storeLog']);
+    // Endpoint chatbot siswa (butuh auth; role siswa dicek di controller bila perlu)
+    Route::get('/chatbot/knowledge', [ChatbotController::class, 'getKnowledge'])->name('chatbot.knowledge');
+    Route::post('/chatbot/store', [ChatbotController::class, 'storeLog'])->name('chatbot.store');
 });
-
-Route::prefix('siswa')
-    ->name('siswa.')
-    ->group(function () {
-        Route::get('/profil', [ProfilController::class, 'index'])->name('profil.index');
-
-        Route::prefix('tagihan')->name('tagihan.')->group(function () {
-            Route::get('/bayar', [TagihanController::class, 'bayar'])->name('bayar');
-            Route::get('/index', [TagihanController::class, 'index'])->name('index');
-            Route::post('/store', [TagihanController::class, 'store'])->name('store');
-        });
-
-        Route::get('/kontak', [KontakController::class, 'index'])->name('kontak.index');
-        Route::get('/pembayaran', [PembayaranController::class, 'index'])->name('pembayaran.index');
-    });
-
-Route::get('/dashboard-siswa', [SiswaDashboardController::class, 'index'])->name('dashboard-siswa');
-
 
 // Route admin
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->group(function () {
@@ -250,8 +234,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
 
 });
 
-// Route Khusus Bendahara
-Route::prefix('bendahara')->name('bendahara.')->group(function () {
+// Route Khusus Bendahara (dibatasi auth; role middleware dipertahankan sesuai konfigurasi aplikasi bila tersedia)
+Route::prefix('bendahara')->name('bendahara.')->middleware(['auth'])->group(function () {
 
     // A. Dashboard
     Route::get('/dashboard', [BendaharaDashController::class, 'index'])->name('dashboard');
@@ -315,6 +299,8 @@ Route::prefix('siswa')->name('siswa.')->middleware(['auth', 'role:siswa'])->grou
 
     Route::get('/profil', [ProfilController::class, 'index'])->name('profil.index');
 
+    Route::get('/kontak', [KontakController::class, 'index'])->name('kontak.index');
+
     Route::prefix('layanan')->name('layanan.')->group(function () {
         // TODO(route-broken): class missing, commented to unblock route:list
         // Route::get('/pengajuan', [LayananController::class, 'pengajuan'])->name('pengajuan');
@@ -330,8 +316,8 @@ Route::prefix('siswa')->name('siswa.')->middleware(['auth', 'role:siswa'])->grou
     // TODO(route-broken): class missing, commented to unblock route:list
     // Route::get('/pengaduan', [PengaduanController::class, 'index'])->name('pengaduan.index');
 
-    // Route::get('/pengumuman', [SiswaPengumumanController::class, 'index'])->name('pengumuman.index');
-    // Route::get('/pengumuman/{pengumuman}', [SiswaPengumumanController::class, 'show'])->name('pengumuman.show');
+    Route::get('/pengumuman', [SiswaPengumumanController::class, 'index'])->name('pengumuman.index');
+    Route::get('/pengumuman/{pengumuman}', [SiswaPengumumanController::class, 'show'])->name('pengumuman.show');
 });
 
 require __DIR__.'/auth.php';

@@ -1,6 +1,6 @@
 @extends('layouts.admin.admin')
 
-@section('title', 'Data Siswa — SIKELA v2.0')
+@section('title', 'Data Siswa â€” SIKELA v2.0')
 
 @section('content')
 <div class="space-y-4 pb-4">
@@ -392,3 +392,4 @@
     renderSiswa();
 </script>
 @endpush
+

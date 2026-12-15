@@ -1,6 +1,6 @@
 @extends('layouts.admin.admin')
 
-@section('title', 'Dashboard Admin — SIKELA')
+@section('title', 'Dashboard Admin â€” SIKELA')
 @section('page_title', 'Dashboard')
 @section('page_subtitle', 'Ringkasan operasional dan keuangan sekolah berdasarkan data aktual.')
 
@@ -391,3 +391,4 @@
   });
 </script>
 @endpush
+

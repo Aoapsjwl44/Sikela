@@ -1,6 +1,6 @@
 @extends('layouts.admin.admin')
 
-@section('title', 'Data Guru — SIKELA v2.0')
+@section('title', 'Data Guru ΓÇö SIKELA v2.0')
 
 @section('content')
 <main class="flex-1 space-y-4 px-4 py-4 pb-16 sm:px-5 lg:px-6">

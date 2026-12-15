@@ -83,26 +83,6 @@
         </div>
     </div>
 
-    <!-- 3. Aksi Cepat -->
-    <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm ">
-        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-4">Aksi Cepat</h3>
-        <div class="flex flex-wrap justify-center gap-4">
-            <a href="{{ url('/siswa/tagihan/bayar') }}" class="flex-1 basis-32 max-w-56 p-4 rounded-xl border border-slate-100 hover:border-emerald-300 hover:bg-emerald-50/40 transition-all text-center group">
-                <div class="w-10 h-10 bg-emerald-100 text-emerald-700 rounded-xl mx-auto flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
-                    💳
-    <!-- Aksi cepat -->
-    <div class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
-        <h3 class="mb-4 text-sm font-bold uppercase tracking-wider text-slate-500">Aksi Cepat</h3>
-        <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
-            <a href="{{ route('siswa.tagihan.index') }}" class="group rounded-xl border border-slate-100 p-4 text-center transition-all hover:border-emerald-300 hover:bg-emerald-50/40">
-                <div class="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700 transition-transform group-hover:scale-110">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
-                </div>
-                <span class="block text-sm font-semibold text-slate-700">Lihat Tagihan</span>
-            </a>
-            <a href="https://wa.me/6281234567890?text=Halo%20Bendahara,%20saya%20ingin%20bertanya%20mengenai%20pembayaran%20sekolah." target="_blank" class="flex-1 basis-32 max-w-56 p-4 rounded-xl border border-slate-100 hover:border-emerald-300 hover:bg-emerald-50/40 transition-all text-center group">
-                <div class="w-10 h-10 bg-green-100 text-green-700 rounded-xl mx-auto flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
-                    💬
             <a href="{{ route('siswa.pembayaran.index') }}" class="group rounded-xl border border-slate-100 p-4 text-center transition-all hover:border-emerald-300 hover:bg-emerald-50/40">
                 <div class="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-teal-100 text-teal-700 transition-transform group-hover:scale-110">
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2"/></svg>
@@ -120,12 +100,6 @@
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                 </div>
                 <span class="block text-sm font-semibold text-slate-700">Profil Saya</span>
-            </a>
-            <a href="{{ route('siswa.kontak.index') }}" class="flex-1 basis-32 max-w-56 p-4 rounded-xl border border-slate-100 hover:border-emerald-300 hover:bg-emerald-50/40 transition-all text-center group">
-                <div class="w-10 h-10 bg-emerald-100 text-emerald-700 rounded-xl mx-auto flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
-                    ❓
-                </div>
-                <span class="text-sm font-semibold text-slate-700 block">Pusat Bantuan</span>
             </a>
         </div>
     </div>
@@ -182,3 +156,4 @@
     </div>
 </div>
 @endsection
+

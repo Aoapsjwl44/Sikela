@@ -1,4 +1,4 @@
-﻿@extends('layouts.siswa.siswa')
+@extends('layouts.siswa.siswa')
 
 @section('page-title', 'Detail Pengumuman')
 

@@ -55,6 +55,12 @@
           <div class="mt-1">
             <a href="{{ route('profile.edit') }}" class="block rounded px-2.5 py-1.5 font-body text-[12px] text-light-on-surface-variant hover:bg-success-surface hover:text-light-primary">Profil &amp; Akun</a>
           </div>
+          <div class="mt-1 border-t border-light-outline-variant pt-1">
+            <form action="{{ route('logout') }}" method="POST">
+              @csrf
+              <button type="submit" class="w-full whitespace-nowrap rounded px-2.5 py-1.5 text-left font-label text-[12px] text-light-error hover:bg-light-error-container/40">Keluar</button>
+            </form>
+          </div>
         </div>
       </details>
     </div>
