@@ -37,6 +37,15 @@ use App\Http\Controllers\Bendahara\{
     DistribusiTagihanController
 };
 
+use App\Http\Controllers\PetugasKeuangan\{
+    DashboardController as PKDashboardController,
+    PembayaranController as PKPembayaranController,
+    TunggakanController as PKTunggakanController,
+    ProfilController as PKProfilController,
+    KuitansiController,
+    RekapController
+};
+
 Route::get('/', function () {
     return view('welcome');
 })->name('landing.home');
@@ -72,14 +81,20 @@ Route::prefix('siswa')
         Route::get('/pembayaran', [PembayaranController::class, 'index'])->name('pembayaran.index');
 
         Route::prefix('tagihan')->name('tagihan.')->group(function () {
-            Route::get('/bayar', [TagihanController::class, 'bayar'])->name('bayar');
-            Route::get('/index', [TagihanController::class, 'index'])->name('index');
-            Route::post('/store', [TagihanController::class, 'store'])->name('store');
-            });
-
+            Route::get('/bayar', [TagihanController::class, 'bayar'])
+                ->name('bayar');
+            Route::get('/index', [TagihanController::class, 'index'])
+                ->name('index');
+            Route::post('/store', [TagihanController::class, 'store'])
+                ->name('store');
+        });
+        
         Route::get('/dashboard-siswa', [DashboardController::class, 'index'])->name('dashboard-siswa');
     });
 
+
+    
+    
 Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
@@ -214,7 +229,27 @@ Route::prefix('bendahara')->name('bendahara.')->group(function () {
         Route::put('/{id}', [TunggakanController::class, 'update'])->name('update');
         Route::delete('/{id}', [TunggakanController::class, 'destroy'])->name('destroy');
     });
+
+
 });
+    Route::prefix('petugas-keuangan')->name('petugas-keuangan.')->group(function () {
+        Route::get('/dashboard', [PKDashboardController::class, 'index'])->name('dashboard');
+
+        Route::get('/pembayaran', [PKPembayaranController::class, 'index'])->name('pembayaran.index');
+        Route::post('/pembayaran/store', [PKPembayaranController::class, 'store'])->name('pembayaran.store');
+        Route::get('/pembayaran/create', [PKPembayaranController::class, 'create'])->name('pembayaran.create');
+
+        Route::get('/tunggakan', [PKTunggakanController::class, 'index'])->name('tunggakan');
+
+        Route::get('/rekapitulasi', [RekapController::class, 'index'])->name('rekapitulasi');
+
+        Route::get('/kuitansi', [KuitansiController::class, 'index'])->name('kuitansi.index');
+        Route::get('/kuitansi/{id}', [KuitansiController::class, 'show'])->name('kuitansi.show');
+            
+        Route::get('/profil', [PKProfilController::class, 'index'])->name('profil.index');
+        Route::put('/profil', [PKProfilController::class, 'update'])->name('profil.update');
+        Route::put('/profil/password', [PKProfilController::class, 'updatePassword'])->name('profil.password');
+    });
 
 require __DIR__.'/auth.php';
 require __DIR__.'/auth.php';

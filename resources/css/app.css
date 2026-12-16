@@ -24,4 +24,12 @@
     .sidebar-scrollbar:hover::-webkit-scrollbar-thumb {
         background: rgba(52, 211, 153, 0.55);
     }
+
+    .sidebar-scrollbar-hidden {
+        scrollbar-width: none;
+    }
+
+    .sidebar-scrollbar-hidden::-webkit-scrollbar {
+        display: none;
+    }
 }
