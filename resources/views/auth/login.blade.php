@@ -101,9 +101,11 @@
 
                 <div class="relative z-10 mt-9 pt-5 border-t border-amber-300/20 flex items-center justify-between text-xs text-emerald-100/75">
                     <span class="font-medium text-amber-300/90">SIKELA v1.0</span>
-                    <a href="{{ route('contact') }}" class="hover:text-amber-300 transition duration-300 ease-out">
-                        Pusat Bantuan &rarr;
-                    </a>
+                    @if (Route::has('landing.home'))
+                        <a href="{{ route('landing.home') }}#kontak" class="hover:text-amber-300 transition duration-300 ease-out">
+                            Pusat Bantuan &rarr;
+                        </a>
+                    @endif
                 </div>
             </aside>
 

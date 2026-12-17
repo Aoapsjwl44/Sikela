@@ -1,6 +1,5 @@
 ﻿<?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\LandingController;
@@ -30,6 +29,14 @@ use App\Http\Controllers\Bendahara\JenisTagihanController;
 use App\Http\Controllers\Bendahara\KasUmumController;
 use App\Http\Controllers\Bendahara\TunggakanController;
 
+// Petugas Keuangan Controllers
+use App\Http\Controllers\PetugasKeuangan\DashboardController as PKDashboardController;
+use App\Http\Controllers\PetugasKeuangan\PembayaranController as PKPembayaranController;
+use App\Http\Controllers\PetugasKeuangan\TunggakanController as PKTunggakanController;
+use App\Http\Controllers\PetugasKeuangan\ProfilController as PKProfilController;
+use App\Http\Controllers\PetugasKeuangan\KuitansiController;
+use App\Http\Controllers\PetugasKeuangan\RekapController;
+
 // Siswa Controllers
 use App\Http\Controllers\Siswa\ChatbotController;
 use App\Http\Controllers\Siswa\DashboardController as SiswaDashboardController;
@@ -44,28 +51,29 @@ use App\Http\Controllers\Siswa\TagihanController;
 | 1. Publik / Landing Page
 |--------------------------------------------------------------------------
 */
-Route::get('/', [LandingController::class, 'home'])->name('landing.home');
-Route::get('/kontak', [LandingController::class, 'contact'])->name('contact');
-Route::post('/kontak', [LandingController::class, 'storeContact'])
-    ->middleware('throttle:5,10')
-    ->name('contact.store');
+Route::get('/', [LandingController::class, 'index'])->name('landing.home');
+Route::post('/kontak', [LandingController::class, 'storeContact'])->name('contact.store');
 
 /*
 |--------------------------------------------------------------------------
 | 2. Autentikasi Breeze & Redirect Dashboard Sesuai Role
 |--------------------------------------------------------------------------
 */
-require __DIR__.'/auth.php';
-
-Route::get('/dashboard', function (Request $request) {
-    $user = $request->user();
+Route::get('/dashboard', function () {
+    $user = auth()->user();
 
     if (! $user) {
         return redirect()->route('login');
     }
 
-    return redirect($user->dashboardRoute());
-})->middleware(['auth', 'verified'])->name('dashboard');
+    return match ($user->role) {
+        'admin' => redirect()->route('admin.dashboard'),
+        'bendahara' => redirect()->route('bendahara.dashboard'),
+        'petugas-keuangan' => redirect()->route('petugas-keuangan.dashboard'),
+        'siswa' => redirect()->route('siswa.dashboard-siswa'),
+        default => abort(403, 'Role pengguna tidak dikenali.'),
+    };
+})->middleware('auth')->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::controller(ProfileController::class)->group(function () {
@@ -304,10 +312,25 @@ Route::prefix('bendahara')
 |--------------------------------------------------------------------------
 */
 Route::prefix('petugas-keuangan')
-    ->name('petugas_keuangan.')
+    ->name('petugas-keuangan.')
     ->middleware(['auth', 'role:petugas_keuangan'])
     ->group(function () {
-        Route::get('/dashboard', fn () => view('pages.petugas_keuangan.dashboard'))->name('dashboard');
+        Route::get('/dashboard', [PKDashboardController::class, 'index'])->name('dashboard');
+
+        Route::get('/pembayaran', [PKPembayaranController::class, 'index'])->name('pembayaran.index');
+        Route::post('/pembayaran/store', [PKPembayaranController::class, 'store'])->name('pembayaran.store');
+        Route::get('/pembayaran/create', [PKPembayaranController::class, 'create'])->name('pembayaran.create');
+
+        Route::get('/tunggakan', [PKTunggakanController::class, 'index'])->name('tunggakan');
+
+        Route::get('/rekapitulasi', [RekapController::class, 'index'])->name('rekapitulasi');
+
+        Route::get('/kuitansi', [KuitansiController::class, 'index'])->name('kuitansi.index');
+        Route::get('/kuitansi/{id}', [KuitansiController::class, 'show'])->name('kuitansi.show');
+
+        Route::get('/profil', [PKProfilController::class, 'index'])->name('profil.index');
+        Route::put('/profil', [PKProfilController::class, 'update'])->name('profil.update');
+        Route::put('/profil/password', [PKProfilController::class, 'updatePassword'])->name('profil.password');
     });
 
 /*
@@ -332,3 +355,5 @@ Route::prefix('siswa')
             Route::post('/store', [TagihanController::class, 'store'])->name('store');
         });
     });
+
+require __DIR__.'/auth.php';

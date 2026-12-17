@@ -17,8 +17,7 @@ class RoleMiddleware
         }
 
         if (! in_array($user->role, $roles, true)) {
-            return redirect($user->dashboardRoute())
-                ->with('error', 'Anda tidak memiliki akses ke halaman tersebut.');
+            abort(403, 'Anda tidak memiliki akses ke halaman tersebut.');
         }
 
         return $next($request);

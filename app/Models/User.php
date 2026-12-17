@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
 
 class User extends Authenticatable
 {
@@ -17,6 +19,8 @@ class User extends Authenticatable
         'password',
         'role',
         'status',
+        'last_login_at',
+        
     ];
 
     protected $hidden = [
@@ -38,7 +42,7 @@ class User extends Authenticatable
         return match ($this->role) {
             'admin' => route('admin.dashboard'),
             'bendahara' => route('bendahara.dashboard'),
-            'petugas_keuangan' => route('petugas_keuangan.dashboard'),
+            'petugas_keuangan' => route('petugas-keuangan.dashboard'),
             'siswa' => route('siswa.dashboard-siswa'),
             default => route('login'),
         };
