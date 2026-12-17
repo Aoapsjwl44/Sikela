@@ -1,7 +1,7 @@
 @extends('layouts.siswa.siswa') {{-- Sesuaikan layout utama siswa yang kamu pake --}}
 
 @section('content')
-<div class="container mx-auto px-4 py-6">
+<div class="w-full px-4 py-6">
     <div class="mb-6 flex items-center justify-between">
         <div>
             <h1 class="text-2xl font-bold text-gray-800">Riwayat & Kuitansi Pembayaran</h1>

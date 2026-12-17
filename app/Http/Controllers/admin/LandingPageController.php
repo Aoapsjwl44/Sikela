@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\LandingController;
 use App\Models\SiteSetting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -11,10 +10,35 @@ use Illuminate\View\View;
 
 class LandingPageController extends Controller
 {
+    private function landingDefaults(): array
+    {
+        return [
+            'site_name' => '',
+            'site_tagline' => '',
+            'hero_title' => '',
+            'hero_description' => '',
+            'hero_cta_label' => '',
+            'hero_cta_url' => '',
+            'hero_secondary_label' => '',
+            'hero_secondary_url' => '',
+            'about_title' => '',
+            'about_description' => '',
+            'feature_1_title' => '',
+            'feature_1_desc' => '',
+            'feature_2_title' => '',
+            'feature_2_desc' => '',
+            'feature_3_title' => '',
+            'feature_3_desc' => '',
+            'feature_4_title' => '',
+            'feature_4_desc' => '',
+            'footer_note' => '',
+        ];
+    }
+
     public function index(Request $request): View
     {
         $this->ensureAdmin($request);
-        $settings = SiteSetting::getMany(LandingController::defaults());
+        $settings = SiteSetting::getMany($this->landingDefaults());
 
         return view('pages.admin.landing-page.index', compact('settings'));
     }

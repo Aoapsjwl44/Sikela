@@ -10,16 +10,16 @@ return new class extends Migration
     {
         if (Schema::hasTable('users')) {
             Schema::table('users', function (Blueprint $table) {
-                if (!Schema::hasColumn('users', 'username')) {
+                if (! Schema::hasColumn('users', 'username')) {
                     $table->string('username')->nullable()->unique()->after('name');
                 }
-                if (!Schema::hasColumn('users', 'role')) {
-                    $table->string('role', 30)->default('admin')->after('email');
+                if (! Schema::hasColumn('users', 'role')) {
+                    $table->string('role', 30)->default('siswa')->after('email');
                 }
-                if (!Schema::hasColumn('users', 'status')) {
+                if (! Schema::hasColumn('users', 'status')) {
                     $table->string('status', 20)->default('aktif')->after('role');
                 }
-                if (!Schema::hasColumn('users', 'last_login_at')) {
+                if (! Schema::hasColumn('users', 'last_login_at')) {
                     $table->timestamp('last_login_at')->nullable()->after('remember_token');
                 }
             });

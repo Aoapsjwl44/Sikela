@@ -4,7 +4,6 @@ namespace App\Http\Controllers\admin;
 
 use App\Exports\KontakPesanExport;
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\LandingController;
 use App\Models\ContactMessage;
 use App\Models\SiteSetting;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -31,7 +30,7 @@ class KontakController extends Controller
 
     private function settingsForPage(): array
     {
-        return SiteSetting::getMany(array_merge(LandingController::defaults(), $this->contactDefaults()));
+        return SiteSetting::getMany($this->contactDefaults());
     }
 
     private function filteredQuery(Request $request): Builder
@@ -69,7 +68,7 @@ class KontakController extends Controller
         $loadError = false;
 
         try {
-            $messages = $messagesQuery->orderByDesc('created_at')->paginate(10)->withQueryString();
+            $messages = $messagesQuery->paginate(10)->withQueryString();
 
             $stats = [
                 'total' => ContactMessage::count(),

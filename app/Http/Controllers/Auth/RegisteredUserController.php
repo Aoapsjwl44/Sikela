@@ -46,6 +46,6 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return redirect(route('dashboard-siswa', absolute: false));
+        return redirect(route('siswa.dashboard-siswa', absolute: false));
     }
 }

@@ -13,7 +13,7 @@
             <h2 class="mt-1 font-headline text-[20px] font-semibold leading-7 tracking-tight text-light-on-surface">Konten Landing Page</h2>
             <p class="mt-1 font-body text-[12px] text-light-outline">Atur teks utama yang tampil di halaman publik SIKELA. Gunakan kalimat yang jelas dan sesuai fungsi aplikasi.</p>
         </div>
-        <a href="{{ route('landing.home') }}" target="_blank" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 hover:bg-slate-50">
+        <a href="{{ url('/') }}" target="_blank" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 hover:bg-slate-50">
             <span>Lihat Halaman Publik</span>
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
         </a>
@@ -120,7 +120,7 @@
         </section>
 
         <div class="flex items-center justify-end gap-3">
-            <a href="{{ route('landing.home') }}" target="_blank" class="rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 hover:bg-slate-50">Pratinjau</a>
+            <a href="{{ url('/') }}" target="_blank" class="rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 hover:bg-slate-50">Pratinjau</a>
             <button type="submit" class="rounded-lg bg-emerald-700 px-5 py-2.5 font-label text-[12px] text-white hover:bg-emerald-800">Simpan Perubahan</button>
         </div>
     </form>

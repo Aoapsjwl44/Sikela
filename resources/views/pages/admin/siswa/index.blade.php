@@ -223,10 +223,57 @@
     let currentPage = 1;
     const perPage = 5;
 
-    function populateSelects() {
-      document.getElementById('f-kelas').innerHTML = '<option value="">Semua Kelas</option>' + kelasData.map(k => `<option value="${k.id}">${esc(k.nama_kelas ?? k.nama)}</option>`).join('');
-      document.getElementById('s-kelas').innerHTML = kelasData.map(k => `<option value="${k.id}">${esc(k.nama_kelas ?? k.nama)}</option>`).join('');
-      document.getElementById('s-tingkat').innerHTML = tingkatData.map(t => `<option value="${t.id}">${esc(t.nama_tingkat ?? t.nama)}</option>`).join('');
+    function getTingkatLabel(t) {
+      return t?.nama_tingkat ?? t?.tingkat_kelas ?? t?.nama ?? '';
+    }
+
+    function getKelasLabel(k) {
+      return k?.nama_kelas ?? k?.nama ?? '';
+    }
+
+    function populateKelasOptions(selectedTingkatId = '', selectedKelasId = '') {
+      const kelasSelect = document.getElementById('s-kelas');
+      if (!kelasSelect) return;
+
+      const tingkatObj = tingkatData.find(t => String(t.id) === String(selectedTingkatId));
+      const tingkatName = tingkatObj ? String(getTingkatLabel(tingkatObj)).trim().toLowerCase() : '';
+
+      const filteredKelas = tingkatName
+        ? kelasData.filter(k => String(k.tingkat_kelas ?? '').trim().toLowerCase() === tingkatName)
+        : kelasData;
+
+      const listToRender = filteredKelas.length > 0 ? filteredKelas : kelasData;
+
+      kelasSelect.innerHTML =
+        '<option value="">-- Pilih Kelas --</option>' +
+        listToRender.map(k => `<option value="${k.id}">${esc(getKelasLabel(k))}</option>`).join('');
+
+      if (selectedKelasId !== '' && selectedKelasId !== null && selectedKelasId !== undefined) {
+        kelasSelect.value = String(selectedKelasId);
+      }
+    }
+
+    function populateSelects(selectedTingkatId = '', selectedKelasId = '') {
+      const fKelas = document.getElementById('f-kelas');
+      if (fKelas) {
+        fKelas.innerHTML =
+          '<option value="">Semua Kelas</option>' +
+          kelasData.map(k => `<option value="${k.id}">${esc(getKelasLabel(k))}</option>`).join('');
+      }
+
+      const tingkatSelect = document.getElementById('s-tingkat');
+      if (tingkatSelect) {
+        tingkatSelect.innerHTML =
+          '<option value="">-- Pilih Tingkat --</option>' +
+          tingkatData.map(t => `<option value="${t.id}">${esc(getTingkatLabel(t))}</option>`).join('');
+
+        if (selectedTingkatId !== '' && selectedTingkatId !== null && selectedTingkatId !== undefined) {
+          tingkatSelect.value = String(selectedTingkatId);
+        }
+      }
+
+      const activeTingkatId = tingkatSelect ? tingkatSelect.value : selectedTingkatId;
+      populateKelasOptions(activeTingkatId, selectedKelasId);
     }
 
     function getFilteredSiswa() {
@@ -236,7 +283,10 @@
       const st = document.getElementById('f-status').value;
 
       return siswasData.filter(s => {
-        const matchQ = !q || s.nama_lengkap.toLowerCase().includes(q) || s.NISN.toLowerCase().includes(q) || s.NIS.toLowerCase().includes(q);
+        const matchQ = !q ||
+          String(s.nama_lengkap ?? '').toLowerCase().includes(q) ||
+          String(s.NISN ?? '').toLowerCase().includes(q) ||
+          String(s.NIS ?? '').toLowerCase().includes(q);
         const matchK = !kId || String(s.kelas_id) === kId;
         const matchJk = !jk || s.jenis_kelamin === jk;
         const matchSt = !st || s.status === st;
@@ -276,14 +326,13 @@
         empty.classList.add('hidden');
         tbody.innerHTML = pageRows.map((s, idx) => {
           const kls = kelasData.find(k => k.id === s.kelas_id);
-          // URL aksi hapus harus mengarah ke /admin/siswa/{id} tanpa segmen /index.
           return `<tr class="hover:bg-light-surface-container-low/40">
             <td class="px-3 py-3 tabular-nums text-light-outline">${start + idx + 1}</td>
             <td class="px-3 py-3 font-mono text-[12px]">${esc(s.NISN)}</td>
             <td class="px-3 py-3 font-mono text-[12px]">${esc(s.NIS)}</td>
             <td class="px-3 py-3 font-medium">${esc(s.nama_lengkap)}</td>
             <td class="px-3 py-3">${esc(s.jenis_kelamin)}</td>
-            <td class="px-3 py-3">${kls ? esc(kls.nama_kelas ?? kls.nama) : '-'}</td>
+            <td class="px-3 py-3">${kls ? esc(getKelasLabel(kls)) : '-'}</td>
             <td class="px-3 py-3">${statusBadge(s.status)}</td>
             <td class="px-3 py-3 text-right whitespace-nowrap space-x-1.5">
               <button type="button" onclick="detailSiswa(${s.id})" title="Lihat Detail" class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant transition-colors hover:border-light-primary/40 hover:text-light-primary"><span class="material-symbols-outlined text-[17px]">visibility</span></button>
@@ -304,55 +353,71 @@
       const methodInput = document.getElementById('form-method');
       form.reset();
 
-      // Validasi id sebelum mengisi form edit.
       if (id !== null && id !== '' && !isNaN(id)) {
-          const s = siswasData.find(x => x.id == id);
-          if (s) {
-              document.getElementById('modal-siswa-title').textContent = 'Edit Data Siswa';
+        const s = siswasData.find(x => x.id == id);
+        if (s) {
+          document.getElementById('modal-siswa-title').textContent = 'Edit Data Siswa';
+          form.action = "{{ url('admin/siswa') }}/" + s.id;
+          methodInput.value = 'PUT';
 
-              form.action = "{{ url('admin/siswa') }}/" + s.id;
-              methodInput.value = 'PUT';
+          populateSelects(s.tingkat_id ?? '', s.kelas_id ?? '');
 
-              document.getElementById('s-id').value = s.id;
-              document.getElementById('s-nisn').value = s.NISN;
-              document.getElementById('s-nis').value = s.NIS;
-              document.getElementById('s-nama').value = s.nama_lengkap;
-              document.getElementById('s-username').value = s.username;
-              document.getElementById('s-jk').value = s.jenis_kelamin;
-              document.getElementById('s-tingkat').value = s.tingkat_id;
-              document.getElementById('s-kelas').value = s.kelas_id;
-              document.getElementById('s-tahun').value = s.tahun_masuk;
-              document.getElementById('s-status').value = s.status;
-              document.getElementById('s-wali').value = s.nama_wali;
-              document.getElementById('s-hp-wali').value = s.no_hp_wali || '';
-              document.getElementById('s-keringanan').value = s.kategori_keringanan || 'Reguler';
+          document.getElementById('s-id').value = s.id;
+          document.getElementById('s-nisn').value = s.NISN;
+          document.getElementById('s-nis').value = s.NIS;
+          document.getElementById('s-nama').value = s.nama_lengkap;
+          document.getElementById('s-username').value = s.username;
+          document.getElementById('s-jk').value = s.jenis_kelamin;
+          if (s.tingkat_id) {
+            document.getElementById('s-tingkat').value = String(s.tingkat_id);
           }
+          if (s.kelas_id) {
+            document.getElementById('s-kelas').value = String(s.kelas_id);
+          }
+          document.getElementById('s-tahun').value = s.tahun_masuk;
+          document.getElementById('s-status').value = s.status;
+          document.getElementById('s-wali').value = s.nama_wali;
+          document.getElementById('s-hp-wali').value = s.no_hp_wali || '';
+          document.getElementById('s-keringanan').value = s.kategori_keringanan || 'Reguler';
+        }
       } else {
-          document.getElementById('modal-siswa-title').textContent = 'Tambah Data Siswa';
-          form.action = "{{ route('admin.siswa.store') }}";
-          methodInput.value = 'POST';
+        document.getElementById('modal-siswa-title').textContent = 'Tambah Data Siswa';
+        form.action = "{{ route('admin.siswa.store') }}";
+        methodInput.value = 'POST';
+        populateSelects('', '');
       }
 
       document.getElementById('modal-siswa').classList.remove('hidden');
       document.getElementById('modal-siswa').classList.add('flex');
     }
 
-    function closeSiswaModal() { document.getElementById('modal-siswa').classList.add('hidden'); document.getElementById('modal-siswa').classList.remove('flex'); }
+    function closeSiswaModal() {
+      document.getElementById('modal-siswa').classList.add('hidden');
+      document.getElementById('modal-siswa').classList.remove('flex');
+    }
 
     function detailSiswa(id) {
-      const s = siswasData.find(x => x.id === id), kls = kelasData.find(k => k.id === s.kelas_id);
+      const s = siswasData.find(x => x.id === id);
+      const kls = s ? kelasData.find(k => k.id === s.kelas_id) : null;
+      if (!s) return;
+
       document.getElementById('detail-siswa-body').innerHTML = `
         <div class="grid grid-cols-3 gap-2 border-b border-light-outline-variant pb-2"><span class="text-light-outline">NISN / NIS</span><span class="col-span-2 font-mono">${esc(s.NISN)} / ${esc(s.NIS)}</span></div>
         <div class="grid grid-cols-3 gap-2 border-b border-light-outline-variant pb-2"><span class="text-light-outline">Nama Lengkap</span><span class="col-span-2 font-semibold">${esc(s.nama_lengkap)}</span></div>
         <div class="grid grid-cols-3 gap-2 border-b border-light-outline-variant pb-2"><span class="text-light-outline">Username</span><span class="col-span-2">${esc(s.username)}</span></div>
         <div class="grid grid-cols-3 gap-2 border-b border-light-outline-variant pb-2"><span class="text-light-outline">Jenis Kelamin</span><span class="col-span-2">${esc(s.jenis_kelamin)}</span></div>
-        <div class="grid grid-cols-3 gap-2 border-b border-light-outline-variant pb-2"><span class="text-light-outline">Kelas</span><span class="col-span-2">${kls ? esc(kls.nama_kelas ?? kls.nama) : '-'}</span></div>
+        <div class="grid grid-cols-3 gap-2 border-b border-light-outline-variant pb-2"><span class="text-light-outline">Kelas</span><span class="col-span-2">${kls ? esc(getKelasLabel(kls)) : '-'}</span></div>
         <div class="grid grid-cols-3 gap-2 border-b border-light-outline-variant pb-2"><span class="text-light-outline">Wali Siswa</span><span class="col-span-2">${esc(s.nama_wali)} (${esc(s.no_hp_wali || '-')})</span></div>
         <div class="grid grid-cols-3 gap-2 border-b border-light-outline-variant pb-2"><span class="text-light-outline">Keringanan</span><span class="col-span-2">${esc(s.kategori_keringanan)}</span></div>
         <div class="grid grid-cols-3 gap-2"><span class="text-light-outline">Status</span><span class="col-span-2">${statusBadge(s.status)}</span></div>`;
-      document.getElementById('modal-detail-siswa').classList.remove('hidden'); document.getElementById('modal-detail-siswa').classList.add('flex');
+      document.getElementById('modal-detail-siswa').classList.remove('hidden');
+      document.getElementById('modal-detail-siswa').classList.add('flex');
     }
-    function closeDetailSiswa() { document.getElementById('modal-detail-siswa').classList.add('hidden'); document.getElementById('modal-detail-siswa').classList.remove('flex'); }
+
+    function closeDetailSiswa() {
+      document.getElementById('modal-detail-siswa').classList.add('hidden');
+      document.getElementById('modal-detail-siswa').classList.remove('flex');
+    }
 
     function esc(str) {
       return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -363,6 +428,7 @@
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
+
     function closeImportInfoModal() {
       const modal = document.getElementById('modal-import-info');
       modal.classList.add('hidden');
@@ -386,10 +452,37 @@
       window.location.href = base + (params.toString() ? '?' + params.toString() : '');
     }
 
-    ['f-search','f-kelas','f-jk','f-status'].forEach(i => document.getElementById(i).addEventListener('input', () => { currentPage = 1; renderSiswa(); }));
+    function initSiswaPage() {
+      populateSelects();
+      renderSiswa();
 
-    populateSelects();
-    renderSiswa();
+      const tingkatEl = document.getElementById('s-tingkat');
+      if (tingkatEl) {
+        tingkatEl.addEventListener('change', function () {
+          populateKelasOptions(this.value, '');
+        });
+      }
+
+      ['f-search', 'f-kelas', 'f-jk', 'f-status'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('input', () => {
+            currentPage = 1;
+            renderSiswa();
+          });
+          el.addEventListener('change', () => {
+            currentPage = 1;
+            renderSiswa();
+          });
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initSiswaPage);
+    } else {
+      initSiswaPage();
+    }
 </script>
 @endpush
 

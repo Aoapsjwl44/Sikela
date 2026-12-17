@@ -3,7 +3,7 @@
 @section('page-title', 'Pusat Bantuan & Kontak')
 
 @section('content')
-<div class="mx-auto max-w-5xl space-y-6 px-4 py-6">
+<div class="w-full space-y-6 px-4 py-6">
     
     <!-- Banner -->
     <div class="rounded-2xl bg-gradient-to-r from-emerald-900 to-teal-800 p-6 text-white shadow-md">

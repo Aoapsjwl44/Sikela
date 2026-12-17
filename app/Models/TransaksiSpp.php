@@ -53,7 +53,11 @@ class TransaksiSpp extends Model
     }
 
     /**
+<<<<<<< HEAD
      * Relasi ke tabel User (untuk mengetahui siswa mana yang melakukan pembayaran ini)
+=======
+     * Relasi ke akun User berdasarkan siswa_id (jika akun siswa tersimpan di tabel users).
+>>>>>>> 9be63e0a66e569e2835bd1f4e6f0d1d0f5e95bea
      */
     public function user(): BelongsTo
     {

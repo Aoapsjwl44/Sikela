@@ -2,47 +2,28 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use Notifiable;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
     protected $fillable = [
         'name',
         'username',
         'email',
+        'password',
         'role',
         'status',
-        'password',
-        'last_login_at',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
@@ -52,13 +33,19 @@ class User extends Authenticatable
         ];
     }
 
-    public function siswa(): HasOne
+    public function dashboardRoute(): string
     {
-        return $this->hasOne(Siswa::class, 'user_id');
+        return match ($this->role) {
+            'admin' => route('admin.dashboard'),
+            'bendahara' => route('bendahara.dashboard'),
+            'petugas_keuangan' => route('petugas_keuangan.dashboard'),
+            'siswa' => route('siswa.dashboard-siswa'),
+            default => route('login'),
+        };
     }
 
-    public function chatbotLogs(): HasMany
+    public function siswa(): HasOne
     {
-        return $this->hasMany(ChatbotLog::class, 'user_id');
+        return $this->hasOne(\App\Models\Siswa::class, 'user_id');
     }
 }

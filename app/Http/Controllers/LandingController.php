@@ -3,79 +3,96 @@
 namespace App\Http\Controllers;
 
 use App\Models\ContactMessage;
-use App\Models\SiteSetting;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
 
 class LandingController extends Controller
 {
-    public static function defaults(): array
+    /**
+     * Menampilkan halaman utama profil sekolah.
+     */
+    public function index()
     {
-        return [
-            'site_name' => 'SIKELA',
-            'site_tagline' => 'Sistem Informasi Keuangan Sekolah',
-            'hero_title' => 'Kelola Keuangan Sekolah Lebih Tertib dan Transparan',
-            'hero_description' => 'SIKELA membantu sekolah mengelola data siswa, tagihan, pembayaran, laporan, dan komunikasi dalam satu sistem yang rapi.',
-            'hero_cta_label' => 'Masuk',
-            'hero_cta_url' => '/login',
-            'hero_secondary_label' => 'Hubungi Kami',
-            'hero_secondary_url' => '/kontak',
-            'about_title' => 'Tentang SIKELA',
-            'about_description' => 'SIKELA dirancang untuk mendukung pengelolaan administrasi dan keuangan sekolah secara terstruktur.',
-            'feature_1_title' => 'Data Master',
-            'feature_1_desc' => 'Kelola data siswa, guru, kelas, dan tahun ajaran.',
-            'feature_2_title' => 'Pembayaran SPP',
-            'feature_2_desc' => 'Pantau tagihan dan transaksi pembayaran dengan jelas.',
-            'feature_3_title' => 'Laporan',
-            'feature_3_desc' => 'Hasilkan laporan keuangan dan tunggakan yang siap diekspor.',
-            'feature_4_title' => 'Notifikasi',
-            'feature_4_desc' => 'Sampaikan pengumuman dan informasi penting kepada pengguna.',
-            'footer_note' => '© ' . date('Y') . ' SIKELA. Seluruh hak cipta dilindungi.',
+        // Data profil sekolah yang dikirim ke Blade view
+        $schoolData = [
+            'name'          => 'SMKS Nurul Islam Cianjur',
+            'npsn'          => '20203728',
+            'accreditation' => 'Terakreditasi A (Unggul)',
+            'address'       => 'Jl. RAYA CIANJUR BANDUNG KM 09, 1/7, Selajambe, Kec. Sukaluyu, Kab. Cianjur, Prov. Jawa Barat, 43284',
+            'phone'         => '(0263) 325749',
+            'email'         => 'info@smakniscjr.sch.id',
+            'hours'         => 'Senin – Sabtu: 06.30 – 17.00 WIB',
         ];
+
+        // Daftar program belajar & pembinaan
+        $programs = [
+            [
+                'icon'        => 'code-2',
+                'title'       => 'PPLG (Pengembangan Perangkat Lunak & Gim)',
+                'description' => 'Kurikulum berbasis project untuk pengembangan aplikasi, website, dan gim, serta pengenalan teknologi AI dan IoT.',
+            ],
+            [
+                'icon'        => 'network',
+                'title'       => 'TJKT (Teknik Jaringan Komputer & Telekomunikasi)',
+                'description' => 'Pembelajaran tentang jaringan komputer, keamanan siber, dan pengelolaan sistem telekomunikasi, termasuk praktik langsung di laboratorium.',
+            ],
+            [
+                'icon'        => 'wrench',
+                'title'       => 'TO (Teknik Otomotif)',
+                'description' => 'Program pembelajaran otomotif yang mencakup perawatan kendaraan, diagnostik, dan teknologi kendaraan listrik, dengan kesempatan mengikuti kompetisi otomotif tingkat nasional.',
+            ],
+            [
+                'icon'        => 'palette',
+                'title'       => 'DKV (Desain Komunikasi Visual)',
+                'description' => 'Kurikulum kreatif yang menggabungkan seni, desain grafis, dan multimedia, dengan fokus pada pengembangan portofolio dan partisipasi dalam lomba desain tingkat nasional.',
+            ],
+            [
+                'icon'        => 'calculator',
+                'title'       => 'AKL (Akuntansi & Keuangan Lembaga)',
+                'description' => 'Program pembelajaran akuntansi dan keuangan yang mencakup pelaporan keuangan, perpajakan, dan manajemen keuangan lembaga, dengan kesempatan mengikuti kompetisi akuntansi tingkat nasional.',
+            ],
+            [
+                'icon'        => 'briefcase',
+                'title'       => 'MPLB (Manajemen Perkantoran & Layanan Bisnis)',
+                'description' => 'Program pembelajaran manajemen perkantoran dan layanan bisnis yang mencakup administrasi, komunikasi, dan pengelolaan layanan bisnis, dengan kesempatan mengikuti kompetisi manajemen tingkat nasional.',
+            ],
+        ];
+
+        return view('welcome', compact('schoolData', 'programs'));
     }
 
-    public function home(): View
+    /**
+     * Method home() untuk route landing.home (/).
+     */
+    public function home()
     {
-        $settings = SiteSetting::getMany(self::defaults());
-        if (view()->exists('landing.home')) {
-            return view('landing.home', compact('settings'));
-        }
-
-        return view('welcome', compact('settings'));
+        return $this->index();
     }
 
-    public function contact(): View
+    /**
+     * Method contact() untuk route contact (/kontak).
+     */
+    public function contact()
     {
-        $settings = SiteSetting::getMany(self::defaults());
-        if (view()->exists('landing.contact')) {
-            return view('landing.contact', compact('settings'));
-        }
-
-        return view('welcome', compact('settings'));
+        return $this->index();
     }
 
-    public function storeContact(Request $request): RedirectResponse
+    /**
+     * Menyimpan pesan dari form Hubungi Kami ke database.
+     */
+    public function storeContact(Request $request)
     {
+        // Validasi input dari form
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'max:150'],
-            'phone' => ['nullable', 'string', 'max:30'],
-            'subject' => ['nullable', 'string', 'max:150'],
-            'message' => ['required', 'string', 'max:2000'],
+            'name'    => 'required|string|max:100',
+            'contact' => 'required|string|max:100',
+            'message' => 'required|string|max:1000',
         ]);
 
-        ContactMessage::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'phone' => $validated['phone'] ?? null,
-            'subject' => $validated['subject'] ?? null,
-            'message' => $validated['message'],
-            'status' => 'baru',
-            'ip_address' => $request->ip(),
-            'user_agent' => substr((string) $request->userAgent(), 0, 500),
-        ]);
+        // Simpan pesan ke tabel contact_messages
+        ContactMessage::create($validated);
 
-        return back()->with('success', 'Pesan Anda berhasil dikirim.');
+        return redirect()
+            ->to(route('landing.home') . '#kontak')
+            ->with('contact_success', 'Terima kasih! Pesan Anda telah diterima oleh sekretariat sekolah.');
     }
 }
