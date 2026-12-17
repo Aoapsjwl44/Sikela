@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('kas_umum', function (Blueprint $table) {
             $table->id();
-            $table->string('kode_transaki',30)->unique();
+            $table->string('kode_transaksi',30)->unique();
             $table->foreignId('bendahara_id')->constrained('user')->onDelete('restrict');
             $table->enum('tipe_transaksi', ['pemasukan_non_spp', 'pengeluaran']);
             $table->decimal('nominal', 12, 2);

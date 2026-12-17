@@ -33,7 +33,7 @@
 
     <!-- Header Atas -->
     <header class="w-full max-w-6xl mx-auto px-5 sm:px-8 pt-6 flex items-center justify-between">
-        <a href="{{ route('landing.home') }}" class="inline-flex items-center gap-3 group">
+        <a href="{{ route('landing.index') }}" class="inline-flex items-center gap-3 group">
             <span class="h-10 w-10 rounded-xl bg-gradient-to-br from-emerald-800 via-emerald-700 to-emerald-900 text-amber-300 border border-amber-400/40 flex items-center justify-center font-bold text-sm tracking-wide shadow-sm group-hover:border-amber-300 transition duration-300 ease-out">
                 SK
             </span>
@@ -43,7 +43,7 @@
             </div>
         </a>
 
-        <a href="{{ route('landing.home') }}" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-600 hover:text-amber-700 transition duration-300 ease-out">
+        <a href="{{ route('landing.index') }}" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-600 hover:text-amber-700 transition duration-300 ease-out">
             <span>&larr;</span>
             <span>Beranda</span>
         </a>
@@ -101,8 +101,8 @@
 
                 <div class="relative z-10 mt-9 pt-5 border-t border-amber-300/20 flex items-center justify-between text-xs text-emerald-100/75">
                     <span class="font-medium text-amber-300/90">SIKELA v1.0</span>
-                    @if (Route::has('landing.home'))
-                        <a href="{{ route('landing.home') }}#kontak" class="hover:text-amber-300 transition duration-300 ease-out">
+                    @if (Route::has('landing.index'))
+                        <a href="{{ route('landing.index') }}#kontak" class="hover:text-amber-300 transition duration-300 ease-out">
                             Pusat Bantuan &rarr;
                         </a>
                     @endif

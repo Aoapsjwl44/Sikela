@@ -17,10 +17,10 @@ class LandingController extends Controller
             'name'          => 'SMKS Nurul Islam Cianjur',
             'npsn'          => '20203728',
             'accreditation' => 'Terakreditasi A (Unggul)',
-            'address'       => 'Jl. RAYA CIANJUR BANDUNG KM 09, 1/7, Selajambe, Kec. Sukaluyu, Kab. Cianjur, Prov. Jawa Barat, 43284',
-            'phone'         => '(0263) 325749',
-            'email'         => 'info@smakniscjr.sch.id',
-            'hours'         => 'Senin – Sabtu: 06.30 – 17.00 WIB',
+            'address'       => 'Jl. Pendidikan Raya No. 88, Kec. Sukajadi, Kota Bandung, Jawa Barat 40161',
+            'phone'         => '(022) 8765-4321 / 0812-3456-7890',
+            'email'         => 'info@cendekiaemerald.sch.id',
+            'hours'         => 'Senin – Jumat: 07.00 – 15.30 WIB',
         ];
 
         // Daftar program belajar & pembinaan

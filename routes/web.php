@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\ChatbotLandingController;
 
 // Admin Controllers
 use App\Http\Controllers\admin\ActivityLogController;
@@ -51,8 +52,9 @@ use App\Http\Controllers\Siswa\TagihanController;
 | 1. Publik / Landing Page
 |--------------------------------------------------------------------------
 */
-Route::get('/', [LandingController::class, 'index'])->name('landing.home');
+Route::get('/', [LandingController::class, 'index'])->name('landing.index');
 Route::post('/kontak', [LandingController::class, 'storeContact'])->name('contact.store');
+Route::post('/ask', [ChatbotLandingController::class, 'ask'])->name('landing.chatbot.ask');
 
 /*
 |--------------------------------------------------------------------------
@@ -75,6 +77,9 @@ Route::get('/dashboard', function () {
     };
 })->middleware('auth')->name('dashboard');
 
+// =========================================================================
+// 2. UMUM TERAUTENTIKASI (PROFIL & CHATBOT SISWA/LOG)
+// =========================================================================
 Route::middleware('auth')->group(function () {
     Route::controller(ProfileController::class)->group(function () {
         Route::get('/profile', 'edit')->name('profile.edit');
@@ -82,8 +87,8 @@ Route::middleware('auth')->group(function () {
         Route::delete('/profile', 'destroy')->name('profile.destroy');
     });
 
-    Route::get('/chatbot/knowledge', [ChatbotController::class, 'getKnowledge'])->name('chatbot.knowledge');
-    Route::post('/chatbot/store', [ChatbotController::class, 'storeLog'])->name('chatbot.store');
+    Route::get('/chatbot/knowledge', [SiswaChatbotController::class, 'getKnowledge'])->name('chatbot.knowledge');
+    Route::post('/chatbot/store', [SiswaChatbotController::class, 'storeLog'])->name('chatbot.store');
 });
 
 /*
@@ -91,6 +96,9 @@ Route::middleware('auth')->group(function () {
 | 3. Role: Admin
 |--------------------------------------------------------------------------
 */
+// =========================================================================
+// 3. ROLE: SISWA
+// =========================================================================
 Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'role:admin'])
@@ -141,6 +149,13 @@ Route::prefix('admin')
             Route::patch('/{id}/activate', [TahunAjaranController::class, 'activate'])->name('activate');
             Route::delete('/{id}', [TahunAjaranController::class, 'destroy'])->name('destroy');
         });
+        Route::prefix('tahun-ajaran')->name('tahun-ajaran.')->group(function () {
+            Route::get('/', [TahunAjaranController::class, 'index'])->name('index');
+            Route::post('/', [TahunAjaranController::class, 'store'])->name('store');
+            Route::put('/{id}', [TahunAjaranController::class, 'update'])->name('update');
+            Route::patch('/{id}/activate', [TahunAjaranController::class, 'activate'])->name('activate');
+            Route::delete('/{id}', [TahunAjaranController::class, 'destroy'])->name('destroy');
+        });
 
         // Manajemen Pengguna
         Route::prefix('pengguna')->name('pengguna.')->group(function () {
@@ -177,6 +192,8 @@ Route::prefix('admin')
         Route::put('/pengumuman/{pengumuman}', [AdminPengumumanController::class, 'update'])->name('pengumuman.update');
         Route::delete('/pengumuman/{pengumuman}', [AdminPengumumanController::class, 'destroy'])->name('pengumuman.destroy');
 
+        Route::get('/landing-page', [AdminLandingPageController::class, 'index'])->name('landing-page.index');
+        Route::put('/landing-page', [AdminLandingPageController::class, 'update'])->name('landing-page.update');
         Route::get('/landing-page', [AdminLandingPageController::class, 'index'])->name('landing-page.index');
         Route::put('/landing-page', [AdminLandingPageController::class, 'update'])->name('landing-page.update');
 

@@ -18,17 +18,18 @@
         }
 
         if (\Illuminate\Support\Facades\Route::has('siswa.dashboard-siswa')) {
-            return route('siswa/dashboard-siswa');
+            return route('siswa.dashboard-siswa');
         }
 
         return url('/');
     };
 
-    $homeHref = $resolveMenuHref('siswa.dashboard-siswa', 'siswa.dashboard-siswa');
+    $homeHref = $resolveMenuHref('siswa.dashboard-siswa', 'siswa/dashboard-siswa');
 @endphp
 
-{{-- Sidebar Utama Siswa (Emerald Finance Theme) --}}
+{{-- Sidebar Utama Siswa (Compact / Slim Width) --}}
 <aside
+<<<<<<< Updated upstream
     class="fixed inset-y-0 left-0 z-50 flex h-screen w-full sm:w-[232px] shrink-0 -translate-x-full flex-col bg-gradient-to-b from-emerald-950 via-emerald-900 to-teal-950 text-white shadow-2xl transition-transform duration-300 ease-in-out peer-checked:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:shadow-none">
 
     {{-- Brand Header di dalam Sidebar --}}
@@ -37,33 +38,52 @@
             <div
                 class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-500/20 ring-1 ring-emerald-400/40">
                 <svg class="h-[18px] w-[18px] text-emerald-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+=======
+    class="fixed inset-y-0 left-0 z-50 flex h-screen w-60 sm:w-[196px] lg:w-[196px] shrink-0 -translate-x-full flex-col bg-gradient-to-b from-emerald-950 via-emerald-900 to-teal-950 text-white shadow-2xl transition-transform duration-300 ease-in-out peer-checked:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:shadow-none">
+
+    {{-- Brand Header di dalam Sidebar --}}
+    <div class="flex shrink-0 items-center justify-between border-b border-emerald-800/70 px-2.5 py-2.5">
+        <a href="{{ $homeHref }}" class="flex min-w-0 items-center gap-2">
+            <div
+                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/20 ring-1 ring-emerald-400/40">
+                <svg class="h-4 w-4 text-emerald-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+>>>>>>> Stashed changes
                     stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round"
                         d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
             </div>
             <div class="min-w-0">
+<<<<<<< Updated upstream
                 <div class="flex items-center gap-1.5">
                     <span class="text-[15px] font-extrabold tracking-tight text-white">SIKELA</span>
                     <span
                         class="rounded bg-emerald-400/20 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-emerald-200 ring-1 ring-emerald-400/30">SISWA</span>
                 </div>
                 <p class="truncate text-[11px] leading-4 text-emerald-200/80">Portal Keuangan &amp; Layanan</p>
+=======
+                <div class="flex items-center gap-1">
+                    <span class="text-sm font-extrabold tracking-tight text-white">SIKELA</span>
+                    <span
+                        class="rounded bg-emerald-400/20 px-1 py-0.5 text-[9px] font-bold tracking-wider text-emerald-200 ring-1 ring-emerald-400/30">SISWA</span>
+                </div>
+                <p class="truncate text-[10px] leading-3 text-emerald-200/80">Keuangan &amp; Layanan</p>
+>>>>>>> Stashed changes
             </div>
         </a>
 
         {{-- Tombol Tutup Mobile --}}
         <label for="sidebar-toggle"
-            class="cursor-pointer rounded-lg p-1.5 text-emerald-200 hover:bg-emerald-800/70 hover:text-white lg:hidden"
+            class="cursor-pointer rounded-lg p-1 text-emerald-200 hover:bg-emerald-800/70 hover:text-white lg:hidden"
             title="Tutup Menu">
-            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
         </label>
     </div>
 
     {{-- Navigasi Utama Siswa --}}
-    <nav class="sidebar-scrollbar flex-1 space-y-5 overflow-y-auto px-4 py-5" aria-label="Menu Utama Siswa">
+    <nav class="sidebar-scrollbar flex-1 space-y-3 overflow-y-auto px-2 py-3" aria-label="Menu Utama Siswa">
         @php
             $menuGroups = [
                 'Utama & Tagihan' => [
@@ -98,13 +118,13 @@
                         'route' => 'siswa.pembayaran.index',
                         'fallback_url' => 'siswa/pembayaran/index',
                         'active' => request()->routeIs('siswa.pembayaran.index') || request()->is('siswa/pembayaran/index'),
-                        'badge' => null, // Bebas mun arek dironcé kénéh ku 'PDF' atawa dikosongkeun
+                        'badge' => null,
                         'icon' => 'M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z',
                     ],
                 ],
                 'Layanan & Akun' => [
                     [
-                        'label' => 'Pusat bantuan & Kontak',
+                        'label' => 'Pusat Bantuan',
                         'route' => 'siswa.kontak.index',
                         'fallback_url' => 'siswa/kontak',
                         'active' => request()->routeIs('siswa.kontak.*') || request()->is('siswa/kontak*'),
@@ -132,19 +152,19 @@
         @endphp
 
         @foreach ($menuGroups as $groupTitle => $menus)
-            <div class="space-y-1">
-                <p class="px-3 pb-1.5 text-[11px] font-bold tracking-wider text-emerald-300/70 uppercase">
+            <div class="space-y-0.5">
+                <p class="px-2 pb-1 text-[9px] font-bold tracking-wider text-emerald-300/70 uppercase">
                     {{ $groupTitle }}
                 </p>
 
                 @foreach ($menus as $menu)
                     @php
-                        $menuHref = $resolveMenuHref($menu['route'] ?? null, $menu['fallback_url'] ?? 'dashboard-siswa');
+                        $menuHref = $resolveMenuHref($menu['route'] ?? null, $menu['fallback_url'] ?? 'siswa/dashboard-siswa');
                     @endphp
                     <a href="{{ $menuHref }}"
-                        class="group flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all {{ $menu['active'] ? 'bg-white font-semibold text-emerald-950 shadow-md shadow-emerald-950/30' : 'text-emerald-100/90 hover:bg-emerald-800/60 hover:text-white' }}">
-                        <span class="flex min-w-0 items-center gap-3">
-                            <svg class="h-5 w-5 shrink-0 {{ $menu['active'] ? 'text-emerald-600' : 'text-emerald-300 group-hover:text-white' }}"
+                        class="group flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all {{ $menu['active'] ? 'bg-white font-semibold text-emerald-950 shadow-sm' : 'text-emerald-100/90 hover:bg-emerald-800/60 hover:text-white' }}">
+                        <span class="flex min-w-0 items-center gap-2">
+                            <svg class="h-4 w-4 shrink-0 {{ $menu['active'] ? 'text-emerald-600' : 'text-emerald-300 group-hover:text-white' }}"
                                 fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="{{ $menu['icon'] }}" />
                             </svg>
@@ -153,7 +173,7 @@
 
                         @if ($menu['badge'])
                             <span
-                                class="ml-2 shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold {{ $menu['active'] ? 'bg-emerald-100 text-emerald-800' : 'bg-emerald-800/90 text-emerald-200 ring-1 ring-emerald-700/70' }}">
+                                class="ml-1 shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-bold {{ $menu['active'] ? 'bg-emerald-100 text-emerald-800' : 'bg-emerald-800/90 text-emerald-200 ring-1 ring-emerald-700/70' }}">
                                 {{ $menu['badge'] }}
                             </span>
                         @endif
@@ -162,4 +182,31 @@
             </div>
         @endforeach
     </nav>
+<<<<<<< Updated upstream
+=======
+
+    {{-- Footer Bantuan & Informasi Siswa --}}
+    <div class="shrink-0 border-t border-emerald-800/70 p-2">
+        <a href="{{ $resolveMenuHref('siswa.kontak.index', 'siswa/kontak') }}"
+            class="flex items-center gap-2 rounded-xl bg-emerald-900/70 p-2 ring-1 ring-emerald-700/60 transition hover:bg-emerald-900 hover:ring-emerald-500/60">
+            <svg class="h-7 w-7 shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="32" cy="32" r="30" fill="#065F46" />
+                <circle cx="32" cy="24" r="10" fill="#FDE68A" />
+                <path d="M22 22C22 16 27 13 32 13C37 13 42 16 42 22" fill="#1E293B" />
+                <circle cx="28.5" cy="24" r="1.4" fill="#0F172A" />
+                <circle cx="35.5" cy="24" r="1.4" fill="#0F172A" />
+                <path d="M29 28C30.5 29.5 33.5 29.5 35 28" stroke="#0F172A" stroke-width="1.6" stroke-linecap="round" />
+                <path d="M16 52C16 42 23 37 32 37C41 37 48 42 48 52" fill="#10B981" />
+                <rect x="26" y="42" width="12" height="9" rx="2" fill="#ECFDF5" />
+                <path d="M29 46.5H35" stroke="#059669" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            <div class="min-w-0">
+                <p class="truncate text-[11px] font-bold text-white">Bantuan Siswa</p>
+                <p class="truncate text-[10px] leading-tight text-emerald-200/80">
+                    Layanan TU
+                </p>
+            </div>
+        </a>
+    </div>
+>>>>>>> Stashed changes
 </aside>

@@ -3,13 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $schoolData['name'] }} - Profil & Informasi Sekolah</title>
+    @vite(['resources/js/app.js'])
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-    
+
     <script>
         tailwind.config = {
             theme: {
@@ -40,7 +42,7 @@
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/80">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
             <!-- Identitas Sekolah -->
-            <a href="{{ route('landing.home') }}" class="flex items-center gap-2.5">
+            <a href="{{ route('landing.index') }}" class="flex items-center gap-2.5">
                 <div class="w-9 h-9 rounded-lg bg-emerald-600 flex items-center justify-center text-white">
                     <i data-lucide="graduation-cap" class="w-5 h-5"></i>
                 </div>
@@ -86,11 +88,11 @@
                 <p class="text-xs sm:text-sm font-semibold text-emerald-700 mb-3">
                     NPSN: {{ $schoolData['npsn'] }} &bull; {{ $schoolData['accreditation'] }}
                 </p>
-                
+
                 <h1 class="font-display text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight max-w-3xl mx-auto leading-tight mb-5">
                     Belajar Nyaman, Tumbuh Berprestasi di SMK Nurul Islam Cianjur
                 </h1>
-                
+
                 <p class="text-slate-600 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed mb-8">
                     Sekolah menengah kejuruan di Kota Cianjur yang mengedepankan pembinaan karakter, penguasaan sains, dan kesiapan melanjutkan ke perguruan tinggi negeri maupun kedinasan.
                 </p>
@@ -104,7 +106,7 @@
                     </a>
                 </div>
 
-                <!-- 3 Info Ringkas Sekolah -->
+                <!-- Info Ringkas Sekolah -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-[656px] mx-auto text-left">
                     <div class="min-h-[88px] p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center gap-3.5">
                         <div class="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
@@ -112,7 +114,7 @@
                         </div>
                         <div>
                             <p class="font-display font-bold text-slate-900 text-base">Akreditasi A</p>
-                            <p class="text-xs text-slate-600">BAN-SM/SK/2023 </p>
+                            <p class="text-xs text-slate-600">BAN-SM/SK/2023</p>
                         </div>
                     </div>
 
@@ -139,7 +141,7 @@
                             Tentang {{ $schoolData['name'] }}
                         </h2>
                         <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-4">
-                           SMK Nurul Islam Affandiyah (dikenal sebagai SMK Nurul Islam Cianjur) berdiri secara resmi mulai tahun pelajaran 1999/2000 (SK pendirian 21 Oktober 1999) di bawah naungan Yayasan Nurul Islam Affandiyah, berlokasi di Jl. Raya Cianjur–Bandung Km. 09, Selajambe, Kecamatan Sukaluyu, Kabupaten Cianjur, Jawa Barat. 
+                            SMK Nurul Islam Affandiyah (dikenal sebagai SMK Nurul Islam Cianjur) berdiri secara resmi mulai tahun pelajaran 1999/2000 (SK pendirian 21 Oktober 1999) di bawah naungan Yayasan Nurul Islam Affandiyah, berlokasi di Jl. Raya Cianjur–Bandung Km. 09, Selajambe, Kecamatan Sukaluyu, Kabupaten Cianjur, Jawa Barat.
                         </p>
                     </div>
 
@@ -148,7 +150,6 @@
                             <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Visi Sekolah</span>
                             <p class="font-display font-semibold text-slate-900 text-base sm:text-lg mt-1">
                                 "Terwujudnya peserta didik yang beriman dan bertakwa kepada Allah SWT,
-                                
                                 Tergalinya potensi peserta didik agar lebih cerdas dan memiliki kompetensi sesuai bidang keahliannya,
                                 Menjadi lembaga pendidikan dan pelatihan yang profesional serta mandiri."
                             </p>
@@ -180,7 +181,7 @@
             </div>
         </section>
 
-        <!-- 3. Program Belajar (Dinamis dari Controller) -->
+        <!-- 3. Program Belajar (Dinamis dari Controller / Route) -->
         <section id="program" class="py-14 sm:py-20 bg-white border-y border-slate-200/80">
             <div class="max-w-5xl mx-auto px-4 sm:px-6">
                 <div class="max-w-xl mx-auto mb-10 text-center">
@@ -193,7 +194,7 @@
                     @foreach ($programs as $program)
                         <div class="h-full p-6 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col">
                             <div class="w-10 h-10 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center mb-4">
-                                <i data-lucide="{{ $program['icon'] }}" class="w-5 h-5"></i>
+                                <i data-lucide="{{ $program['icon'] ?? 'layers' }}" class="w-5 h-5"></i>
                             </div>
                             <h3 class="font-display font-bold text-lg text-slate-900 mb-2">{{ $program['title'] }}</h3>
                             <p class="text-sm text-slate-600 leading-relaxed">
@@ -210,7 +211,6 @@
             <div class="max-w-5xl mx-auto px-4 sm:px-6">
                 <div class="bg-emerald-900 rounded-3xl p-6 sm:p-10 text-white shadow-sm">
                     <div class="max-w-3xl mx-auto text-center">
-                        <!-- Info Kontak Sekolah -->
                         <div>
                             <span class="inline-block px-3 py-1 rounded-full bg-emerald-800 text-emerald-200 text-xs font-semibold mb-3">
                                 Layanan Informasi Sekolah
@@ -280,13 +280,16 @@
 
         const menuBtn = document.getElementById('mobile-menu-btn');
         const mobileMenu = document.getElementById('mobile-menu');
-        menuBtn.addEventListener('click', () => {
-            mobileMenu.classList.toggle('hidden');
-        });
+        if (menuBtn && mobileMenu) {
+            menuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
 
-        mobileMenu.querySelectorAll('a').forEach(link => {
-            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
-        });
+            mobileMenu.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+            });
+        }
     </script>
+    @include('chatbot-landing')
 </body>
 </html>
