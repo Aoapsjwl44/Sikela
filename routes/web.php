@@ -77,9 +77,7 @@ Route::get('/dashboard', function () {
     };
 })->middleware('auth')->name('dashboard');
 
-// =========================================================================
-// 2. UMUM TERAUTENTIKASI (PROFIL & CHATBOT SISWA/LOG)
-// =========================================================================
+
 Route::middleware('auth')->group(function () {
     Route::controller(ProfileController::class)->group(function () {
         Route::get('/profile', 'edit')->name('profile.edit');
@@ -87,18 +85,19 @@ Route::middleware('auth')->group(function () {
         Route::delete('/profile', 'destroy')->name('profile.destroy');
     });
 
-    Route::get('/chatbot/knowledge', [SiswaChatbotController::class, 'getKnowledge'])->name('chatbot.knowledge');
-    Route::post('/chatbot/store', [SiswaChatbotController::class, 'storeLog'])->name('chatbot.store');
+    Route::get('/chatbot/knowledge', [ChatbotController::class, 'getKnowledge'])->name('chatbot.knowledge');
+    Route::post('/chatbot/store', [ChatbotController::class, 'storeLog'])->name('chatbot.store');
 });
+
+
+
+
 
 /*
 |--------------------------------------------------------------------------
 | 3. Role: Admin
 |--------------------------------------------------------------------------
 */
-// =========================================================================
-// 3. ROLE: SISWA
-// =========================================================================
 Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'role:admin'])
