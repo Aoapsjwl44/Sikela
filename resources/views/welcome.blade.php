@@ -42,7 +42,7 @@
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/80">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
             <!-- Identitas Sekolah -->
-            <a href="{{ route('landing.index') }}" class="flex items-center gap-2.5">
+            <a href="{{ route('landing.home') }}" class="flex items-center gap-2.5">
                 <div class="w-9 h-9 rounded-lg bg-emerald-600 flex items-center justify-center text-white">
                     <i data-lucide="graduation-cap" class="w-5 h-5"></i>
                 </div>

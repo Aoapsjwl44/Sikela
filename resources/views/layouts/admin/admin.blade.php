@@ -128,11 +128,131 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>
     .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+
+    /* Admin-only: neat neutral scrollbar for page/modal/form scroll areas. */
+    .admin-shell {
+      scrollbar-width: thin;
+      scrollbar-color: #cbd5e1 transparent;
+    }
+    .admin-shell::-webkit-scrollbar,
+    .admin-shell ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .admin-shell::-webkit-scrollbar-track,
+    .admin-shell ::-webkit-scrollbar-track {
+      background: transparent;
+      border-radius: 9999px;
+      margin: 6px;
+    }
+    .admin-shell::-webkit-scrollbar-thumb,
+    .admin-shell ::-webkit-scrollbar-thumb {
+      background-color: #cbd5e1;
+      border-radius: 9999px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+      min-height: 36px;
+    }
+    .admin-shell::-webkit-scrollbar-thumb:hover,
+    .admin-shell ::-webkit-scrollbar-thumb:hover {
+      background-color: #94a3b8;
+    }
+    .admin-shell::-webkit-scrollbar-corner,
+    .admin-shell ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+
+    /* Admin-only: hide visible scrollbar on tables while keeping scroll/drag/swipe usable. */
+    .admin-shell .overflow-x-auto {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .admin-shell .overflow-x-auto::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    /* Admin-only: unify input focus to green with smooth transition. */
+    .admin-shell :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]) {
+      transition: border-color 180ms ease-in-out, box-shadow 180ms ease-in-out, background-color 180ms ease-in-out, color 180ms ease-in-out;
+    }
+    .admin-shell :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):focus,
+    .admin-shell :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):focus-visible {
+      border-color: #059669 !important;
+      outline: none !important;
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.16) !important;
+      --tw-ring-color: rgba(5, 150, 105, 0.16) !important;
+      --tw-ring-offset-shadow: 0 0 #0000 !important;
+      --tw-ring-shadow: 0 0 0 3px rgba(5, 150, 105, 0.16) !important;
+    }
+    .admin-shell :is(input[type="checkbox"], input[type="radio"]) {
+      accent-color: #059669;
+    }
+    .admin-shell :is(input[type="checkbox"], input[type="radio"]):focus-visible {
+      outline: 2px solid #10B981;
+      outline-offset: 2px;
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.16);
+    }
+
+    /* Admin action buttons: one consistent shape, size, and hover behaviour. */
+    .admin-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.25rem;
+      height: 2.25rem;
+      flex-shrink: 0;
+      border-radius: 0.5rem;
+      border: 1px solid #E2E8F0;
+      background-color: #FFFFFF;
+      color: #475569;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+    }
+    .admin-action svg { width: 1rem; height: 1rem; }
+    .admin-action:hover {
+      background-color: #ECFDF5;
+      border-color: #A7F3D0;
+      color: #047857;
+    }
+    .admin-action:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px rgba(5, 150, 105, 0.35);
+    }
+    .admin-action:disabled,
+    .admin-action[aria-disabled="true"] {
+      cursor: not-allowed;
+      opacity: 0.4;
+    }
+    .admin-action:disabled:hover,
+    .admin-action[aria-disabled="true"]:hover {
+      background-color: #FFFFFF;
+      border-color: #E2E8F0;
+      color: #475569;
+    }
+    .admin-action--danger:hover {
+      background-color: #FFF1F2;
+      border-color: #FECDD3;
+      color: #BE123C;
+    }
+    .admin-action--danger:focus-visible {
+      box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px rgba(225, 29, 72, 0.35);
+    }
+    .admin-action--solid {
+      background-color: #047857;
+      border-color: #047857;
+      color: #FFFFFF;
+    }
+    .admin-action--solid:hover {
+      background-color: #065F46;
+      border-color: #065F46;
+      color: #FFFFFF;
+    }
   </style>
 
   @stack('styles')
 </head>
-<body class="bg-light-surface text-light-on-surface font-body antialiased">
+<body class="admin-shell bg-light-surface text-light-on-surface font-body antialiased">
 
   <!-- Hidden Checkbox untuk Toggle Sidebar di Mobile -->
   <input type="checkbox" id="sidebar-toggle" class="peer hidden">
@@ -153,61 +273,35 @@
 
       <!-- Main Content / View Dynamic Injection -->
       <main class="flex-1 px-4 py-4 sm:px-5 lg:px-6">
-        @if (session('success'))
-          <div class="mb-4 flex items-start justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-900">
-            <div class="flex items-start gap-2">
-              <span class="material-symbols-outlined mt-0.5 text-[18px] text-emerald-700">check_circle</span>
-              <p class="font-body text-body-sm">{{ session('success') }}</p>
-            </div>
-            <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700/70 hover:text-emerald-900" aria-label="Tutup">
-              <span class="material-symbols-outlined text-[18px]">close</span>
-            </button>
-          </div>
-        @endif
+        <div class="space-y-3">
+          @if (session('success'))
+            <x-admin.alert variant="success">{{ session('success') }}</x-admin.alert>
+          @endif
 
-        @if (session('error'))
-          <div class="mb-4 flex items-start justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-900">
-            <div class="flex items-start gap-2">
-              <span class="material-symbols-outlined mt-0.5 text-[18px] text-red-700">error</span>
-              <p class="font-body text-body-sm">{{ session('error') }}</p>
-            </div>
-            <button type="button" onclick="this.parentElement.remove()" class="text-red-700/70 hover:text-red-900" aria-label="Tutup">
-              <span class="material-symbols-outlined text-[18px]">close</span>
-            </button>
-          </div>
-        @endif
+          @if (session('error'))
+            <x-admin.alert variant="error">{{ session('error') }}</x-admin.alert>
+          @endif
 
-        @if ($errors->any())
-          <div class="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-amber-950">
-            <div class="flex items-start gap-2">
-              <span class="material-symbols-outlined mt-0.5 text-[18px] text-amber-700">warning</span>
-              <div>
-                <p class="font-label text-label-md">Periksa kembali input Anda.</p>
-                <ul class="mt-1 list-disc pl-5 font-body text-body-sm">
-                  @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                  @endforeach
-                </ul>
-              </div>
-            </div>
-          </div>
-        @endif
+          @if ($errors->any())
+            <x-admin.alert variant="warning" title="Periksa kembali input Anda.">
+              <ul class="list-disc space-y-0.5 pl-5">
+                @foreach ($errors->all() as $error)
+                  <li>{{ $error }}</li>
+                @endforeach
+              </ul>
+            </x-admin.alert>
+          @endif
 
-        @if (session('import_errors'))
-          <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-900">
-            <div class="flex items-start gap-2">
-              <span class="material-symbols-outlined mt-0.5 text-[18px] text-red-700">error</span>
-              <div>
-                <p class="font-label text-label-md">Detail kesalahan import ({{ count(session('import_errors')) }} baris bermasalah):</p>
-                <ul class="mt-1 max-h-48 list-disc overflow-auto pl-5 font-body text-body-sm">
-                  @foreach (session('import_errors') as $err)
-                    <li>{{ $err }}</li>
-                  @endforeach
-                </ul>
-              </div>
-            </div>
-          </div>
-        @endif
+          @if (session('import_errors'))
+            <x-admin.alert variant="error" title="Detail kesalahan import ({{ count(session('import_errors')) }} baris bermasalah):">
+              <ul class="max-h-48 list-disc space-y-0.5 overflow-auto pl-5">
+                @foreach (session('import_errors') as $err)
+                  <li>{{ $err }}</li>
+                @endforeach
+              </ul>
+            </x-admin.alert>
+          @endif
+        </div>
 
         @yield('content')
       </main>
@@ -216,6 +310,8 @@
       @include('layouts.admin.footer')
     </div>
   </div>
+
+  <x-admin.confirm-dialog />
 
   <!-- Global Script untuk Sidebar Dropdown & Toggle Mobile -->
   <script>
@@ -265,5 +361,52 @@
   </script>
 
   @stack('scripts')
+  <script>
+    (function () {
+      function dismissAdminAlert(alert) {
+        if (!alert || alert.dataset.adminAlertClosing === 'true') return;
+        alert.dataset.adminAlertClosing = 'true';
+        if (alert.__adminAlertTimer) {
+          clearTimeout(alert.__adminAlertTimer);
+          alert.__adminAlertTimer = null;
+        }
+        alert.style.transition = 'opacity 220ms ease, transform 220ms ease, max-height 220ms ease, margin 220ms ease, padding 220ms ease';
+        alert.style.opacity = '0';
+        alert.style.transform = 'translateY(-4px)';
+        alert.style.maxHeight = alert.offsetHeight + 'px';
+        requestAnimationFrame(function () {
+          alert.style.maxHeight = '0px';
+          alert.style.marginTop = '0px';
+          alert.style.marginBottom = '0px';
+          alert.style.paddingTop = '0px';
+          alert.style.paddingBottom = '0px';
+        });
+        setTimeout(function () { if (alert && alert.remove) alert.remove(); }, 240);
+      }
+
+      function initAdminAlerts(root) {
+        (root || document).querySelectorAll('[data-admin-alert]').forEach(function (alert) {
+          if (alert.__adminAlertInit) return;
+          alert.__adminAlertInit = true;
+
+          var closeBtn = alert.querySelector('[data-admin-alert-close]');
+          if (closeBtn) {
+            closeBtn.addEventListener('click', function () { dismissAdminAlert(alert); });
+          }
+
+          var timeout = parseInt(alert.getAttribute('data-admin-alert-timeout') || '4000', 10);
+          if (timeout > 0) {
+            alert.__adminAlertTimer = setTimeout(function () { dismissAdminAlert(alert); }, timeout);
+          }
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () { initAdminAlerts(document); });
+      } else {
+        initAdminAlerts(document);
+      }
+    })();
+  </script>
 </body>
 </html>

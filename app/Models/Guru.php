@@ -17,8 +17,15 @@ class Guru extends Model
         'jk',
         'telepon',
         'tempat_Lahir',
-        'tgl_Lahir',
+        'tgl_lhr',
         'status',
         'alamat',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'tgl_lhr' => 'date',
+        ];
+    }
 }

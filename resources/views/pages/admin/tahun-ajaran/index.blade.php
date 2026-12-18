@@ -26,24 +26,6 @@
         </button>
     </div>
 
-    @if(session('success'))
-        <div class="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-emerald-800">
-            <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <p class="font-body text-[12px]">{{ session('success') }}</p>
-        </div>
-    @endif
-    @if(session('error'))
-        <div class="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50/80 px-4 py-3 text-red-700">
-            <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <p class="font-body text-[12px]">{{ session('error') }}</p>
-        </div>
-    @endif
-    @if($errors->any())
-        <div class="rounded-xl border border-red-200 bg-red-50/80 px-4 py-3 text-red-700">
-            <ul class="list-disc pl-5 font-body text-[12px]">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
-        </div>
-    @endif
-
     @php $aktif = $tahunAjarans->firstWhere('is_active', true); @endphp
     <section class="grid grid-cols-1 gap-4 md:grid-cols-3">
         <article class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm shadow-slate-200/40">
@@ -119,25 +101,24 @@
                         </td>
                         <td class="px-4 py-3 text-light-outline">{{ optional($ta->updated_at)->format('d M Y, H:i') ?? '-' }}</td>
                         <td class="px-4 py-3">
-                            <div class="flex items-center justify-end gap-2">
+                            <div class="flex items-center justify-end gap-1.5">
                                 @if(!$ta->is_active)
-                                <form action="{{ route('admin.tahun-ajaran.activate', $ta->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Aktifkan tahun ajaran ini? Tahun ajaran aktif sebelumnya akan dinonaktifkan.')">
+                                <form action="{{ route('admin.tahun-ajaran.activate', $ta->id) }}" method="POST" class="inline-flex" data-admin-confirm="Aktifkan tahun ajaran {{ $ta->tahun }}? Tahun ajaran aktif sebelumnya akan dinonaktifkan." data-admin-confirm-title="Aktifkan Tahun Ajaran" data-admin-confirm-label="Ya, Aktifkan" data-admin-confirm-variant="primary">
                                     @csrf
                                     @method('PATCH')
-                                    <button type="submit" class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 font-label text-[11px] text-emerald-700 transition hover:bg-emerald-100">
-                                        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                        Aktifkan
+                                    <button type="submit" title="Aktifkan tahun ajaran" aria-label="Aktifkan tahun ajaran {{ $ta->tahun }}" class="admin-action">
+                                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                     </button>
                                 </form>
                                 @endif
-                                <button type="button" onclick='openTaModal(@json($ta))' title="Edit" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700">
-                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
+                                <button type="button" onclick='openTaModal(@json($ta))' title="Edit tahun ajaran" aria-label="Edit tahun ajaran {{ $ta->tahun }}" class="admin-action">
+                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
                                 </button>
-                                <form action="{{ route('admin.tahun-ajaran.destroy', $ta->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Yakin ingin menghapus tahun ajaran ini?')">
+                                <form action="{{ route('admin.tahun-ajaran.destroy', $ta->id) }}" method="POST" class="inline-flex" data-admin-confirm="Yakin ingin menghapus tahun ajaran {{ $ta->tahun }}? Data yang dihapus tidak dapat dikembalikan." data-admin-confirm-title="Hapus Tahun Ajaran" data-admin-confirm-label="Ya, Hapus">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" title="Hapus" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700">
-                                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                                    <button type="submit" title="Hapus tahun ajaran" aria-label="Hapus tahun ajaran {{ $ta->tahun }}" class="admin-action admin-action--danger">
+                                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
                                     </button>
                                 </form>
                             </div>

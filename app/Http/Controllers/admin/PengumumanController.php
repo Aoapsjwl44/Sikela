@@ -21,10 +21,6 @@ class PengumumanController extends Controller
         $query = Pengumuman::query()->with(['creator', 'updater']);
 
         $q = trim((string) $request->query('q', ''));
-        $status = (string) $request->query('status', '');
-        $kategori = (string) $request->query('kategori', '');
-        $prioritas = (string) $request->query('prioritas', '');
-        $target = (string) $request->query('target_audiens', '');
 
         if ($q !== '') {
             $query->where(function ($sub) use ($q) {
@@ -32,44 +28,6 @@ class PengumumanController extends Controller
                     ->orWhere('ringkasan', 'like', "%{$q}%")
                     ->orWhere('isi', 'like', "%{$q}%");
             });
-        }
-
-        if ($status !== '') {
-            $now = now();
-            if ($status === 'draft') {
-                $query->where('status', 'draft');
-            } elseif ($status === 'arsip') {
-                $query->where('status', 'arsip');
-            } elseif ($status === 'terjadwal') {
-                $query->where('status', 'terjadwal')->where(function ($q2) use ($now) {
-                    $q2->whereNull('tanggal_terbit')->orWhere('tanggal_terbit', '>', $now);
-                })->where(function ($q2) use ($now) {
-                    $q2->whereNull('tanggal_berakhir')->orWhere('tanggal_berakhir', '>=', $now);
-                });
-            } elseif ($status === 'terbit') {
-                $query->where(function ($q2) use ($now) {
-                    $q2->where('status', 'terbit')
-                        ->orWhere(function ($q3) use ($now) {
-                            $q3->where('status', 'terjadwal')->whereNotNull('tanggal_terbit')->where('tanggal_terbit', '<=', $now);
-                        });
-                })->where(function ($q2) use ($now) {
-                    $q2->whereNull('tanggal_berakhir')->orWhere('tanggal_berakhir', '>=', $now);
-                });
-            } elseif ($status === 'kedaluwarsa') {
-                $query->whereIn('status', ['terbit', 'terjadwal'])->whereNotNull('tanggal_berakhir')->where('tanggal_berakhir', '<', $now);
-            }
-        }
-
-        if ($kategori !== '') {
-            $query->where('kategori', $kategori);
-        }
-
-        if ($prioritas !== '') {
-            $query->where('prioritas', $prioritas);
-        }
-
-        if ($target !== '') {
-            $query->where('target_audiens', $target);
         }
 
         return $query
@@ -84,10 +42,6 @@ class PengumumanController extends Controller
         $this->ensureAdmin($request);
 
         $q = trim((string) $request->query('q', ''));
-        $status = (string) $request->query('status', '');
-        $kategori = (string) $request->query('kategori', '');
-        $prioritas = (string) $request->query('prioritas', '');
-        $target = (string) $request->query('target_audiens', '');
 
         $pengumuman = $this->filteredQuery($request)->paginate(10)->withQueryString();
 
@@ -104,7 +58,7 @@ class PengumumanController extends Controller
 
         $kategoriOptions = Pengumuman::query()->whereNotNull('kategori')->where('kategori', '!=', '')->distinct()->orderBy('kategori')->pluck('kategori');
 
-        return view('pages.admin.pengumuman.index', compact('pengumuman', 'stats', 'kategoriOptions', 'q', 'status', 'kategori', 'prioritas', 'target'));
+        return view('pages.admin.pengumuman.index', compact('pengumuman', 'stats', 'kategoriOptions', 'q'));
     }
 
     public function exportExcel(Request $request)
@@ -121,7 +75,7 @@ class PengumumanController extends Controller
 
         $pdf = Pdf::loadView('pages.admin.pengumuman.export-pdf', [
             'items' => $items,
-            'filters' => $request->only(['q', 'status', 'kategori', 'prioritas', 'target_audiens']),
+            'filters' => $request->only(['q']),
             'generatedAt' => now(),
         ])->setPaper('a4', 'landscape');
 
@@ -201,7 +155,7 @@ class PengumumanController extends Controller
         $status = $data['status'];
         $tanggalTerbit = $data['tanggal_terbit'] ?? null;
 
-        // Pengumuman terbit/terjadwal wajib punya tanggal terbit agar filter status tetap konsisten.
+        // Pengumuman terbit/terjadwal wajib punya tanggal terbit.
         if (in_array($status, ['terbit', 'terjadwal'], true) && empty($tanggalTerbit)) {
             $data['tanggal_terbit'] = now();
         }

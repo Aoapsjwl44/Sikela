@@ -21,8 +21,6 @@
 @if(!empty(array_filter($filters ?? [])))
 <div class="filters"><strong>Filter:</strong>
   @if(!empty($filters['q'])) <span>Pencarian: {{ $filters['q'] }}</span>@endif
-  @if(!empty($filters['role'])) <span>Role: {{ $roleOptions[$filters['role']] ?? $filters['role'] }}</span>@endif
-  @if(!empty($filters['status'])) <span>Status: {{ ucfirst($filters['status']) }}</span>@endif
 </div>
 @endif
 <table><thead><tr><th style="width:28px;">No</th><th>Nama</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Tanggal Dibuat</th></tr></thead><tbody>

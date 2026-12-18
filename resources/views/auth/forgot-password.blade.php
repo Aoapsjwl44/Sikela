@@ -33,18 +33,18 @@
 
     <!-- Header Atas -->
     <header class="w-full max-w-6xl mx-auto px-5 sm:px-8 pt-6 flex items-center justify-between">
-        <a href="{{ route('landing.home') }}" class="inline-flex items-center gap-3 group">
+        <a href="{{ Route::has('landing.home') ? route('landing.home') : url('/') }}" class="inline-flex items-center gap-3 group">
             <span class="h-10 w-10 rounded-xl bg-gradient-to-br from-emerald-800 via-emerald-700 to-emerald-900 text-amber-300 border border-amber-400/40 flex items-center justify-center font-bold text-sm tracking-wide shadow-sm group-hover:border-amber-300 transition duration-300 ease-out">
                 SK
             </span>
             <div class="leading-tight">
                 <span class="block text-base font-bold tracking-tight text-slate-900 group-hover:text-emerald-800 transition duration-300 ease-out">SIKELA</span>
-                <span class="block text-xs text-slate-500">Keuangan &amp; Layanan Pendukung</span>
+                <span class="block text-xs text-slate-500">Keuangan & Layanan Pendukung</span>
             </div>
         </a>
 
-        <a href="{{ route('login') }}" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-600 hover:text-amber-700 transition duration-300 ease-out">
-            <span>&larr;</span>
+        <a href="{{ Route::has('login') ? route('login') : url('/login') }}" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-600 hover:text-amber-700 transition duration-300 ease-out">
+            <span>←</span>
             <span>Kembali ke Login</span>
         </a>
     </header>
@@ -101,9 +101,15 @@
 
                 <div class="relative z-10 mt-9 pt-5 border-t border-amber-300/20 flex items-center justify-between text-xs text-emerald-100/75">
                     <span class="font-medium text-amber-300/90">SIKELA v1.0</span>
-                    <a href="{{ route('contact') }}" class="hover:text-amber-300 transition duration-300 ease-out">
-                        Pusat Bantuan &rarr;
-                    </a>
+                    @if (Route::has('landing.home'))
+                        <a href="{{ route('landing.home') }}#kontak" class="hover:text-amber-300 transition duration-300 ease-out">
+                            Pusat Bantuan →
+                        </a>
+                    @else
+                        <a href="{{ url('/#kontak') }}" class="hover:text-amber-300 transition duration-300 ease-out">
+                            Pusat Bantuan →
+                        </a>
+                    @endif
                 </div>
             </aside>
 
@@ -131,7 +137,7 @@
                         </div>
                     @endif
 
-                    <form method="POST" action="{{ route('password.email') }}" class="space-y-5">
+                    <form method="POST" action="{{ Route::has('password.email') ? route('password.email') : url('/forgot-password') }}" class="space-y-5">
                         @csrf
 
                         <!-- Input Email Berikon -->
@@ -163,8 +169,8 @@
 
                         <!-- Aksi Kembali ke Login & Kirim Link -->
                         <div class="pt-1 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
-                            <a href="{{ route('login') }}" class="text-center sm:text-left text-xs sm:text-sm font-semibold text-slate-600 hover:text-emerald-800 transition duration-300 ease-out">
-                                &larr; Kembali ke halaman masuk
+                            <a href="{{ Route::has('login') ? route('login') : url('/login') }}" class="text-center sm:text-left text-xs sm:text-sm font-semibold text-slate-600 hover:text-emerald-800 transition duration-300 ease-out">
+                                ← Kembali ke halaman masuk
                             </a>
 
                             <button
@@ -183,8 +189,8 @@
 
     <!-- Footer -->
     <footer class="w-full max-w-6xl mx-auto px-5 sm:px-8 pb-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-        <span>&copy; {{ date('Y') }} SIKELA — Sistem Keuangan &amp; Layanan Pendukung</span>
-        <a href="{{ route('landing.home') }}" class="font-medium text-emerald-800 hover:text-amber-700 transition duration-300 ease-out">
+        <span>© {{ date('Y') }} SIKELA — Sistem Keuangan & Layanan Pendukung</span>
+        <a href="{{ Route::has('landing.home') ? route('landing.home') : url('/') }}" class="font-medium text-emerald-800 hover:text-amber-700 transition duration-300 ease-out">
             Kembali ke Beranda
         </a>
     </footer>

@@ -9,7 +9,6 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -158,25 +157,7 @@ class ActivityLogController extends Controller
             });
         }
 
-        if ($filters['category'] !== '' && array_key_exists($filters['category'], ActivityLog::CATEGORY_LABELS)) {
-            $query->where('category', $filters['category']);
-        }
-
-        if (in_array($filters['action'], [ActivityLog::ACTION_CREATE, ActivityLog::ACTION_UPDATE, ActivityLog::ACTION_DELETE], true)) {
-            $query->where('action', $filters['action']);
-        }
-
-        if ($filters['start_date'] !== null) {
-            $query->whereDate('created_at', '>=', $filters['start_date']->toDateString());
-        }
-
-        if ($filters['end_date'] !== null) {
-            $query->whereDate('created_at', '<=', $filters['end_date']->toDateString());
-        }
-
-        return $filters['sort'] === 'oldest'
-            ? $query->oldest('created_at')->oldest('id')
-            : $query->latest('created_at')->latest('id');
+        return $query->latest('created_at')->latest('id');
     }
 
     private function categoryQuery(Request $request, string $category): Builder
@@ -186,30 +167,9 @@ class ActivityLogController extends Controller
 
     private function filters(Request $request): array
     {
-        $category = (string) $request->query('category', '');
-        $action = (string) $request->query('action', '');
-
         return [
             'q' => trim((string) $request->query('q', '')),
-            'category' => array_key_exists($category, ActivityLog::CATEGORY_LABELS) ? $category : '',
-            'action' => in_array($action, [ActivityLog::ACTION_CREATE, ActivityLog::ACTION_UPDATE, ActivityLog::ACTION_DELETE], true) ? $action : '',
-            'start_date' => $this->parseDate($request->query('start_date')),
-            'end_date' => $this->parseDate($request->query('end_date')),
-            'sort' => $request->query('sort') === 'oldest' ? 'oldest' : 'newest',
         ];
-    }
-
-    private function parseDate(mixed $value): ?Carbon
-    {
-        if (! is_string($value) || trim($value) === '') {
-            return null;
-        }
-
-        try {
-            return Carbon::createFromFormat('Y-m-d', $value)->startOfDay();
-        } catch (\Throwable) {
-            return null;
-        }
     }
 
 

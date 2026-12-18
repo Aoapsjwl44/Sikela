@@ -98,30 +98,36 @@ class ChatbotUmumController extends Controller
     {
         $data = $request->validate($this->knowledgeRules());
         $data['bot_type'] = 'umum';
+        $data['target_audience'] = filled($data['target_audience'] ?? null) ? $data['target_audience'] : 'umum';
         $data['active'] = $request->boolean('active', true);
         $data['prioritas'] = $data['prioritas'] ?? 0;
         $knowledge = ChatbotKnowledge::create($data);
-        app(ActivityLogService::class)->record('chatbot', 'create', 'Menambahkan FAQ chatbot informasi umum: '.$knowledge->pertanyaaan.'.', $knowledge, ['kategori' => $knowledge->kategori, 'active' => (bool) $knowledge->active], $request);
+        app(ActivityLogService::class)->record('chatbot', 'create', 'Menambahkan FAQ chatbot informasi umum: '.$knowledge->pertanyaan.'.', $knowledge, ['kategori' => $knowledge->kategori, 'active' => (bool) $knowledge->active], $request);
 
         return redirect()->route('admin.chatbot.umum')->with('success', 'FAQ/basis pengetahuan umum berhasil ditambahkan.');
     }
 
     public function updateKnowledge(Request $request, ChatbotKnowledge $knowledge)
     {
+        abort_unless(ChatbotKnowledge::forBot('umum')->whereKey($knowledge->getKey())->exists(), 404);
+
         $data = $request->validate($this->knowledgeRules());
         $data['bot_type'] = 'umum';
+        $data['target_audience'] = filled($data['target_audience'] ?? null) ? $data['target_audience'] : 'umum';
         $data['active'] = $request->boolean('active', false);
         $data['prioritas'] = $data['prioritas'] ?? 0;
         $knowledge->update($data);
 
-        app(ActivityLogService::class)->record('chatbot', 'update', 'Memperbarui FAQ chatbot informasi umum: '.$knowledge->pertanyaaan.'.', $knowledge, ['kategori' => $knowledge->kategori, 'active' => (bool) $knowledge->active], $request);
+        app(ActivityLogService::class)->record('chatbot', 'update', 'Memperbarui FAQ chatbot informasi umum: '.$knowledge->pertanyaan.'.', $knowledge, ['kategori' => $knowledge->kategori, 'active' => (bool) $knowledge->active], $request);
 
         return redirect()->route('admin.chatbot.umum')->with('success', 'FAQ/basis pengetahuan umum berhasil diperbarui.');
     }
 
     public function destroyKnowledge(Request $request, ChatbotKnowledge $knowledge)
     {
-        $question = $knowledge->pertanyaaan;
+        abort_unless(ChatbotKnowledge::forBot('umum')->whereKey($knowledge->getKey())->exists(), 404);
+
+        $question = $knowledge->pertanyaan;
         $knowledge->delete();
         app(ActivityLogService::class)->record('chatbot', 'delete', 'Menghapus FAQ chatbot informasi umum: '.$question.'.', null, ['pertanyaan' => $question], $request);
 
@@ -141,7 +147,7 @@ class ChatbotUmumController extends Controller
         return [
             'kategori' => 'nullable|string|max:60',
             'target_audience' => 'nullable|string|max:60',
-            'pertanyaaan' => 'required|string|max:255',
+            'pertanyaan' => 'required|string|max:255',
             'kata_kunci' => 'required|string|max:500',
             'jawaban' => 'required|string|max:2000',
             'prioritas' => 'nullable|integer|min:0|max:100',

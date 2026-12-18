@@ -21,35 +21,15 @@
     </style>
 </head>
 <body>
-    @php
-        $filterValues = collect($filters ?? []);
-        $categoryValue = $filterValues->get('category');
-        $actionValue = $filterValues->get('action');
-        $startDate = $filterValues->get('start_date');
-        $endDate = $filterValues->get('end_date');
-        $categoryLabel = is_string($categoryValue) && $categoryValue !== ''
-            ? (\App\Models\ActivityLog::CATEGORY_LABELS[$categoryValue] ?? $categoryValue)
-            : '';
-        $actionLabel = is_string($actionValue) && $actionValue !== ''
-            ? (\App\Models\ActivityLog::ACTION_LABELS[$actionValue] ?? $actionValue)
-            : '';
-        $startLabel = $startDate instanceof \Illuminate\Support\Carbon ? $startDate->format('d/m/Y') : (is_string($startDate) ? $startDate : '');
-        $endLabel = $endDate instanceof \Illuminate\Support\Carbon ? $endDate->format('d/m/Y') : (is_string($endDate) ? $endDate : '');
-    @endphp
-
     <div class="header">
         <h1>{{ $title ?? 'Log Aktivitas' }}</h1>
         <p class="meta">SIKELA &bull; Dicetak pada {{ $generatedAt->format('d/m/Y H:i') }} WIB</p>
     </div>
 
-    @if(($filters['q'] ?? '') !== '' || $categoryLabel !== '' || $actionLabel !== '' || $startLabel !== '' || $endLabel !== '')
+    @if(($filters['q'] ?? '') !== '')
         <div class="filters">
             <strong>Filter aktif:</strong>
-            @if(($filters['q'] ?? '') !== '') <span>Pencarian: {{ $filters['q'] }}</span>@endif
-            @if($categoryLabel !== '') <span>Kategori: {{ $categoryLabel }}</span>@endif
-            @if($actionLabel !== '') <span>Aksi: {{ $actionLabel }}</span>@endif
-            @if($startLabel !== '') <span>Dari: {{ $startLabel }}</span>@endif
-            @if($endLabel !== '') <span>Sampai: {{ $endLabel }}</span>@endif
+            <span>Pencarian: {{ $filters['q'] }}</span>
         </div>
     @endif
 
@@ -78,7 +58,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="7" style="text-align: center; padding: 14px; color: #6b7280;">Tidak ada data aktivitas untuk filter yang dipilih.</td>
+                    <td colspan="7" style="text-align: center; padding: 14px; color: #6b7280;">Tidak ada data aktivitas.</td>
                 </tr>
             @endforelse
         </tbody>

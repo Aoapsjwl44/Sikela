@@ -35,7 +35,12 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('username', 'password'), $this->boolean('remember'))) {
+        $username = Str::lower(trim((string) $this->input('username')));
+
+        if (! Auth::attempt([
+            'username' => $username,
+            'password' => $this->input('password'),
+        ], $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
@@ -44,8 +49,11 @@ class LoginRequest extends FormRequest
         }
 
         $user = Auth::user();
-        if ($user && ($user->status ?? 'aktif') !== 'aktif') {
+        $status = Str::lower((string) ($user?->status ?? 'active'));
+
+        if ($user && ! in_array($status, ['active', 'aktif'], true)) {
             Auth::logout();
+            RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
                 'username' => 'Akun Anda nonaktif. Hubungi administrator.',
@@ -82,6 +90,8 @@ class LoginRequest extends FormRequest
 
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->string('username')).'|'.$this->ip());
+        $username = Str::lower(trim((string) $this->input('username')));
+
+        return Str::transliterate($username.'|'.$this->ip());
     }
 }

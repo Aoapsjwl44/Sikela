@@ -19,8 +19,6 @@
 <h1>Laporan Keuangan</h1>
 <p class="meta">SIKELA &bull; Dicetak pada {{ $generatedAt->format('d/m/Y H:i') }}</p>
 <div class="filters"><strong>Periode:</strong> <span>{{ $normalized['start']->format('d/m/Y') }} s/d {{ $normalized['end']->format('d/m/Y') }}</span>
-@if(!empty($normalized['status'])) <span>Status: {{ $normalized['status'] }}</span>@endif
-@if(!empty($normalized['metode_pembayaran'])) <span>Metode: {{ $normalized['metode_pembayaran'] }}</span>@endif
 @if(!empty($normalized['q'])) <span>Pencarian: {{ $normalized['q'] }}</span>@endif
 </div>
 <table><thead><tr><th style="width:24px;">No</th><th>Kode</th><th>Tanggal</th><th>Siswa</th><th>NIS</th><th>Kelas</th><th>Bulan</th><th>Tahun Ajaran</th><th>Nominal (Rp)</th><th>Metode</th><th>Status</th><th>Petugas</th></tr></thead><tbody>

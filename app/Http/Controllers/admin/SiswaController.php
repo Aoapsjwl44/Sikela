@@ -4,6 +4,7 @@ namespace App\Http\Controllers\admin;
 
 use App\Exports\SiswaExport;
 use App\Http\Controllers\Controller;
+use App\Imports\SiswaImport;
 use App\Models\Kelas;
 use App\Models\Siswa;
 use App\Models\TingkatKelas;
@@ -13,7 +14,6 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -43,27 +43,7 @@ class SiswaController extends Controller
             });
         }
 
-        if ($request->filled('kelas_id')) {
-            $query->where('kelas_id', $request->kelas_id);
-        }
-
-        if ($request->filled('jenis_kelamin')) {
-            $query->where('jenis_kelamin', $request->jenis_kelamin);
-        }
-
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
-        }
-
-        $sort = $request->input('sort', 'nama_asc');
-        match ($sort) {
-            'nama_desc' => $query->orderByDesc('nama_lengkap'),
-            'terbaru' => $query->orderByDesc('id'),
-            'terlama' => $query->orderBy('id'),
-            default => $query->orderBy('nama_lengkap'),
-        };
-
-        return $query;
+        return $query->orderBy('nama_lengkap');
     }
 
     public function exportExcel(Request $request)
@@ -76,7 +56,7 @@ class SiswaController extends Controller
     public function exportPdf(Request $request)
     {
         $items = $this->filteredQuery($request)->get();
-        $filters = $request->only(['q', 'kelas_id', 'jenis_kelamin', 'status']);
+        $filters = $request->only(['q']);
 
         $pdf = Pdf::loadView('pages.admin.siswa.export-pdf', [
             'items' => $items,
@@ -95,11 +75,11 @@ class SiswaController extends Controller
     private function makeUniqueEmail(string $username): string
     {
         $base = preg_replace('/[^a-zA-Z0-9._-]/', '', $username) ?: 'siswa';
-        $email = $base . '@siswa.sikela.local';
+        $email = $base . '@siswa.gmail.com';
         $counter = 1;
 
         while (User::where('email', $email)->exists()) {
-            $email = $base . $counter . '@siswa.sikela.local';
+            $email = $base . $counter . '@siswa.gmail.com';
             $counter++;
         }
 
@@ -274,7 +254,7 @@ class SiswaController extends Controller
     public function downloadTemplate()
     {
         $headers = ['nisn', 'nis', 'nama_lengkap', 'username', 'password', 'jenis_kelamin', 'nama_kelas', 'nama_tingkat', 'tahun_masuk', 'nama_wali', 'no_hp_wali', 'status', 'kategori_keringanan'];
-        $example = ['0123456789', '12345', 'Nama Siswa', 'username.siswa', 'passwordSiswa123', 'Laki-laki', 'X-A', 'X', '2025', 'Nama Wali', '081234567890', 'Aktif', 'Reguler'];
+        $example = ['0123456789', '12345', 'Nama Siswa', 'username.siswa', 'passwordSiswa123', 'Laki-laki', 'PPLG 1', 'X', '2025', 'Nama Wali', '081234567890', 'Aktif', 'Reguler'];
 
         return Excel::download(new class($headers, $example) implements \Maatwebsite\Excel\Concerns\FromArray, \Maatwebsite\Excel\Concerns\ShouldAutoSize, \Maatwebsite\Excel\Concerns\WithHeadings, \Maatwebsite\Excel\Concerns\WithStyles {
             public function __construct(private array $headers, private array $example) {}
@@ -290,193 +270,30 @@ class SiswaController extends Controller
             'file' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:5120'],
         ]);
 
+        $import = new SiswaImport();
+
         try {
-            $sheets = Excel::toArray([], $request->file('file'));
+            Excel::import($import, $request->file('file'));
         } catch (\Throwable $e) {
             return back()->with('error', 'File tidak dapat dibaca. Pastikan format file Excel/CSV valid.');
         }
 
-        $rows = $sheets[0] ?? [];
-        if (count($rows) < 2) {
-            return back()->with('error', 'File kosong atau tidak memiliki baris data.');
+        if (! empty($import->errors)) {
+            return back()
+                ->with('error', 'Import dibatalkan. Tidak ada data yang disimpan.')
+                ->with('import_errors', $import->errors);
         }
-
-        $headerMap = [];
-        foreach (($rows[0] ?? []) as $idx => $value) {
-            $key = strtolower(trim((string) $value));
-            $key = str_replace([' ', '-'], '_', $key);
-            if ($key !== '') {
-                $headerMap[$key] = $idx;
-            }
-        }
-
-        $requiredHeaders = ['nisn', 'nis', 'nama_lengkap', 'username', 'jenis_kelamin', 'nama_kelas', 'nama_tingkat', 'tahun_masuk', 'nama_wali', 'status'];
-        $missing = array_values(array_diff($requiredHeaders, array_keys($headerMap)));
-        if (! empty($missing)) {
-            return back()->with('error', 'Header wajib tidak ditemukan: ' . implode(', ', $missing) . '. Gunakan template import yang disediakan.');
-        }
-
-        $errors = [];
-        $validRows = [];
-        $seenNisn = [];
-        $seenNis = [];
-        $seenUsername = [];
-
-        for ($i = 1; $i < count($rows); $i++) {
-            $row = $rows[$i];
-            if (! is_array($row) || collect($row)->filter(fn ($v) => trim((string) $v) !== '')->isEmpty()) {
-                continue;
-            }
-            $line = $i + 1;
-            $get = function (string $key) use ($row, $headerMap) {
-                $idx = $headerMap[$key] ?? null;
-                return $idx === null ? '' : trim((string) ($row[$idx] ?? ''));
-            };
-
-            $data = [
-                'NISN' => $get('nisn'),
-                'NIS' => $get('nis'),
-                'nama_lengkap' => $get('nama_lengkap'),
-                'username' => $get('username'),
-                'password' => $get('password'),
-                'jenis_kelamin' => $get('jenis_kelamin'),
-                'nama_kelas' => $get('nama_kelas'),
-                'nama_tingkat' => $get('nama_tingkat'),
-                'tahun_masuk' => $get('tahun_masuk'),
-                'nama_wali' => $get('nama_wali'),
-                'no_hp_wali' => $get('no_hp_wali') ?: null,
-                'status' => $get('status'),
-                'kategori_keringanan' => $get('kategori_keringanan') ?: 'Reguler',
-            ];
-
-            $validator = Validator::make($data, [
-                'NISN' => ['required', 'digits:10'],
-                'NIS' => ['required', 'string', 'max:50'],
-                'nama_lengkap' => ['required', 'string', 'max:255'],
-                'username' => ['required', 'string', 'max:100', 'alpha_dash'],
-                'password' => ['nullable', 'string', 'min:6'],
-                'jenis_kelamin' => ['required', 'in:Laki-laki,Perempuan'],
-                'nama_kelas' => ['required', 'string', 'max:100'],
-                'nama_tingkat' => ['required', 'string', 'max:50'],
-                'tahun_masuk' => ['required', 'digits:4'],
-                'nama_wali' => ['required', 'string', 'max:255'],
-                'status' => ['required', 'in:Aktif,Nonaktif,Lulus,Pindah'],
-                'kategori_keringanan' => ['nullable', 'string', 'max:50'],
-            ]);
-
-            if ($validator->fails()) {
-                $errors[] = "Baris {$line}: " . implode(' ', $validator->errors()->all());
-                continue;
-            }
-
-            if (isset($seenNisn[$data['NISN']])) {
-                $errors[] = "Baris {$line}: NISN {$data['NISN']} duplikat di dalam file.";
-                continue;
-            }
-            if (isset($seenNis[$data['NIS']])) {
-                $errors[] = "Baris {$line}: NIS {$data['NIS']} duplikat di dalam file.";
-                continue;
-            }
-            if (isset($seenUsername[$data['username']])) {
-                $errors[] = "Baris {$line}: Username {$data['username']} duplikat di dalam file.";
-                continue;
-            }
-
-            $seenNisn[$data['NISN']] = true;
-            $seenNis[$data['NIS']] = true;
-            $seenUsername[$data['username']] = true;
-
-            if (Siswa::where('NISN', $data['NISN'])->exists()) {
-                $errors[] = "Baris {$line}: NISN {$data['NISN']} sudah terdaftar.";
-                continue;
-            }
-            if (Siswa::where('NIS', $data['NIS'])->exists()) {
-                $errors[] = "Baris {$line}: NIS {$data['NIS']} sudah terdaftar.";
-                continue;
-            }
-            if (Siswa::where('username', $data['username'])->exists() || User::where('username', $data['username'])->exists()) {
-                $errors[] = "Baris {$line}: Username {$data['username']} sudah digunakan.";
-                continue;
-            }
-
-            $tingkat = TingkatKelas::where('nama_tingkat', $data['nama_tingkat'])->first();
-            if (! $tingkat) {
-                $errors[] = "Baris {$line}: Tingkat '{$data['nama_tingkat']}' tidak ditemukan.";
-                continue;
-            }
-
-            $kelas = Kelas::where('nama_kelas', $data['nama_kelas'])->where('tingkat_kelas', $data['nama_tingkat'])->first();
-            if (! $kelas) {
-                $kelas = Kelas::where('nama_kelas', $data['nama_kelas'])->first();
-            }
-            if (! $kelas) {
-                $errors[] = "Baris {$line}: Kelas '{$data['nama_kelas']}' tidak ditemukan.";
-                continue;
-            }
-
-            $validRows[] = [
-                'tingkat_id' => $tingkat->id,
-                'username' => $data['username'],
-                'password' => $data['password'] !== '' ? $data['password'] : $data['NIS'],
-                'nama_lengkap' => $data['nama_lengkap'],
-                'NIS' => $data['NIS'],
-                'NISN' => $data['NISN'],
-                'jenis_kelamin' => $data['jenis_kelamin'],
-                'kelas_id' => $kelas->id,
-                'tahun_masuk' => $data['tahun_masuk'],
-                'nama_wali' => $data['nama_wali'],
-                'no_hp_wali' => $data['no_hp_wali'],
-                'status' => $data['status'],
-                'kategori_keringanan' => $data['kategori_keringanan'] ?: 'Reguler',
-            ];
-        }
-
-        if (! empty($errors)) {
-            return back()->with('error', 'Import dibatalkan. Tidak ada data yang disimpan.')->with('import_errors', $errors);
-        }
-
-        if (empty($validRows)) {
-            return back()->with('error', 'Tidak ada baris data valid yang ditemukan.');
-        }
-
-        DB::transaction(function () use ($validRows) {
-            foreach ($validRows as $row) {
-                $user = User::create([
-                    'name' => $row['nama_lengkap'],
-                    'username' => $row['username'],
-                    'email' => $this->makeUniqueEmail($row['username']),
-                    'password' => $row['password'],
-                    'role' => 'siswa',
-                    'status' => $this->mapUserStatus($row['status']),
-                ]);
-
-                Siswa::create([
-                    'user_id' => $user->id,
-                    'tingkat_id' => $row['tingkat_id'],
-                    'username' => $row['username'],
-                    'nama_lengkap' => $row['nama_lengkap'],
-                    'NIS' => $row['NIS'],
-                    'NISN' => $row['NISN'],
-                    'jenis_kelamin' => $row['jenis_kelamin'],
-                    'kelas_id' => $row['kelas_id'],
-                    'tahun_masuk' => $row['tahun_masuk'],
-                    'nama_wali' => $row['nama_wali'],
-                    'no_hp_wali' => $row['no_hp_wali'],
-                    'status' => $row['status'],
-                    'kategori_keringanan' => $row['kategori_keringanan'],
-                ]);
-            }
-        });
 
         app(ActivityLogService::class)->record(
             'data_master',
             'create',
-            'Import data siswa: ' . count($validRows) . ' baris berhasil.',
+            'Import data siswa: ' . $import->importedCount . ' baris berhasil.',
             null,
-            ['jumlah' => count($validRows)],
+            ['jumlah' => $import->importedCount],
             $request
         );
 
-        return redirect()->route('admin.siswa.index')->with('success', 'Import berhasil. ' . count($validRows) . ' data siswa dan akun login ditambahkan.');
+        return redirect()->route('admin.siswa.index')
+            ->with('success', 'Import berhasil. ' . $import->importedCount . ' data siswa dan akun login ditambahkan.');
     }
 }

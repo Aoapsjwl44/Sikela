@@ -14,30 +14,17 @@ class LaporanService
 {
     public function keuanganFilters(array $filters): array
     {
-        $periode = $filters['periode'] ?? 'bulan_ini';
         $now = Carbon::now();
-        switch ($periode) {
-            case 'hari_ini': $start = $now->copy()->startOfDay(); $end = $now->copy()->endOfDay(); break;
-            case 'bulan_lalu': $start = $now->copy()->subMonthNoOverflow()->startOfMonth(); $end = $now->copy()->subMonthNoOverflow()->endOfMonth(); break;
-            case 'tahun_ini': $start = $now->copy()->startOfYear(); $end = $now->copy()->endOfYear(); break;
-            case 'custom':
-                $start = !empty($filters['start_date']) ? Carbon::parse($filters['start_date'])->startOfDay() : $now->copy()->startOfMonth();
-                $end = !empty($filters['end_date']) ? Carbon::parse($filters['end_date'])->endOfDay() : $now->copy()->endOfMonth();
-                break;
-            case 'bulan_ini':
-            default:
-                $periode = 'bulan_ini';
-                $start = $now->copy()->startOfMonth(); $end = $now->copy()->endOfMonth(); break;
-        }
+
         return [
-            'periode' => $periode,
-            'start' => $start,
-            'end' => $end,
-            'status' => $filters['status'] ?? '',
-            'metode_pembayaran' => $filters['metode_pembayaran'] ?? '',
-            'tahun_ajaran_id' => $filters['tahun_ajaran_id'] ?? '',
+            'periode' => 'bulan_ini',
+            'start' => $now->copy()->startOfMonth(),
+            'end' => $now->copy()->endOfMonth(),
+            'status' => '',
+            'metode_pembayaran' => '',
+            'tahun_ajaran_id' => '',
             'q' => trim((string)($filters['q'] ?? '')),
-            'sort' => $filters['sort'] ?? 'terbaru',
+            'sort' => 'terbaru',
         ];
     }
 
@@ -46,9 +33,6 @@ class LaporanService
         $f = $this->keuanganFilters($filters);
         $q = TransaksiSpp::query()->with(['siswa.kelas', 'petugas', 'tahunAjaran']);
         $q->whereBetween('tanggal_bayar', [$f['start'], $f['end']]);
-        if ($f['status'] !== '') $q->where('status', $f['status']);
-        if ($f['metode_pembayaran'] !== '') $q->where('metode_pembayaran', $f['metode_pembayaran']);
-        if ($f['tahun_ajaran_id'] !== '') $q->where('tahun_ajaran_id', $f['tahun_ajaran_id']);
         if ($f['q'] !== '') {
             $term = $f['q'];
             $q->where(function ($sub) use ($term) {
@@ -62,22 +46,13 @@ class LaporanService
                     });
             });
         }
-        match ($f['sort']) {
-            'terlama' => $q->orderBy('tanggal_bayar')->orderBy('id'),
-            'nominal_desc' => $q->orderByDesc('nominal_bayar'),
-            'nominal_asc' => $q->orderBy('nominal_bayar'),
-            default => $q->orderByDesc('tanggal_bayar')->orderByDesc('id'),
-        };
-        return $q;
+        return $q->orderByDesc('tanggal_bayar')->orderByDesc('id');
     }
 
     public function keuanganSummary(array $filters): array
     {
         $f = $this->keuanganFilters($filters);
         $base = TransaksiSpp::query()->whereBetween('tanggal_bayar', [$f['start'], $f['end']]);
-        if ($f['status'] !== '') $base->where('status', $f['status']);
-        if ($f['metode_pembayaran'] !== '') $base->where('metode_pembayaran', $f['metode_pembayaran']);
-        if ($f['tahun_ajaran_id'] !== '') $base->where('tahun_ajaran_id', $f['tahun_ajaran_id']);
         if ($f['q'] !== '') {
             $term = $f['q'];
             $base->where(function ($sub) use ($term) {
@@ -113,16 +88,11 @@ class LaporanService
 
     public function tunggakanData(array $filters): array
     {
-        $tahunAjaranId = $filters['tahun_ajaran_id'] ?? '';
-        $kelasId = $filters['kelas_id'] ?? '';
         $q = trim((string)($filters['q'] ?? ''));
-        $bulan = $filters['bulan_saat_bayar'] ?? '';
         $bulanList = ['januari','februari','maret','april','mei','juni','juli','agustus','september','oktober','november','desember'];
-        $targetBulans = $bulan !== '' ? [$bulan] : $bulanList;
+        $targetBulans = $bulanList;
 
         $siswaQuery = Siswa::query()->with(['kelas', 'tingkat', 'tahunAjaran'])->where('status', 'Aktif');
-        if ($kelasId !== '') $siswaQuery->where('kelas_id', $kelasId);
-        if ($tahunAjaranId !== '') $siswaQuery->where('tahun_ajaran_id', $tahunAjaranId);
         if ($q !== '') {
             $siswaQuery->where(function ($sub) use ($q) {
                 $sub->where('nama_lengkap', 'like', "%{$q}%")
@@ -138,7 +108,6 @@ class LaporanService
             foreach ($targetBulans as $b) {
                 $paid = TransaksiSpp::where('siswa_id', $siswa->id)
                     ->where('bulan_saat_bayar', $b)
-                    ->when($tahunAjaranId !== '', fn($qq) => $qq->where('tahun_ajaran_id', $tahunAjaranId))
                     ->whereIn('status', ['lunas', 'menunggu_verifikasi'])
                     ->exists();
                 if (!$paid) {
@@ -182,9 +151,6 @@ class LaporanService
     public function siswaQuery(array $filters): Builder
     {
         $q = Siswa::query()->with(['kelas', 'tahunAjaran', 'tingkat', 'user']);
-        if (!empty($filters['tahun_ajaran_id'])) $q->where('tahun_ajaran_id', $filters['tahun_ajaran_id']);
-        if (!empty($filters['kelas_id'])) $q->where('kelas_id', $filters['kelas_id']);
-        if (!empty($filters['status'])) $q->where('status', $filters['status']);
         $term = trim((string)($filters['q'] ?? ''));
         if ($term !== '') {
             $q->where(function ($sub) use ($term) {
@@ -195,14 +161,7 @@ class LaporanService
                     ->orWhere('nama_wali', 'like', "%{$term}%");
             });
         }
-        $sort = $filters['sort'] ?? 'nama_asc';
-        match ($sort) {
-            'nama_desc' => $q->orderByDesc('nama_lengkap'),
-            'terbaru' => $q->orderByDesc('id'),
-            'terlama' => $q->orderBy('id'),
-            default => $q->orderBy('nama_lengkap'),
-        };
-        return $q;
+        return $q->orderBy('nama_lengkap');
     }
 
     public function siswaSummary(array $filters): array

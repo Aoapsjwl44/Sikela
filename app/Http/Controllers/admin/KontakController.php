@@ -36,7 +36,6 @@ class KontakController extends Controller
     private function filteredQuery(Request $request): Builder
     {
         $q = trim((string) $request->query('q', ''));
-        $status = (string) $request->query('status', '');
 
         $messagesQuery = ContactMessage::query();
         if ($q !== '') {
@@ -46,9 +45,6 @@ class KontakController extends Controller
                     ->orWhere('subject', 'like', "%{$q}%")
                     ->orWhere('message', 'like', "%{$q}%");
             });
-        }
-        if ($status !== '') {
-            $messagesQuery->where('status', $status);
         }
 
         return $messagesQuery->orderByDesc('created_at');
@@ -61,7 +57,6 @@ class KontakController extends Controller
         $settings = $this->settingsForPage();
 
         $q = trim((string) $request->query('q', ''));
-        $status = (string) $request->query('status', '');
 
         $messagesQuery = $this->filteredQuery($request);
 
@@ -92,7 +87,7 @@ class KontakController extends Controller
             ];
         }
 
-        return view('pages.admin.kontak-wa.index', compact('settings', 'messages', 'stats', 'q', 'status', 'loadError'));
+        return view('pages.admin.kontak-wa.index', compact('settings', 'messages', 'stats', 'q', 'loadError'));
     }
 
     public function exportExcel(Request $request)
@@ -109,7 +104,7 @@ class KontakController extends Controller
         $items = $this->filteredQuery($request)->get();
         $pdf = Pdf::loadView('pages.admin.kontak-wa.export-pdf', [
             'items' => $items,
-            'filters' => $request->only(['q', 'status']),
+            'filters' => $request->only(['q']),
             'generatedAt' => now(),
         ])->setPaper('a4', 'landscape');
 

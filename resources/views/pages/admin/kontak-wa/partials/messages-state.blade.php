@@ -12,7 +12,7 @@
             'icon' => 'search_off',
             'iconClasses' => 'bg-slate-50 text-slate-500 ring-slate-200',
             'title' => 'Tidak Ada Pesan yang Cocok',
-            'description' => 'Coba gunakan kata kunci lain atau ubah filter status untuk menemukan pesan yang dicari.',
+            'description' => 'Coba gunakan kata kunci lain untuk menemukan pesan yang dicari.',
         ],
         default => [
             'icon' => 'inbox',
@@ -39,7 +39,7 @@
     @elseif ($state === 'no-results')
         <a href="{{ route('admin.kontak-wa.index') }}" class="mt-5 inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40">
             <span class="material-symbols-outlined text-[16px]" aria-hidden="true">restart_alt</span>
-            Reset Pencarian &amp; Filter
+            Reset Pencarian
         </a>
     @else
         <a href="{{ request()->fullUrl() }}" class="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500/40">

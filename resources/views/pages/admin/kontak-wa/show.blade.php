@@ -17,15 +17,6 @@
         <a href="{{ route('admin.kontak-wa.index') }}" class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 hover:bg-slate-50">Kembali</a>
     </div>
 
-    @if(session('success'))
-        <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 font-body text-[12px] text-emerald-800">{{ session('success') }}</div>
-    @endif
-    @if($errors->any())
-        <div class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 font-body text-[12px] text-rose-800">
-            <ul class="list-disc pl-5">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
-        </div>
-    @endif
-
     <div class="grid grid-cols-1 gap-4 xl:grid-cols-12">
         <article class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm shadow-slate-200/40 xl:col-span-8">
             <div class="flex flex-wrap items-center gap-2">

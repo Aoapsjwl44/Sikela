@@ -20,9 +20,6 @@
 <p class="meta">SIKELA &bull; Dicetak pada {{ $generatedAt->format('d/m/Y H:i') }}</p>
 @if(!empty(array_filter($filters ?? [])))
 <div class="filters"><strong>Filter:</strong>
-  @if(!empty($filters['tahun_ajaran_id'])) <span>Tahun Ajaran ID: {{ $filters['tahun_ajaran_id'] }}</span>@endif
-  @if(!empty($filters['kelas_id'])) <span>Kelas ID: {{ $filters['kelas_id'] }}</span>@endif
-  @if(!empty($filters['bulan_saat_bayar'])) <span>Bulan: {{ ucfirst($filters['bulan_saat_bayar']) }}</span>@endif
   @if(!empty($filters['q'])) <span>Pencarian: {{ $filters['q'] }}</span>@endif
 </div>
 @endif

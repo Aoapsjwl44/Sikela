@@ -1,6 +1,6 @@
 @extends('layouts.admin.admin')
 
-@section('title', 'Data Siswa â€” SIKELA v2.0')
+@section('title', 'Data Siswa — SIKELA v2.0')
 
 @section('content')
 <div class="space-y-4 pb-4">
@@ -38,6 +38,24 @@
       </div>
     </div>
 
+    @if(session('success'))
+        <div class="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-emerald-800">
+            <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <p class="font-body text-[12px]">{{ session('success') }}</p>
+        </div>
+    @endif
+    @if(session('error'))
+        <div class="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50/80 px-4 py-3 text-red-700">
+            <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
+            <p class="font-body text-[12px]">{{ session('error') }}</p>
+        </div>
+    @endif
+    @if($errors->any())
+        <div class="rounded-xl border border-red-200 bg-red-50/80 px-4 py-3 text-red-700">
+            <ul class="list-disc pl-5 font-body text-[12px]">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+        </div>
+    @endif
+
     <!-- Kartu Statistik Ringkasan Data Siswa -->
     <section class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Ringkasan Data Siswa">
       <article class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm shadow-slate-200/40">
@@ -47,7 +65,7 @@
             <p id="stat-total-siswa" class="mt-2 font-headline text-[22px] font-semibold leading-7 tracking-tight text-light-on-surface tabular-nums">0</p>
             <p class="mt-1.5 font-body text-[12px] text-light-outline">Seluruh data siswa tercatat.</p>
           </div>
-          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-50 text-slate-600 ring-1 ring-slate-200"><svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0z"/></svg></div>
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-50 text-slate-600 ring-1 ring-slate-200"><svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg></div>
         </div>
       </article>
       <article class="rounded-lg border border-emerald-200/70 bg-emerald-50/40 p-4 shadow-sm shadow-emerald-100/40">
@@ -87,20 +105,14 @@
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h3 class="font-headline text-[18px] font-semibold text-light-on-surface">Daftar Siswa</h3>
-            <p class="mt-0.5 font-body text-[12px] text-light-outline">Cari dan filter siswa berdasarkan identitas, kelas, gender, atau status.</p>
+            <p class="mt-0.5 font-body text-[12px] text-light-outline">Cari siswa berdasarkan NISN, NIS, atau nama siswa.</p>
           </div>
         </div>
-        <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-12">
-          <div class="md:col-span-4">
-            <label class="relative block">
-              <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></span>
-              <input type="text" id="f-search" placeholder="Cari NISN, NIS, atau nama siswa..." class="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
-            </label>
-          </div>
-          <div class="md:col-span-3"><select id="f-kelas" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15"><option value="">Semua Kelas</option></select></div>
-          <div class="md:col-span-2"><select id="f-jk" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15"><option value="">Semua Gender</option><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></div>
-          <div class="md:col-span-2"><select id="f-status" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15"><option value="">Semua Status</option><option value="Aktif">Aktif</option><option value="Nonaktif">Nonaktif</option><option value="Lulus">Lulus</option><option value="Pindah">Pindah</option></select></div>
-          <div class="md:col-span-1"><button type="button" onclick="resetSiswaFilter()" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 hover:bg-slate-50">Reset</button></div>
+        <div class="mt-4">
+          <label class="relative block max-w-md">
+            <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></span>
+            <input type="text" id="f-search" placeholder="Cari NISN, NIS, atau nama siswa..." class="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+          </label>
         </div>
       </div>
 
@@ -122,12 +134,13 @@
         </table>
       </div>
       <div id="siswa-empty" class="hidden px-4 py-10 text-center">
-        <div class="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-500"><svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0z"/></svg></div>
+        <div class="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-500"><svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg></div>
         <p class="mt-4 font-label text-[13px] text-light-on-surface">Tidak ada data siswa ditemukan</p>
-        <p class="mt-1 font-body text-[12px] text-light-outline">Coba ubah kata kunci atau filter pencarian.</p>
+        <p class="mt-1 font-body text-[12px] text-light-outline">Coba ubah kata kunci pencarian.</p>
       </div>
     </section>
 </div>
+
 <!-- Modal Tambah/Edit Siswa -->
 <div id="modal-siswa" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
     <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-5 shadow-xl">
@@ -146,7 +159,11 @@
         <div class="sm:col-span-2"><label class="block font-label text-[11px]">Nama Lengkap *</label><input type="text" name="nama_lengkap" id="s-nama" required class="mt-1 w-full rounded-md border border-light-outline-variant px-3 py-2 font-body text-[12px]"></div>
         <div><label class="block font-label text-[11px]">Username Login *</label><input type="text" name="username" id="s-username" required class="mt-1 w-full rounded-md border border-light-outline-variant px-3 py-2 font-body text-[12px]"></div>
         <div><label class="block font-label text-[11px]">Jenis Kelamin *</label><select name="jenis_kelamin" id="s-jk" class="mt-1 w-full rounded-md border border-light-outline-variant px-3 py-2 font-body text-[12px]"><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></div>
-        <div><label class="block font-label text-[11px]">Tingkat Kelas *</label><select name="tingkat_id" id="s-tingkat" class="mt-1 w-full rounded-md border border-light-outline-variant px-3 py-2 font-body text-[12px]"></select></div>
+        <div>
+          <label class="block font-label text-[11px]">Tingkat Kelas *</label>
+          <input type="hidden" name="tingkat_id" id="s-tingkat-id">
+          <select id="s-tingkat" required class="mt-1 w-full rounded-md border border-light-outline-variant px-3 py-2 font-body text-[12px]"></select>
+        </div>
         <div><label class="block font-label text-[11px]">Kelas *</label><select name="kelas_id" id="s-kelas" class="mt-1 w-full rounded-md border border-light-outline-variant px-3 py-2 font-body text-[12px]"></select></div>
         <div><label class="block font-label text-[11px]">Tahun Masuk *</label><input type="number" name="tahun_masuk" id="s-tahun" value="{{ date('Y') }}" class="mt-1 w-full rounded-md border border-light-outline-variant px-3 py-2 font-mono text-[12px]"></div>
         <div><label class="block font-label text-[11px]">Status Siswa *</label><select name="status" id="s-status" class="mt-1 w-full rounded-md border border-light-outline-variant px-3 py-2 font-body text-[12px]"><option value="Aktif">Aktif</option><option value="Nonaktif">Nonaktif</option><option value="Lulus">Lulus</option><option value="Pindah">Pindah</option></select></div>
@@ -175,44 +192,56 @@
       </div>
     </div>
 </div>
-@endsection
 
-    <!-- Modal Import Siswa -->
-    <div id="modal-import-info" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4">
-        <div class="w-full max-w-lg rounded-lg bg-white p-5 shadow-xl">
-            <div class="flex items-start justify-between gap-3">
-                <div>
-                    <h3 class="font-headline text-[18px] font-semibold text-light-on-surface">Import Data Siswa</h3>
-                    <p class="mt-1 font-body text-[12px] text-light-outline">Unggah file Excel/CSV sesuai template. Data divalidasi per baris; jika ada error, import dibatalkan.</p>
-                </div>
-                <button type="button" onclick="closeImportInfoModal()" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700"><svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
+<!-- Modal Import Siswa -->
+<div id="modal-import-info" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4">
+    <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-lg bg-white p-5 shadow-xl">
+        <div class="flex items-start justify-between gap-3">
+            <div>
+                <h3 class="font-headline text-[18px] font-semibold text-light-on-surface">Import Data Siswa</h3>
+                <p class="mt-1 font-body text-[12px] text-light-outline">Unggah file Excel/CSV sesuai template. Data divalidasi per baris; jika ada error, import dibatalkan.</p>
             </div>
-            <div class="mt-4 rounded-lg border border-emerald-100 bg-emerald-50/60 p-3 font-body text-[12px] text-emerald-900">
-                <p class="font-medium">Template & ketentuan</p>
-                <ul class="mt-1 list-disc pl-5 text-emerald-800">
-                    <li>Gunakan template agar header sesuai.</li>
-                    <li>Kolom wajib: nisn, nis, nama_lengkap, username, jenis_kelamin, nama_kelas, nama_tingkat, tahun_masuk, nama_wali, status.</li>
-                    <li>Nama kelas/tingkat harus sudah ada di Data Master.</li>
-                </ul>
-                <a href="{{ route('admin.siswa.template') }}" class="mt-2 inline-flex items-center gap-1.5 font-medium text-emerald-700 underline">
-                    <svg class="h-4 w-4 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M7.5 12L12 16.5m0 0L16.5 12M12 16.5V3"/></svg>
-                    <span>Unduh template import</span>
-                </a>
-            </div>
-            <form action="{{ route('admin.siswa.import') }}" method="POST" enctype="multipart/form-data" class="mt-4 space-y-4">
-                @csrf
-                <div>
-                    <label class="block font-label text-[12px] text-slate-700">File Excel/CSV</label>
-                    <input type="file" name="file" accept=".xlsx,.xls,.csv" required class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] file:mr-3 file:rounded-md file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:text-emerald-700">
-                    <p class="mt-1 font-body text-[12px] text-slate-500">Maks. 5 MB. Format: .xlsx, .xls, .csv.</p>
-                </div>
-                <div class="flex justify-end gap-2">
-                    <button type="button" onclick="closeImportInfoModal()" class="rounded-lg border border-slate-300 px-3 py-2 font-label text-[12px] text-slate-700 hover:bg-slate-50">Batal</button>
-                    <button type="submit" class="rounded-lg bg-emerald-700 px-3 py-2 font-label text-[12px] text-white hover:bg-emerald-800">Proses Import</button>
-                </div>
-            </form>
+            <button type="button" onclick="closeImportInfoModal()" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700"><svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
         </div>
+        <div class="mt-4 rounded-lg border border-emerald-100 bg-emerald-50/60 p-3 font-body text-[12px] text-emerald-900">
+            <p class="font-medium">Template & ketentuan</p>
+            <ul class="mt-1 list-disc pl-5 text-emerald-800">
+                <li>Gunakan template agar header sesuai.</li>
+                <li>Kolom wajib: nisn, nis, nama_lengkap, username, jenis_kelamin, nama_kelas, nama_tingkat, tahun_masuk, nama_wali, status.</li>
+                <li>Nama kelas/tingkat harus sudah ada di Data Master.</li>
+            </ul>
+            <a href="{{ route('admin.siswa.template') }}" class="mt-2 inline-flex items-center gap-1.5 font-medium text-emerald-700 underline">
+                <svg class="h-4 w-4 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M7.5 12L12 16.5m0 0L16.5 12M12 16.5V3"/></svg>
+                <span>Unduh template import</span>
+            </a>
+        </div>
+
+        @if(session('import_errors') && count(session('import_errors')) > 0)
+            <div class="mt-4 max-h-44 overflow-y-auto rounded-lg border border-red-200 bg-red-50 p-3 font-body text-[12px] text-red-700">
+                <p class="font-medium">Rincian error import:</p>
+                <ul class="mt-1.5 list-disc space-y-1 pl-5">
+                    @foreach(session('import_errors') as $err)
+                        <li>{{ $err }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <form action="{{ route('admin.siswa.import') }}" method="POST" enctype="multipart/form-data" class="mt-4 space-y-4">
+            @csrf
+            <div>
+                <label class="block font-label text-[12px] text-slate-700">File Excel/CSV</label>
+                <input type="file" name="file" accept=".xlsx,.xls,.csv" required class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] file:mr-3 file:rounded-md file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:text-emerald-700">
+                <p class="mt-1 font-body text-[12px] text-slate-500">Maks. 5 MB. Format: .xlsx, .xls, .csv.</p>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeImportInfoModal()" class="rounded-lg border border-slate-300 px-3 py-2 font-label text-[12px] text-slate-700 hover:bg-slate-50">Batal</button>
+                <button type="submit" class="rounded-lg bg-emerald-700 px-3 py-2 font-label text-[12px] text-white hover:bg-emerald-800">Proses Import</button>
+            </div>
+        </form>
     </div>
+</div>
+@endsection
 
 @push('scripts')
 <script>
@@ -223,6 +252,15 @@
     let currentPage = 1;
     const perPage = 5;
 
+    function esc(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function getTingkatLabel(t) {
       return t?.nama_tingkat ?? t?.tingkat_kelas ?? t?.nama ?? '';
     }
@@ -231,15 +269,89 @@
       return k?.nama_kelas ?? k?.nama ?? '';
     }
 
-    function populateKelasOptions(selectedTingkatId = '', selectedKelasId = '') {
+    function normalizeText(val) {
+      return String(val ?? '').trim().toLowerCase();
+    }
+
+    function getUniqueTingkatLevels() {
+      const seen = new Set();
+      const levels = [];
+
+      tingkatData.forEach((t) => {
+        const label = String(getTingkatLabel(t)).trim();
+        const key = normalizeText(label);
+        if (!label || seen.has(key)) return;
+        seen.add(key);
+        levels.push(label);
+      });
+
+      const order = { x: 1, xi: 2, xii: 3 };
+      levels.sort((a, b) => {
+        const aa = order[normalizeText(a)] ?? 99;
+        const bb = order[normalizeText(b)] ?? 99;
+        if (aa !== bb) return aa - bb;
+        return a.localeCompare(b, 'id');
+      });
+
+      return levels;
+    }
+
+    function inferJurusanFromKelasName(namaKelas) {
+      const name = normalizeText(namaKelas);
+      const jurusans = [...new Set(tingkatData.map(t => String(t?.jurusan ?? '').trim()).filter(Boolean))];
+      jurusans.sort((a, b) => b.length - a.length);
+      for (const jurusan of jurusans) {
+        const j = normalizeText(jurusan);
+        if (j && (name === j || name.startsWith(j + ' ') || name.startsWith(j + '-') || name.includes(' ' + j + ' '))) {
+          return jurusan;
+        }
+      }
+      return '';
+    }
+
+    function resolveTingkatRecord(levelName, kelasId = '') {
+      const level = normalizeText(levelName);
+      if (!level) return null;
+
+      const candidates = tingkatData.filter(t => normalizeText(getTingkatLabel(t)) === level);
+      if (!candidates.length) return null;
+      if (candidates.length === 1) return candidates[0];
+
+      const kelas = kelasData.find(k => String(k.id) === String(kelasId));
+      const jurusan = inferJurusanFromKelasName(kelas?.nama_kelas ?? '');
+      if (jurusan) {
+        const byJurusan = candidates.find(t => normalizeText(t?.jurusan) === normalizeText(jurusan));
+        if (byJurusan) return byJurusan;
+      }
+
+      return candidates[0];
+    }
+
+    function syncHiddenTingkatId() {
+      const hidden = document.getElementById('s-tingkat-id');
+      const tingkatSelect = document.getElementById('s-tingkat');
       const kelasSelect = document.getElementById('s-kelas');
-      if (!kelasSelect) return;
+      if (!hidden || !tingkatSelect) return;
 
-      const tingkatObj = tingkatData.find(t => String(t.id) === String(selectedTingkatId));
-      const tingkatName = tingkatObj ? String(getTingkatLabel(tingkatObj)).trim().toLowerCase() : '';
+      const level = String(tingkatSelect.value ?? '').trim();
+      const kelasId = kelasSelect ? String(kelasSelect.value ?? '') : '';
+      const record = resolveTingkatRecord(level, kelasId);
 
-      const filteredKelas = tingkatName
-        ? kelasData.filter(k => String(k.tingkat_kelas ?? '').trim().toLowerCase() === tingkatName)
+      // Simpan ID record tingkat_kelas yang sesuai level+jurusan (jika bisa ditentukan dari kelas).
+      hidden.value = record ? String(record.id) : '';
+    }
+
+    function populateKelasOptions(selectedLevel = '', selectedKelasId = '') {
+      const tingkatSelect = document.getElementById('s-tingkat');
+      const kelasSelect = document.getElementById('s-kelas');
+      if (!tingkatSelect || !kelasSelect) return;
+
+      const level = normalizeText(selectedLevel !== '' && selectedLevel !== null && selectedLevel !== undefined
+        ? selectedLevel
+        : tingkatSelect.value);
+
+      const filteredKelas = level
+        ? kelasData.filter(k => normalizeText(k.tingkat_kelas) === level)
         : kelasData;
 
       const listToRender = filteredKelas.length > 0 ? filteredKelas : kelasData;
@@ -248,50 +360,51 @@
         '<option value="">-- Pilih Kelas --</option>' +
         listToRender.map(k => `<option value="${k.id}">${esc(getKelasLabel(k))}</option>`).join('');
 
-      if (selectedKelasId !== '' && selectedKelasId !== null && selectedKelasId !== undefined) {
+      if (selectedKelasId !== '' && selectedKelasId !== null && selectedKelasId !== undefined && String(selectedKelasId) !== '') {
         kelasSelect.value = String(selectedKelasId);
       }
+
+      syncHiddenTingkatId();
     }
 
     function populateSelects(selectedTingkatId = '', selectedKelasId = '') {
-      const fKelas = document.getElementById('f-kelas');
-      if (fKelas) {
-        fKelas.innerHTML =
-          '<option value="">Semua Kelas</option>' +
-          kelasData.map(k => `<option value="${k.id}">${esc(getKelasLabel(k))}</option>`).join('');
-      }
-
       const tingkatSelect = document.getElementById('s-tingkat');
+      const hidden = document.getElementById('s-tingkat-id');
+
+      const selectedTingkatRecord = tingkatData.find(t => String(t.id) === String(selectedTingkatId));
+      const selectedKelas = kelasData.find(k => String(k.id) === String(selectedKelasId));
+      const selectedLevel = selectedTingkatRecord
+        ? String(getTingkatLabel(selectedTingkatRecord)).trim()
+        : String(selectedKelas?.tingkat_kelas ?? '').trim();
+
       if (tingkatSelect) {
+        const levels = getUniqueTingkatLevels();
         tingkatSelect.innerHTML =
           '<option value="">-- Pilih Tingkat --</option>' +
-          tingkatData.map(t => `<option value="${t.id}">${esc(getTingkatLabel(t))}</option>`).join('');
+          levels.map(level => `<option value="${esc(level)}">${esc(level)}</option>`).join('');
 
-        if (selectedTingkatId !== '' && selectedTingkatId !== null && selectedTingkatId !== undefined) {
-          tingkatSelect.value = String(selectedTingkatId);
+        if (selectedLevel) {
+          tingkatSelect.value = selectedLevel;
         }
       }
 
-      const activeTingkatId = tingkatSelect ? tingkatSelect.value : selectedTingkatId;
-      populateKelasOptions(activeTingkatId, selectedKelasId);
+      if (hidden) {
+        hidden.value = selectedTingkatId !== '' && selectedTingkatId !== null && selectedTingkatId !== undefined
+          ? String(selectedTingkatId)
+          : '';
+      }
+
+      populateKelasOptions(selectedLevel, selectedKelasId);
     }
 
     function getFilteredSiswa() {
       const q = document.getElementById('f-search').value.trim().toLowerCase();
-      const kId = document.getElementById('f-kelas').value;
-      const jk = document.getElementById('f-jk').value;
-      const st = document.getElementById('f-status').value;
 
-      return siswasData.filter(s => {
-        const matchQ = !q ||
-          String(s.nama_lengkap ?? '').toLowerCase().includes(q) ||
-          String(s.NISN ?? '').toLowerCase().includes(q) ||
-          String(s.NIS ?? '').toLowerCase().includes(q);
-        const matchK = !kId || String(s.kelas_id) === kId;
-        const matchJk = !jk || s.jenis_kelamin === jk;
-        const matchSt = !st || s.status === st;
-        return matchQ && matchK && matchJk && matchSt;
-      });
+      return siswasData.filter(s => !q ||
+        String(s.nama_lengkap ?? '').toLowerCase().includes(q) ||
+        String(s.NISN ?? '').toLowerCase().includes(q) ||
+        String(s.NIS ?? '').toLowerCase().includes(q)
+      );
     }
 
     function statusBadge(status) {
@@ -334,14 +447,22 @@
             <td class="px-3 py-3">${esc(s.jenis_kelamin)}</td>
             <td class="px-3 py-3">${kls ? esc(getKelasLabel(kls)) : '-'}</td>
             <td class="px-3 py-3">${statusBadge(s.status)}</td>
-            <td class="px-3 py-3 text-right whitespace-nowrap space-x-1.5">
-              <button type="button" onclick="detailSiswa(${s.id})" title="Lihat Detail" class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant transition-colors hover:border-light-primary/40 hover:text-light-primary"><span class="material-symbols-outlined text-[17px]">visibility</span></button>
-              <button type="button" onclick="openSiswaModal(${s.id})" title="Edit Siswa" class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-light-primary/30 bg-success-surface/50 text-light-primary transition-colors hover:bg-success-surface"><span class="material-symbols-outlined text-[17px]">edit</span></button>
-              <form action="{{ url('admin/siswa') }}/${s.id}" method="POST" class="inline-block" onsubmit="return confirm('Yakin ingin menghapus siswa ini?')">
-                @csrf
-                @method('DELETE')
-                <button type="submit" title="Hapus Siswa" class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-light-error/30 bg-light-error-container/40 text-light-on-error-container transition-colors hover:bg-light-error-container"><span class="material-symbols-outlined text-[17px]">delete</span></button>
-              </form>
+            <td class="px-3 py-3 text-right whitespace-nowrap">
+              <div class="flex items-center justify-end gap-1.5">
+                <button type="button" onclick="detailSiswa(${s.id})" title="Lihat detail siswa" aria-label="Lihat detail siswa ${esc(s.nama_lengkap)}" class="admin-action">
+                  <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                </button>
+                <button type="button" onclick="openSiswaModal(${s.id})" title="Edit data siswa" aria-label="Edit data siswa ${esc(s.nama_lengkap)}" class="admin-action">
+                  <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
+                </button>
+                <form action="{{ url('admin/siswa') }}/${s.id}" method="POST" class="inline-flex" data-admin-confirm="Yakin ingin menghapus siswa ini? Data yang dihapus tidak dapat dikembalikan." data-admin-confirm-title="Hapus Data Siswa" data-admin-confirm-label="Ya, Hapus">
+                  @csrf
+                  @method('DELETE')
+                  <button type="submit" title="Hapus data siswa" aria-label="Hapus data siswa ${esc(s.nama_lengkap)}" class="admin-action admin-action--danger">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                  </button>
+                </form>
+              </div>
             </td>
           </tr>`;
         }).join('');
@@ -368,12 +489,10 @@
           document.getElementById('s-nama').value = s.nama_lengkap;
           document.getElementById('s-username').value = s.username;
           document.getElementById('s-jk').value = s.jenis_kelamin;
-          if (s.tingkat_id) {
-            document.getElementById('s-tingkat').value = String(s.tingkat_id);
-          }
           if (s.kelas_id) {
             document.getElementById('s-kelas').value = String(s.kelas_id);
           }
+          syncHiddenTingkatId();
           document.getElementById('s-tahun').value = s.tahun_masuk;
           document.getElementById('s-status').value = s.status;
           document.getElementById('s-wali').value = s.nama_wali;
@@ -419,10 +538,6 @@
       document.getElementById('modal-detail-siswa').classList.remove('flex');
     }
 
-    function esc(str) {
-      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-
     function openImportInfoModal() {
       const modal = document.getElementById('modal-import-info');
       modal.classList.remove('hidden');
@@ -437,23 +552,14 @@
 
     function exportSiswa(format) {
       const params = new URLSearchParams();
-      const q = document.getElementById('f-search').value.trim();
-      const kelas = document.getElementById('f-kelas').value;
-      const jk = document.getElementById('f-jk').value;
-      const status = document.getElementById('f-status').value;
+      const q = (document.getElementById('f-search').value || '').trim();
       if (q) params.set('q', q);
-      if (kelas) params.set('kelas_id', kelas);
-      if (jk) params.set('jenis_kelamin', jk);
-      if (status) params.set('status', status);
-
-      const base = format === 'pdf'
-        ? "{{ route('admin.siswa.export.pdf') }}"
-        : "{{ route('admin.siswa.export.excel') }}";
+      const base = format === 'pdf' ? "{{ route('admin.siswa.export.pdf') }}" : "{{ route('admin.siswa.export.excel') }}";
       window.location.href = base + (params.toString() ? '?' + params.toString() : '');
     }
 
-    function initSiswaPage() {
-      populateSelects();
+    document.addEventListener('DOMContentLoaded', function () {
+      populateSelects('', '');
       renderSiswa();
 
       const tingkatEl = document.getElementById('s-tingkat');
@@ -463,26 +569,27 @@
         });
       }
 
-      ['f-search', 'f-kelas', 'f-jk', 'f-status'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-          el.addEventListener('input', () => {
-            currentPage = 1;
-            renderSiswa();
-          });
-          el.addEventListener('change', () => {
-            currentPage = 1;
-            renderSiswa();
-          });
-        }
-      });
-    }
+      const kelasEl = document.getElementById('s-kelas');
+      if (kelasEl) {
+        kelasEl.addEventListener('change', function () {
+          const tingkatEl2 = document.getElementById('s-tingkat');
+          const selectedKelas = kelasData.find(k => String(k.id) === String(this.value));
+          if (tingkatEl2 && selectedKelas && !String(tingkatEl2.value || '').trim()) {
+            const level = String(selectedKelas.tingkat_kelas ?? '').trim();
+            if (level) tingkatEl2.value = level;
+          }
+          syncHiddenTingkatId();
+        });
+      }
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initSiswaPage);
-    } else {
-      initSiswaPage();
-    }
+      document.getElementById('f-search').addEventListener('input', function () {
+        currentPage = 1;
+        renderSiswa();
+      });
+
+      @if((session('import_errors') && count(session('import_errors')) > 0) || $errors->has('file'))
+        openImportInfoModal();
+      @endif
+    });
 </script>
 @endpush
-

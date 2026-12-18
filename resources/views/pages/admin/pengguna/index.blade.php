@@ -21,11 +21,11 @@
             </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-            <a href="{{ route('admin.pengguna.export.excel', request()->query()) }}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 shadow-sm transition hover:bg-slate-50">
+            <a href="{{ route('admin.pengguna.export.excel', ['q' => request('q')]) }}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 shadow-sm transition hover:bg-slate-50">
                 <svg class="h-4 w-4 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M7.5 12L12 16.5m0 0L16.5 12M12 16.5V3"/></svg>
                 <span>Export Excel</span>
             </a>
-            <a href="{{ route('admin.pengguna.export.pdf', request()->query()) }}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 shadow-sm transition hover:bg-slate-50">
+            <a href="{{ route('admin.pengguna.export.pdf', ['q' => request('q')]) }}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 shadow-sm transition hover:bg-slate-50">
                 <svg class="h-4 w-4 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
                 <span>Export PDF</span>
             </a>
@@ -35,25 +35,6 @@
             </button>
         </div>
     </div>
-
-    @if(session('success'))
-        <div class="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-emerald-800">
-            <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <p class="font-body text-[12px]">{{ session('success') }}</p>
-        </div>
-    @endif
-    @if(session('error'))
-        <div class="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50/80 px-4 py-3 text-red-700">
-            <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <p class="font-body text-[12px]">{{ session('error') }}</p>
-        </div>
-    @endif
-    @if($errors->any())
-        <div class="rounded-xl border border-red-200 bg-red-50/80 px-4 py-3 text-red-700">
-            <p class="font-label text-[12px]">Periksa kembali input berikut:</p>
-            <ul class="mt-1 list-disc pl-5 font-body text-[12px]">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
-        </div>
-    @endif
 
     <section class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <article class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm shadow-slate-200/40">
@@ -83,13 +64,13 @@
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h3 class="font-headline text-[18px] font-semibold text-light-on-surface">Akun Pengguna</h3>
-                    <p class="mt-0.5 font-body text-[12px] text-light-outline">Cari akun, filter per peran/status, lalu kelola akses dari satu tempat.</p>
+                    <p class="mt-0.5 font-body text-[12px] text-light-outline">Cari akun berdasarkan nama, email, atau username, lalu kelola akses dari satu tempat.</p>
                 </div>
                 <div class="rounded-lg bg-slate-50 px-3 py-2 font-label text-[11px] text-light-outline ring-1 ring-slate-200">{{ $users->count() }} ditampilkan</div>
             </div>
 
-            <form method="GET" action="{{ route('admin.pengguna.index') }}" class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-12">
-                <div class="md:col-span-5">
+            <form method="GET" action="{{ route('admin.pengguna.index') }}" class="mt-4 flex flex-col gap-2 sm:flex-row">
+                <div class="flex-1">
                     <label class="relative block">
                         <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
                             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
@@ -97,25 +78,7 @@
                         <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari nama, email, atau username..." class="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
                     </label>
                 </div>
-                <div class="md:col-span-3">
-                    <select name="role" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
-                        <option value="">Semua Peran</option>
-                        @foreach($roleOptions as $value => $label)
-                            <option value="{{ $value }}" {{ request('role') === $value ? 'selected' : '' }}>{{ $label }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="md:col-span-2">
-                    <select name="status" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
-                        <option value="">Semua Status</option>
-                        <option value="aktif" {{ request('status') === 'aktif' ? 'selected' : '' }}>Aktif</option>
-                        <option value="nonaktif" {{ request('status') === 'nonaktif' ? 'selected' : '' }}>Nonaktif</option>
-                    </select>
-                </div>
-                <div class="md:col-span-2 flex gap-2">
-                    <button type="submit" class="inline-flex flex-1 items-center justify-center rounded-lg bg-slate-900 px-3 py-2 font-label text-[12px] text-white hover:bg-slate-800">Filter</button>
-                    <a href="{{ route('admin.pengguna.index') }}" class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 hover:bg-slate-50">Reset</a>
-                </div>
+                <button type="submit" class="inline-flex items-center justify-center rounded-lg bg-slate-900 px-4 py-2 font-label text-[12px] text-white hover:bg-slate-800">Cari</button>
             </form>
         </div>
 
@@ -181,9 +144,9 @@
                             <p>{{ $u->last_login_at ? $u->last_login_at->format('d M Y, H:i') : 'Belum ada login' }}</p>
                         </td>
                         <td class="px-4 py-3">
-                            <div class="flex items-center justify-end gap-2">
-                                <button type="button" onclick='openUserModal(@json($u))' title="Edit akun" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700">
-                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
+                            <div class="flex items-center justify-end gap-1.5">
+                                <button type="button" onclick='openUserModal(@json($u))' title="Edit akun pengguna" aria-label="Edit akun {{ $u->name }}" class="admin-action">
+                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
                                 </button>
                                 @if(!$isSelf)
                                 @php
@@ -194,17 +157,17 @@
                                         data-user-name="{{ $u->name }}"
                                         data-user-email="{{ $u->email }}"
                                         onclick="openDeleteModal(this)"
-                                        title="{{ $isLastAdmin ? 'Akun administrator terakhir tidak dapat dihapus' : 'Hapus akun' }}"
+                                        title="{{ $isLastAdmin ? 'Akun administrator terakhir tidak dapat dihapus' : 'Hapus akun pengguna' }}"
                                         aria-label="Hapus akun {{ $u->name }}"
                                         @disabled($isLastAdmin)
-                                        class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-slate-200 disabled:hover:bg-white disabled:hover:text-slate-600">
-                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                                        class="admin-action admin-action--danger">
+                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
                                 </button>
-                                <form action="{{ route('admin.pengguna.toggle-status', $u) }}" method="POST" class="inline-block" onsubmit="return confirm('{{ $statusAktif ? 'Nonaktifkan akun ini?' : 'Aktifkan kembali akun ini?' }}')">
+                                <form action="{{ route('admin.pengguna.toggle-status', $u) }}" method="POST" class="inline-flex" data-admin-confirm="{{ $statusAktif ? 'Nonaktifkan akun ini? Pengguna tidak dapat masuk sampai akun diaktifkan kembali.' : 'Aktifkan kembali akun ini? Pengguna akan dapat masuk kembali ke sistem.' }}" data-admin-confirm-title="{{ $statusAktif ? 'Nonaktifkan Akun' : 'Aktifkan Akun' }}" data-admin-confirm-label="{{ $statusAktif ? 'Ya, Nonaktifkan' : 'Ya, Aktifkan' }}" data-admin-confirm-variant="{{ $statusAktif ? 'danger' : 'primary' }}">
                                     @csrf
                                     @method('PATCH')
-                                    <button type="submit" title="{{ $statusAktif ? 'Nonaktifkan' : 'Aktifkan' }}" class="inline-flex h-9 items-center justify-center rounded-lg border border-slate-200 bg-white px-3 font-label text-[11px] text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-800">
-                                        {{ $statusAktif ? 'Nonaktifkan' : 'Aktifkan' }}
+                                    <button type="submit" title="{{ $statusAktif ? 'Nonaktifkan akun' : 'Aktifkan akun' }}" aria-label="{{ $statusAktif ? 'Nonaktifkan akun' : 'Aktifkan akun' }} {{ $u->name }}" class="admin-action">
+                                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5.636 5.636a9 9 0 1012.728 0M12 3v9"/></svg>
                                     </button>
                                 </form>
                                 @endif
@@ -218,7 +181,7 @@
                                 <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0z"/></svg>
                             </div>
                             <p class="mt-4 font-label text-[13px] text-light-on-surface">Belum ada akun yang cocok</p>
-                            <p class="mt-1 font-body text-[12px] text-light-outline">Coba ubah filter, atau tambahkan akun pengguna baru.</p>
+                            <p class="mt-1 font-body text-[12px] text-light-outline">Coba ubah kata kunci pencarian, atau tambahkan akun pengguna baru.</p>
                         </td>
                     </tr>
                     @endforelse

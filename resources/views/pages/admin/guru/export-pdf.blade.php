@@ -29,8 +29,6 @@
   <div class="filters">
     <strong>Filter:</strong>
     @if(!empty($filters['q'])) <span>Pencarian: {{ $filters['q'] }}</span>@endif
-    @if(!empty($filters['jenis_kelamin'])) <span>Jenis Kelamin: {{ $filters['jenis_kelamin'] }}</span>@endif
-    @if(!empty($filters['status'])) <span>Status: {{ $filters['status'] }}</span>@endif
   </div>
   @endif
   <table>

@@ -88,13 +88,13 @@ class ChatbotService
                 ->orderByDesc('prioritas')
                 ->orderByDesc('id')
                 ->limit(6)
-                ->get(['id', 'pertanyaaan', 'pertanyaan']);
+                ->get(['id', 'pertanyaan']);
 
             if ($rows->count() > 0) {
                 return $rows->map(function ($r) {
                     return [
                         'id' => $r->id,
-                        'pertanyaan' => (string) ($r->pertanyaaan ?? $r->pertanyaan ?? ''),
+                        'pertanyaan' => (string) ($r->pertanyaan ?? ''),
                     ];
                 })->values()->all();
             }
@@ -113,7 +113,7 @@ class ChatbotService
                 ->forBot($botType)
                 ->orderByDesc('prioritas')
                 ->orderByDesc('id')
-                ->get(['pertanyaaan', 'kata_kunci', 'jawaban']);
+                ->get(['pertanyaan', 'kata_kunci', 'jawaban']);
         } catch (\Throwable $e) {
             Log::warning('Chatbot knowledge query failed', ['bot_type' => $botType, 'error' => $e->getMessage()]);
             $items = collect();
@@ -148,7 +148,7 @@ class ChatbotService
             }
 
             // bonus kecocokan pertanyaan
-            $q = $this->normalize((string) ($item->pertanyaaan ?? ''));
+            $q = $this->normalize((string) ($item->pertanyaan ?? ''));
             if ($q !== '') {
                 foreach (array_filter(explode(' ', $q)) as $qt) {
                     if (strlen($qt) >= 4 && in_array($qt, $tokens, true)) $score += 1;

@@ -38,18 +38,6 @@
         </div>
     </div>
 
-    @if(session('success'))
-        <div class="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-emerald-800">
-            <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <p class="font-body text-[12px]">{{ session('success') }}</p>
-        </div>
-    @endif
-    @if($errors->any())
-        <div class="rounded-xl border border-red-200 bg-red-50/80 px-4 py-3 text-red-700">
-            <ul class="list-disc pl-5 font-body text-[12px]">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
-        </div>
-    @endif
-
     <section class="grid grid-cols-1 gap-4 md:grid-cols-3">
         <article class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm shadow-slate-200/40">
             <p class="font-label text-[12px] text-light-outline">Total Kelas</p>
@@ -74,19 +62,13 @@
                 <h3 class="font-headline text-[18px] font-semibold text-light-on-surface">Daftar Kelas</h3>
                 <p class="mt-0.5 font-body text-[12px] text-light-outline">Pantau komposisi kelas, tahun ajaran, dan jumlah siswa.</p>
             </div>
-            <div class="grid w-full grid-cols-1 gap-3 md:w-auto md:grid-cols-[minmax(0,280px)_180px_auto]">
+            <div class="w-full md:w-80">
                 <label class="relative block">
                     <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                     </span>
                     <input type="text" id="k-search" placeholder="Cari kelas, tingkat, tahun ajaran..." class="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
                 </label>
-                <select id="k-status" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
-                    <option value="">Semua Status</option>
-                    <option value="Aktif">Aktif</option>
-                    <option value="Nonaktif">Nonaktif</option>
-                </select>
-                <button type="button" onclick="resetKelasFilter()" class="rounded-lg border border-slate-300 bg-white px-4 py-2.5 font-label text-[11px] text-slate-700 hover:bg-slate-50">Reset</button>
             </div>
         </div>
 
@@ -124,13 +106,19 @@
                             </span>
                         </td>
                         <td class="px-4 py-3">
-                            <div class="flex items-center justify-end gap-2">
-                                <button type="button" onclick='detailKelas(@json($k->load(["siswa","tahunAjaran"])))' title="Detail" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-800"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg></button>
-                                <button type="button" onclick='openKelasModal(@json($k))' title="Edit" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg></button>
-                                <form action="{{ route('admin.kelas.destroy', $k->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Yakin ingin menghapus kelas ini?')">
+                            <div class="flex items-center justify-end gap-1.5">
+                                <button type="button" onclick='detailKelas(@json($k->load(["siswa","tahunAjaran"])))' title="Lihat detail kelas" aria-label="Lihat detail kelas {{ $k->nama_kelas }}" class="admin-action">
+                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                </button>
+                                <button type="button" onclick='openKelasModal(@json($k))' title="Edit data kelas" aria-label="Edit data kelas {{ $k->nama_kelas }}" class="admin-action">
+                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
+                                </button>
+                                <form action="{{ route('admin.kelas.destroy', $k->id) }}" method="POST" class="inline-flex" data-admin-confirm="Yakin ingin menghapus kelas {{ $k->nama_kelas }}? Data yang dihapus tidak dapat dikembalikan." data-admin-confirm-title="Hapus Data Kelas" data-admin-confirm-label="Ya, Hapus">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" title="Hapus" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg></button>
+                                    <button type="submit" title="Hapus data kelas" aria-label="Hapus data kelas {{ $k->nama_kelas }}" class="admin-action admin-action--danger">
+                                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                                    </button>
                                 </form>
                             </div>
                         </td>
@@ -299,15 +287,23 @@
         modal.classList.remove('hidden'); modal.classList.add('flex');
     }
     function closeDetailKelas(){ const m=document.getElementById('modal-detail-kelas'); m.classList.add('hidden'); m.classList.remove('flex'); }
-    function resetKelasFilter(){ document.getElementById('k-search').value=''; document.getElementById('k-status').value=''; filterKelasTable(); }
+    function normalizeKelasSearch(value) {
+        return String(value || '')
+            .toLowerCase()
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9]+/g, ' ')
+            .trim();
+    }
+
     function filterKelasTable(){
-        const q=(document.getElementById('k-search').value||'').toLowerCase();
-        const st=document.getElementById('k-status').value;
+        const raw = (document.getElementById('k-search').value || '');
+        const q = normalizeKelasSearch(raw);
+        const compactQ = q.replace(/\s+/g, '');
         document.querySelectorAll('#kelas-tbody tr[data-status]').forEach(row=>{
-            const text=row.innerText.toLowerCase();
-            const okQ=!q || text.includes(q);
-            const okS=!st || row.dataset.status===st;
-            row.style.display = (okQ && okS) ? '' : 'none';
+            const hay = normalizeKelasSearch(row.innerText);
+            const compactHay = hay.replace(/\s+/g, '');
+            const match = !q || hay.includes(q) || (compactQ !== '' && compactHay.includes(compactQ));
+            row.style.display = match ? '' : 'none';
         });
     }
     function openImportInfoModal() {
@@ -321,15 +317,18 @@
     function exportKelas(format) {
         const params = new URLSearchParams();
         const q = (document.getElementById('k-search').value || '').trim();
-        const status = document.getElementById('k-status').value;
         if (q) params.set('q', q);
-        if (status) params.set('status', status);
         const base = format === 'pdf' ? "{{ route('admin.kelas.export.pdf') }}" : "{{ route('admin.kelas.export.excel') }}";
         window.location.href = base + (params.toString() ? '?' + params.toString() : '');
     }
-    document.addEventListener('DOMContentLoaded', function(){
-        document.getElementById('k-search').addEventListener('input', filterKelasTable);
-        document.getElementById('k-status').addEventListener('change', filterKelasTable);
-    });
+    function initKelasSearch() {
+        const input = document.getElementById('k-search');
+        if (input) input.addEventListener('input', filterKelasTable);
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initKelasSearch);
+    } else {
+        initKelasSearch();
+    }
 </script>
 @endpush

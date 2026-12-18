@@ -20,11 +20,6 @@
 <p class="meta">SIKELA &bull; Dicetak pada {{ $generatedAt->format('d/m/Y H:i') }}</p>
 @if(!empty(array_filter($filters ?? [])))
 <div class="filters"><strong>Filter:</strong>
-  @if(!empty($filters['periode'])) <span>Periode: {{ $filters['periode'] }}</span>@endif
-  @if(!empty($filters['start_date'])) <span>Dari: {{ $filters['start_date'] }}</span>@endif
-  @if(!empty($filters['end_date'])) <span>Sampai: {{ $filters['end_date'] }}</span>@endif
-  @if(!empty($filters['status'])) <span>Status: {{ $filters['status'] }}</span>@endif
-  @if(!empty($filters['metode_pembayaran'])) <span>Metode: {{ $filters['metode_pembayaran'] }}</span>@endif
   @if(!empty($filters['q'])) <span>Pencarian: {{ $filters['q'] }}</span>@endif
 </div>
 @endif

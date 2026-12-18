@@ -73,7 +73,7 @@
                         <td class="px-4 py-3 text-right">
                             <button
                                 type="button"
-                                class="activity-detail-btn inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-500 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                                class="activity-detail-btn admin-action"
                                 title="Lihat detail"
                                 aria-label="Lihat detail aktivitas"
                                 data-detail-url="{{ route('admin.aktivitas.detail', $activity) }}"
@@ -95,7 +95,7 @@
                                     </svg>
                                 </span>
                                 <p class="mt-3 font-label text-[13px] font-semibold text-slate-800">Belum ada aktivitas</p>
-                                <p class="mt-1 font-body text-[12px] leading-5 text-slate-500">Tidak ada riwayat aktivitas untuk kategori atau filter yang dipilih. Coba ubah filter atau lakukan aktivitas pada modul terkait.</p>
+                                <p class="mt-1 font-body text-[12px] leading-5 text-slate-500">Tidak ada riwayat aktivitas untuk kategori atau kata kunci ini. Coba ubah kata kunci pencarian atau lakukan aktivitas pada modul terkait.</p>
                             </div>
                         </td>
                     </tr>

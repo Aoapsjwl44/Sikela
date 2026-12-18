@@ -11,45 +11,21 @@ class MonitoringKeuanganService
 {
     public function normalizeFilters(array $filters): array
     {
-        $periode = $filters['periode'] ?? 'bulan_ini';
         $now = Carbon::now();
-
-        switch ($periode) {
-            case 'hari_ini':
-                $start = $now->copy()->startOfDay();
-                $end = $now->copy()->endOfDay();
-                break;
-            case 'minggu_ini':
-                $start = $now->copy()->startOfWeek();
-                $end = $now->copy()->endOfWeek();
-                break;
-            case 'bulan_lalu':
-                $start = $now->copy()->subMonthNoOverflow()->startOfMonth();
-                $end = $now->copy()->subMonthNoOverflow()->endOfMonth();
-                break;
-            case 'custom':
-                $start = !empty($filters['start_date']) ? Carbon::parse($filters['start_date'])->startOfDay() : $now->copy()->startOfMonth();
-                $end = !empty($filters['end_date']) ? Carbon::parse($filters['end_date'])->endOfDay() : $now->copy()->endOfMonth();
-                break;
-            case 'bulan_ini':
-            default:
-                $periode = 'bulan_ini';
-                $start = $now->copy()->startOfMonth();
-                $end = $now->copy()->endOfMonth();
-                break;
-        }
+        $start = $now->copy()->startOfMonth();
+        $end = $now->copy()->endOfMonth();
 
         return [
-            'periode' => $periode,
+            'periode' => 'bulan_ini',
             'start' => $start,
             'end' => $end,
-            'status' => $filters['status'] ?? '',
-            'metode' => $filters['metode_pembayaran'] ?? ($filters['metode'] ?? ''),
+            'status' => '',
+            'metode' => '',
             'q' => trim((string) ($filters['q'] ?? '')),
-            'tahun_ajaran_id' => $filters['tahun_ajaran_id'] ?? '',
-            'bulan' => $filters['bulan_saat_bayar'] ?? ($filters['bulan'] ?? ''),
-            'sort' => $filters['sort'] ?? 'terbaru',
-            'kelas_id' => $filters['kelas_id'] ?? '',
+            'tahun_ajaran_id' => '',
+            'bulan' => '',
+            'sort' => 'terbaru',
+            'kelas_id' => '',
         ];
     }
 
@@ -60,18 +36,6 @@ class MonitoringKeuanganService
 
         $q->whereBetween('tanggal_bayar', [$f['start'], $f['end']]);
 
-        if ($f['status'] !== '') {
-            $q->where('status', $f['status']);
-        }
-        if ($f['metode'] !== '') {
-            $q->where('metode_pembayaran', $f['metode']);
-        }
-        if ($f['tahun_ajaran_id'] !== '') {
-            $q->where('tahun_ajaran_id', $f['tahun_ajaran_id']);
-        }
-        if ($f['bulan'] !== '') {
-            $q->where('bulan_saat_bayar', $f['bulan']);
-        }
         if ($f['q'] !== '') {
             $term = $f['q'];
             $q->where(function ($sub) use ($term) {
@@ -86,22 +50,7 @@ class MonitoringKeuanganService
             });
         }
 
-        switch ($f['sort']) {
-            case 'terlama':
-                $q->orderBy('tanggal_bayar')->orderBy('id');
-                break;
-            case 'nominal_desc':
-                $q->orderByDesc('nominal_bayar');
-                break;
-            case 'nominal_asc':
-                $q->orderBy('nominal_bayar');
-                break;
-            default:
-                $q->orderByDesc('tanggal_bayar')->orderByDesc('id');
-                break;
-        }
-
-        return $q;
+        return $q->orderByDesc('tanggal_bayar')->orderByDesc('id');
     }
 
     public function summary(array $filters): array
@@ -194,18 +143,12 @@ class MonitoringKeuanganService
 
     public function tunggakanData(array $filters): array
     {
-        $tahunAjaranId = $filters['tahun_ajaran_id'] ?? '';
-        $kelasId = $filters['kelas_id'] ?? '';
         $q = trim((string) ($filters['q'] ?? ''));
-        $bulan = $filters['bulan_saat_bayar'] ?? '';
 
         $bulanList = ['januari','februari','maret','april','mei','juni','juli','agustus','september','oktober','november','desember'];
-        $targetBulans = $bulan !== '' ? [$bulan] : $bulanList;
+        $targetBulans = $bulanList;
 
         $siswaQuery = Siswa::query()->with(['kelas', 'tingkat', 'tahunAjaran'])->where('status', 'Aktif');
-        if ($kelasId !== '') {
-            $siswaQuery->where('kelas_id', $kelasId);
-        }
         if ($q !== '') {
             $siswaQuery->where(function ($sub) use ($q) {
                 $sub->where('nama_lengkap', 'like', "%{$q}%")
@@ -221,14 +164,13 @@ class MonitoringKeuanganService
             foreach ($targetBulans as $b) {
                 $paid = TransaksiSpp::where('siswa_id', $siswa->id)
                     ->where('bulan_saat_bayar', $b)
-                    ->when($tahunAjaranId !== '', fn ($qq) => $qq->where('tahun_ajaran_id', $tahunAjaranId))
                     ->whereIn('status', ['lunas', 'menunggu_verifikasi'])
                     ->exists();
                 if (!$paid) {
                     $rows[] = [
                         'siswa' => $siswa,
                         'bulan' => $b,
-                        'tahun_ajaran_id' => $tahunAjaranId,
+                        'tahun_ajaran_id' => '',
                         'nominal' => $nominalSpp,
                         'kelas' => $siswa->kelas->nama_kelas ?? '-',
                         'tingkat' => $siswa->tingkat->nama_tingkat ?? '-',

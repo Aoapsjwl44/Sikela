@@ -36,9 +36,8 @@ class ChatbotKeuanganController extends Controller
         $recentLogs = collect();
 
         if (Schema::hasTable('chatbot_knowledge')) {
-            $knowledges = ChatbotKnowledge::where(function ($q) {
-                $q->where('bot_type', 'keuangan')->orWhere('target_audience', 'like', '%keuangan%');
-            })->orderByDesc('active')->orderByDesc('prioritas')->orderByDesc('id')->get();
+            $knowledges = ChatbotKnowledge::forBot('keuangan')
+                ->orderByDesc('active')->orderByDesc('prioritas')->orderByDesc('id')->get();
             $kbCount = $knowledges->where('active', true)->count();
         }
 
@@ -96,30 +95,36 @@ class ChatbotKeuanganController extends Controller
     {
         $data = $request->validate($this->knowledgeRules());
         $data['bot_type'] = 'keuangan';
+        $data['target_audience'] = filled($data['target_audience'] ?? null) ? $data['target_audience'] : 'pembayaran_siswa';
         $data['active'] = $request->boolean('active', true);
         $data['prioritas'] = $data['prioritas'] ?? 0;
         $knowledge = ChatbotKnowledge::create($data);
-        app(ActivityLogService::class)->record('chatbot', 'create', 'Menambahkan FAQ chatbot keuangan: '.$knowledge->pertanyaaan.'.', $knowledge, ['kategori' => $knowledge->kategori, 'active' => (bool) $knowledge->active], $request);
+        app(ActivityLogService::class)->record('chatbot', 'create', 'Menambahkan FAQ chatbot keuangan: '.$knowledge->pertanyaan.'.', $knowledge, ['kategori' => $knowledge->kategori, 'active' => (bool) $knowledge->active], $request);
 
         return redirect()->route('admin.chatbot.keuangan')->with('success', 'FAQ/aturan keuangan berhasil ditambahkan.');
     }
 
     public function updateKnowledge(Request $request, ChatbotKnowledge $knowledge)
     {
+        abort_unless(ChatbotKnowledge::forBot('keuangan')->whereKey($knowledge->getKey())->exists(), 404);
+
         $data = $request->validate($this->knowledgeRules());
         $data['bot_type'] = 'keuangan';
+        $data['target_audience'] = filled($data['target_audience'] ?? null) ? $data['target_audience'] : 'pembayaran_siswa';
         $data['active'] = $request->boolean('active', false);
         $data['prioritas'] = $data['prioritas'] ?? 0;
         $knowledge->update($data);
 
-        app(ActivityLogService::class)->record('chatbot', 'update', 'Memperbarui FAQ chatbot keuangan: '.$knowledge->pertanyaaan.'.', $knowledge, ['kategori' => $knowledge->kategori, 'active' => (bool) $knowledge->active], $request);
+        app(ActivityLogService::class)->record('chatbot', 'update', 'Memperbarui FAQ chatbot keuangan: '.$knowledge->pertanyaan.'.', $knowledge, ['kategori' => $knowledge->kategori, 'active' => (bool) $knowledge->active], $request);
 
         return redirect()->route('admin.chatbot.keuangan')->with('success', 'FAQ/aturan keuangan berhasil diperbarui.');
     }
 
     public function destroyKnowledge(Request $request, ChatbotKnowledge $knowledge)
     {
-        $question = $knowledge->pertanyaaan;
+        abort_unless(ChatbotKnowledge::forBot('keuangan')->whereKey($knowledge->getKey())->exists(), 404);
+
+        $question = $knowledge->pertanyaan;
         $knowledge->delete();
         app(ActivityLogService::class)->record('chatbot', 'delete', 'Menghapus FAQ chatbot keuangan: '.$question.'.', null, ['pertanyaan' => $question], $request);
 
@@ -139,7 +144,7 @@ class ChatbotKeuanganController extends Controller
         return [
             'kategori' => 'nullable|string|max:60',
             'target_audience' => 'nullable|string|max:60',
-            'pertanyaaan' => 'required|string|max:255',
+            'pertanyaan' => 'required|string|max:255',
             'kata_kunci' => 'required|string|max:500',
             'jawaban' => 'required|string|max:2000',
             'prioritas' => 'nullable|integer|min:0|max:100',

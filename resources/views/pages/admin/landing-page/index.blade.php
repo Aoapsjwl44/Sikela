@@ -19,16 +19,6 @@
         </a>
     </div>
 
-    @if(session('success'))
-        <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 font-body text-[12px] text-emerald-800">{{ session('success') }}</div>
-    @endif
-    @if($errors->any())
-        <div class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 font-body text-[12px] text-rose-800">
-            <p class="font-medium">Periksa kembali input Anda.</p>
-            <ul class="mt-1 list-disc pl-5">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
-        </div>
-    @endif
-
     <form method="POST" action="{{ route('admin.landing-page.update') }}" class="space-y-4">
         @csrf
         @method('PUT')

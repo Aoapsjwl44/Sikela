@@ -37,14 +37,6 @@ class KelasController extends Controller
             });
         }
 
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
-        }
-
-        if ($request->filled('tingkat_kelas')) {
-            $query->where('tingkat_kelas', $request->tingkat_kelas);
-        }
-
         return $query->orderBy('tingkat_kelas')->orderBy('nama_kelas');
     }
 
@@ -58,7 +50,7 @@ class KelasController extends Controller
     public function exportPdf(Request $request)
     {
         $items = $this->filteredQuery($request)->get();
-        $filters = $request->only(['q', 'status', 'tingkat_kelas']);
+        $filters = $request->only(['q']);
 
         $pdf = Pdf::loadView('pages.admin.kelas.export-pdf', [
             'items' => $items,

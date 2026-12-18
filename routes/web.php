@@ -20,6 +20,7 @@ use App\Http\Controllers\admin\PenggunaController;
 use App\Http\Controllers\admin\PengumumanController as AdminPengumumanController;
 use App\Http\Controllers\admin\SiswaController;
 use App\Http\Controllers\admin\TahunAjaranController;
+use App\Http\Controllers\admin\TingkatKelasController;
 
 // Bendahara Controllers
 use App\Http\Controllers\Bendahara\AnggaranController;
@@ -52,7 +53,8 @@ use App\Http\Controllers\Siswa\TagihanController;
 | 1. Publik / Landing Page
 |--------------------------------------------------------------------------
 */
-Route::get('/', [LandingController::class, 'index'])->name('landing.index');
+Route::get('/', [LandingController::class, 'index'])->name('landing.home');
+Route::get('/kontak', [LandingController::class, 'contact'])->name('contact');
 Route::post('/kontak', [LandingController::class, 'storeContact'])->name('contact.store');
 Route::post('/ask', [ChatbotLandingController::class, 'ask'])->name('landing.chatbot.ask');
 
@@ -148,12 +150,12 @@ Route::prefix('admin')
             Route::patch('/{id}/activate', [TahunAjaranController::class, 'activate'])->name('activate');
             Route::delete('/{id}', [TahunAjaranController::class, 'destroy'])->name('destroy');
         });
-        Route::prefix('tahun-ajaran')->name('tahun-ajaran.')->group(function () {
-            Route::get('/', [TahunAjaranController::class, 'index'])->name('index');
-            Route::post('/', [TahunAjaranController::class, 'store'])->name('store');
-            Route::put('/{id}', [TahunAjaranController::class, 'update'])->name('update');
-            Route::patch('/{id}/activate', [TahunAjaranController::class, 'activate'])->name('activate');
-            Route::delete('/{id}', [TahunAjaranController::class, 'destroy'])->name('destroy');
+
+        Route::prefix('tingkat-kelas')->name('tingkat-kelas.')->group(function () {
+            Route::get('/', [TingkatKelasController::class, 'index'])->name('index');
+            Route::post('/', [TingkatKelasController::class, 'store'])->name('store');
+            Route::put('/{id}', [TingkatKelasController::class, 'update'])->name('update');
+            Route::delete('/{id}', [TingkatKelasController::class, 'destroy'])->name('destroy');
         });
 
         // Manajemen Pengguna
@@ -193,8 +195,6 @@ Route::prefix('admin')
 
         Route::get('/landing-page', [AdminLandingPageController::class, 'index'])->name('landing-page.index');
         Route::put('/landing-page', [AdminLandingPageController::class, 'update'])->name('landing-page.update');
-        Route::get('/landing-page', [AdminLandingPageController::class, 'index'])->name('landing-page.index');
-        Route::put('/landing-page', [AdminLandingPageController::class, 'update'])->name('landing-page.update');
 
         Route::get('/kontak-wa', [AdminKontakController::class, 'index'])->name('kontak-wa.index');
         Route::get('/kontak-wa/export/excel', [AdminKontakController::class, 'exportExcel'])->name('kontak-wa.export.excel');
@@ -215,6 +215,13 @@ Route::prefix('admin')
 
         Route::prefix('chatbot')->name('chatbot.')->group(function () {
             Route::get('/umum', [ChatbotUmumController::class, 'index'])->name('umum');
+            Route::put('/umum/update', [ChatbotUmumController::class, 'update'])->name('umum.update');
+            Route::post('/umum/toggle', [ChatbotUmumController::class, 'toggleStatus'])->name('umum.toggle');
+            Route::post('/umum/knowledge', [ChatbotUmumController::class, 'storeKnowledge'])->name('umum.knowledge.store');
+            Route::put('/umum/knowledge/{knowledge}', [ChatbotUmumController::class, 'updateKnowledge'])->name('umum.knowledge.update');
+            Route::delete('/umum/knowledge/{knowledge}', [ChatbotUmumController::class, 'destroyKnowledge'])->name('umum.knowledge.destroy');
+            Route::post('/umum/simulate', [ChatbotUmumController::class, 'simulate'])->name('umum.simulate');
+
             Route::get('/keuangan', [ChatbotKeuanganController::class, 'index'])->name('keuangan');
             Route::put('/keuangan/update', [ChatbotKeuanganController::class, 'update'])->name('keuangan.update');
             Route::post('/keuangan/toggle', [ChatbotKeuanganController::class, 'toggleStatus'])->name('keuangan.toggle');

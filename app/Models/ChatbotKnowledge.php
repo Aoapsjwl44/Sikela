@@ -17,7 +17,7 @@ class ChatbotKnowledge extends Model
         'target_audience',
         'kategori',
         'kata_kunci',
-        'pertanyaaan',
+        'pertanyaan',
         'jawaban',
         'active',
         'prioritas',
@@ -38,10 +38,31 @@ class ChatbotKnowledge extends Model
 
     public function scopeForBot(Builder $query, string $botType): Builder
     {
-        return $query->where(function ($q) use ($botType) {
-            $q->where('bot_type', $botType)
-              ->orWhereNull('bot_type')
-              ->orWhere('bot_type', '');
+        $isFinanceAudience = function (Builder $q): void {
+            $q->where('target_audience', 'pembayaran_siswa')
+                ->orWhere('target_audience', 'like', '%keuangan%');
+        };
+
+        if ($botType === 'keuangan') {
+            return $query->where(function (Builder $q) use ($isFinanceAudience): void {
+                $q->where('bot_type', 'keuangan')
+                    ->orWhere($isFinanceAudience);
+            });
+        }
+
+        return $query->where(function (Builder $q) use ($isFinanceAudience): void {
+            $q->where(function (Builder $bot): void {
+                $bot->where('bot_type', 'umum')
+                    ->orWhereNull('bot_type')
+                    ->orWhere('bot_type', '');
+            })->where(function (Builder $audience) use ($isFinanceAudience): void {
+                $audience->whereNull('target_audience')
+                    ->orWhere('target_audience', '')
+                    ->orWhere(function (Builder $other) use ($isFinanceAudience): void {
+                        $other->where('target_audience', '!=', 'pembayaran_siswa')
+                            ->where('target_audience', 'not like', '%keuangan%');
+                    });
+            });
         });
     }
 }

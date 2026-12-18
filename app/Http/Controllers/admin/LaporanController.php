@@ -20,7 +20,7 @@ class LaporanController extends Controller
 
     public function keuangan(Request $request)
     {
-        $filters = $request->all();
+        $filters = $request->only(['q']);
         $isPrint = $request->boolean('print');
 
         // Normalisasi dipakai untuk menampilkan filter aktif di halaman laporan.
@@ -39,7 +39,7 @@ class LaporanController extends Controller
 
     public function exportKeuangan(Request $request): StreamedResponse
     {
-        $filters = $request->all();
+        $filters = $request->only(['q']);
         $filename = 'laporan-keuangan-'.now()->format('Ymd-His').'.csv';
 
         return response()->streamDownload(function () use ($filters) {
@@ -85,7 +85,7 @@ class LaporanController extends Controller
 
     public function tunggakan(Request $request)
     {
-        $filters = $request->all();
+        $filters = $request->only(['q']);
         $data = $this->service->tunggakanData($filters);
         $isPrint = $request->boolean('print');
 
@@ -148,7 +148,7 @@ class LaporanController extends Controller
 
     public function exportTunggakan(Request $request): StreamedResponse
     {
-        $filters = $request->all();
+        $filters = $request->only(['q']);
         $data = $this->service->tunggakanData($filters);
         $filename = 'laporan-tunggakan-'.now()->format('Ymd-His').'.csv';
 
@@ -185,7 +185,7 @@ class LaporanController extends Controller
 
     public function siswa(Request $request)
     {
-        $filters = $request->all();
+        $filters = $request->only(['q']);
         $isPrint = $request->boolean('print');
 
         $summary = $this->service->siswaSummary($filters);
@@ -203,7 +203,7 @@ class LaporanController extends Controller
 
     public function exportSiswa(Request $request): StreamedResponse
     {
-        $filters = $request->all();
+        $filters = $request->only(['q']);
         $filename = 'laporan-data-siswa-'.now()->format('Ymd-His').'.csv';
 
         return response()->streamDownload(function () use ($filters) {
@@ -247,7 +247,7 @@ class LaporanController extends Controller
 
     public function exportKeuanganExcel(Request $request)
     {
-        $filters = $request->all();
+        $filters = $request->only(['q']);
         $filename = 'laporan-keuangan-' . now()->format('Ymd-His') . '.xlsx';
 
         return Excel::download(new LaporanKeuanganExport($this->service->keuanganQuery($filters)), $filename);
@@ -255,7 +255,7 @@ class LaporanController extends Controller
 
     public function exportKeuanganPdf(Request $request)
     {
-        $filters = $request->all();
+        $filters = $request->only(['q']);
         $normalized = $this->service->keuanganFilters($filters);
         $summary = $this->service->keuanganSummary($filters);
         $rows = $this->service->keuanganQuery($filters)->get();
@@ -272,14 +272,14 @@ class LaporanController extends Controller
 
     public function exportTunggakanExcel(Request $request)
     {
-        $data = $this->service->tunggakanData($request->all());
+        $data = $this->service->tunggakanData($request->only(['q']));
 
         return Excel::download(new TunggakanExport(collect($data['rows'])), 'laporan-tunggakan-' . now()->format('Ymd-His') . '.xlsx');
     }
 
     public function exportTunggakanPdf(Request $request)
     {
-        $filters = $request->all();
+        $filters = $request->only(['q']);
         $data = $this->service->tunggakanData($filters);
 
         $pdf = Pdf::loadView('pages.admin.laporan.tunggakan.export-pdf', [
@@ -299,14 +299,14 @@ class LaporanController extends Controller
 
     public function exportSiswaExcel(Request $request)
     {
-        $filters = $request->all();
+        $filters = $request->only(['q']);
 
         return Excel::download(new LaporanSiswaExport($this->service->siswaQuery($filters)), 'laporan-data-siswa-' . now()->format('Ymd-His') . '.xlsx');
     }
 
     public function exportSiswaPdf(Request $request)
     {
-        $filters = $request->all();
+        $filters = $request->only(['q']);
         $summary = $this->service->siswaSummary($filters);
         $rows = $this->service->siswaQuery($filters)->get();
 

@@ -1,6 +1,6 @@
 @extends('layouts.admin.admin')
 
-@section('title', 'Data Guru ΓÇö SIKELA v2.0')
+@section('title', 'Data Guru — SIKELA v2.0')
 
 @section('content')
 <main class="flex-1 space-y-4 px-4 py-4 pb-16 sm:px-5 lg:px-6">
@@ -32,6 +32,24 @@
             </button>
         </div>
     </div>
+
+    @if(session('success'))
+        <div class="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-emerald-800">
+            <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <p class="font-body text-[12px]">{{ session('success') }}</p>
+        </div>
+    @endif
+    @if(session('error'))
+        <div class="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50/80 px-4 py-3 text-red-700">
+            <svg class="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
+            <p class="font-body text-[12px]">{{ session('error') }}</p>
+        </div>
+    @endif
+    @if($errors->any())
+        <div class="rounded-xl border border-red-200 bg-red-50/80 px-4 py-3 text-red-700">
+            <ul class="list-disc pl-5 font-body text-[12px]">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+        </div>
+    @endif
 
     <!-- Ringkasan Data Guru -->
     <section class="grid grid-cols-1 gap-4 sm:grid-cols-3" aria-label="Ringkasan Data Guru">
@@ -75,23 +93,8 @@
 
     <!-- Tabel dan Filter -->
     <section class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-5">
-        <div class="grid grid-cols-1 gap-3 border-b border-light-outline-variant pb-4 md:grid-cols-12">
-            <div class="md:col-span-5"><input type="text" id="g-search" placeholder="Cari nama guru atau NIP..." class="w-full rounded-md border border-light-outline-variant px-3 py-2 font-body text-[12px] focus:border-light-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"></div>
-            <div class="md:col-span-3">
-                <select id="g-jk" class="w-full rounded-md border border-light-outline-variant px-3 py-2 font-body text-[12px] focus:border-light-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
-                    <option value="">Semua Jenis Kelamin</option>
-                    <option value="Laki-laki">Laki-laki</option>
-                    <option value="Perempuan">Perempuan</option>
-                </select>
-            </div>
-            <div class="md:col-span-3">
-                <select id="g-status" class="w-full rounded-md border border-light-outline-variant px-3 py-2 font-body text-[12px] focus:border-light-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
-                    <option value="">Semua Status</option>
-                    <option value="Aktif">Aktif</option>
-                    <option value="Nonaktif">Nonaktif</option>
-                </select>
-            </div>
-            <div class="md:col-span-1"><button type="button" onclick="resetGuruFilter()" class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-low px-3 py-2 font-label text-[11px] hover:bg-light-surface-container-high">Reset</button></div>
+        <div class="border-b border-light-outline-variant pb-4">
+            <input type="text" id="g-search" placeholder="Cari nama guru atau NIP..." class="w-full max-w-md rounded-md border border-light-outline-variant px-3 py-2 font-body text-[12px] focus:border-light-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
         </div>
 
         <div class="mt-4 overflow-x-auto">
@@ -114,20 +117,28 @@
                         <td class="px-3 py-3 font-mono text-[12px]">{{ $g->nip ?? '-' }}</td>
                         <td class="px-3 py-3 font-medium">{{ $g->nama }}</td>
                         <td class="px-3 py-3">{{ $g->jk }}</td>
-                        <td class="px-3 py-3 font-mono text-[12px]">{{ $g->telp ?? '-' }}</td>
+                        <td class="px-3 py-3 font-mono text-[12px]">{{ $g->telepon ?? '-' }}</td>
                         <td class="px-3 py-3">
                             <span class="inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 font-label text-[11px] {{ $g->status == 'Aktif' ? 'bg-success-surface text-on-success-surface' : 'bg-light-error-container text-light-on-error-container' }}">
                                 {{ $g->status }}
                             </span>
                         </td>
-                        <td class="px-3 py-3 text-right whitespace-nowrap space-x-1.5">
-                            <button type="button" onclick="detailGuru({{ json_encode($g) }})" title="Lihat Biodata Lengkap" class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant transition-colors hover:border-light-primary/40 hover:text-light-primary"><span class="material-symbols-outlined text-[17px]">visibility</span></button>
-                            <button type="button" onclick="openGuruModal({{ json_encode($g) }})" title="Edit Guru" class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-light-primary/30 bg-success-surface/50 text-light-primary transition-colors hover:bg-success-surface"><span class="material-symbols-outlined text-[17px]">edit</span></button>
-                            <form action="{{ route('admin.guru.destroy', $g->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Yakin ingin menghapus data ini?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" title="Hapus Guru" class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-light-error/30 bg-light-error-container/40 text-light-on-error-container transition-colors hover:bg-light-error-container"><span class="material-symbols-outlined text-[17px]">delete</span></button>
-                            </form>
+                        <td class="px-3 py-3 text-right whitespace-nowrap">
+                            <div class="flex items-center justify-end gap-1.5">
+                                <button type="button" onclick="detailGuru({{ json_encode($g) }})" title="Lihat biodata lengkap guru" aria-label="Lihat biodata lengkap {{ $g->nama }}" class="admin-action">
+                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                </button>
+                                <button type="button" onclick="openGuruModal({{ json_encode($g) }})" title="Edit data guru" aria-label="Edit data guru {{ $g->nama }}" class="admin-action">
+                                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
+                                </button>
+                                <form action="{{ route('admin.guru.destroy', $g->id) }}" method="POST" class="inline-flex" data-admin-confirm="Yakin ingin menghapus data guru ini? Data yang dihapus tidak dapat dikembalikan." data-admin-confirm-title="Hapus Data Guru" data-admin-confirm-label="Ya, Hapus">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" title="Hapus data guru" aria-label="Hapus data guru {{ $g->nama }}" class="admin-action admin-action--danger">
+                                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                                    </button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                     @empty
@@ -157,9 +168,9 @@
             <div><label class="block font-label text-[11px]">NIP (Opsional)</label><input type="text" name="nip" id="g-nip" class="mt-1 w-full rounded-md border border-light-outline-variant px-3 py-2 font-mono text-[12px] focus:border-light-primary focus:outline-none"></div>
             <div><label class="block font-label text-[11px]">Nama Lengkap *</label><input type="text" name="nama" id="g-nama" required class="mt-1 w-full rounded-md border border-light-outline-variant px-3 py-2 font-body text-[12px] focus:border-light-primary focus:outline-none"></div>
             <div><label class="block font-label text-[11px]">Jenis Kelamin *</label><select name="jk" id="g-form-jk" class="mt-1 w-full rounded-md border border-light-outline-variant px-3 py-2 font-body text-[12px]"><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></div>
-            <div><label class="block font-label text-[11px]">Nomor Telepon</label><input type="tel" name="telp" id="g-telp" class="mt-1 w-full rounded-md border border-light-outline-variant px-3 py-2 font-mono text-[12px]"></div>
-            <div><label class="block font-label text-[11px]">Tempat Lahir</label><input type="text" name="tempatLahir" id="g-tempat" class="mt-1 w-full rounded-md border border-light-outline-variant px-3 py-2 font-body text-[12px]"></div>
-            <div><label class="block font-label text-[11px]">Tanggal Lahir</label><input type="date" name="tglLahir" id="g-tgl" class="mt-1 w-full rounded-md border border-light-outline-variant px-3 py-2 font-mono text-[12px]"></div>
+            <div><label class="block font-label text-[11px]">Nomor Telepon</label><input type="tel" name="telepon" id="g-telp" class="mt-1 w-full rounded-md border border-light-outline-variant px-3 py-2 font-mono text-[12px]"></div>
+            <div><label class="block font-label text-[11px]">Tempat Lahir</label><input type="text" name="tempat_lahir" id="g-tempat" class="mt-1 w-full rounded-md border border-light-outline-variant px-3 py-2 font-body text-[12px]"></div>
+            <div><label class="block font-label text-[11px]">Tanggal Lahir</label><input type="date" name="tgl_lhr" id="g-tgl" class="mt-1 w-full rounded-md border border-light-outline-variant px-3 py-2 font-mono text-[12px]"></div>
             <div><label class="block font-label text-[11px]">Status *</label><select name="status" id="g-form-status" class="mt-1 w-full rounded-md border border-light-outline-variant px-3 py-2 font-body text-[12px]"><option value="Aktif">Aktif</option><option value="Nonaktif">Nonaktif</option></select></div>
             <div class="sm:col-span-2"><label class="block font-label text-[11px]">Alamat Lengkap</label><textarea name="alamat" id="g-alamat" rows="2" class="mt-1 w-full rounded-md border border-light-outline-variant px-3 py-2 font-body text-[12px]"></textarea></div>
 
@@ -185,42 +196,54 @@
     </div>
 </div>
 
-    <!-- Modal Import Guru -->
-    <div id="modal-import-info" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4">
-        <div class="w-full max-w-lg rounded-lg bg-white p-5 shadow-xl">
-            <div class="flex items-start justify-between gap-3">
-                <div>
-                    <h3 class="font-headline text-[18px] font-semibold text-light-on-surface">Import Data Guru</h3>
-                    <p class="mt-1 font-body text-[12px] text-light-outline">Unggah file Excel/CSV sesuai template. Validasi per baris; jika ada error, import dibatalkan.</p>
-                </div>
-                <button type="button" onclick="closeImportInfoModal()" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700"><svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
+<!-- Modal Import Guru -->
+<div id="modal-import-info" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4">
+    <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-lg bg-white p-5 shadow-xl">
+        <div class="flex items-start justify-between gap-3">
+            <div>
+                <h3 class="font-headline text-[18px] font-semibold text-light-on-surface">Import Data Guru</h3>
+                <p class="mt-1 font-body text-[12px] text-light-outline">Unggah file Excel/CSV sesuai template. Validasi per baris; jika ada error, import dibatalkan.</p>
             </div>
-            <div class="mt-4 rounded-lg border border-emerald-100 bg-emerald-50/60 p-3 font-body text-[12px] text-emerald-900">
-                <p class="font-medium">Template & ketentuan</p>
-                <ul class="mt-1 list-disc pl-5 text-emerald-800">
-                    <li>Gunakan template agar header sesuai.</li>
-                    <li>Kolom wajib: nama, jk (Laki-laki/Perempuan), status (Aktif/Nonaktif).</li>
-                    <li>Kolom opsional: nip, telepon, tempat_lahir, tgl_lahir (YYYY-MM-DD), alamat.</li>
-                </ul>
-                <a href="{{ route('admin.guru.template') }}" class="mt-2 inline-flex items-center gap-1.5 font-medium text-emerald-700 underline">
-                    <svg class="h-4 w-4 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M7.5 12L12 16.5m0 0L16.5 12M12 16.5V3"/></svg>
-                    <span>Unduh template import</span>
-                </a>
-            </div>
-            <form action="{{ route('admin.guru.import') }}" method="POST" enctype="multipart/form-data" class="mt-4 space-y-4">
-                @csrf
-                <div>
-                    <label class="block font-label text-[12px] text-slate-700">File Excel/CSV</label>
-                    <input type="file" name="file" accept=".xlsx,.xls,.csv" required class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] file:mr-3 file:rounded-md file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:text-emerald-700">
-                    <p class="mt-1 font-body text-[12px] text-slate-500">Maks. 5 MB. Format: .xlsx, .xls, .csv.</p>
-                </div>
-                <div class="flex justify-end gap-2">
-                    <button type="button" onclick="closeImportInfoModal()" class="rounded-lg border border-slate-300 px-3 py-2 font-label text-[12px] text-slate-700 hover:bg-slate-50">Batal</button>
-                    <button type="submit" class="rounded-lg bg-emerald-700 px-3 py-2 font-label text-[12px] text-white hover:bg-emerald-800">Proses Import</button>
-                </div>
-            </form>
+            <button type="button" onclick="closeImportInfoModal()" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-700"><svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
         </div>
+        <div class="mt-4 rounded-lg border border-emerald-100 bg-emerald-50/60 p-3 font-body text-[12px] text-emerald-900">
+            <p class="font-medium">Template & ketentuan</p>
+            <ul class="mt-1 list-disc pl-5 text-emerald-800">
+                <li>Gunakan template agar header sesuai.</li>
+                <li>Kolom wajib: nama, jk (Laki-laki/Perempuan), status (Aktif/Nonaktif).</li>
+                <li>Kolom opsional: nip, telepon, tempat_lahir, tgl_lahir (YYYY-MM-DD), alamat.</li>
+            </ul>
+            <a href="{{ route('admin.guru.template') }}" class="mt-2 inline-flex items-center gap-1.5 font-medium text-emerald-700 underline">
+                <svg class="h-4 w-4 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M7.5 12L12 16.5m0 0L16.5 12M12 16.5V3"/></svg>
+                <span>Unduh template import</span>
+            </a>
+        </div>
+
+        @if(session('import_errors') && count(session('import_errors')) > 0)
+            <div class="mt-4 max-h-44 overflow-y-auto rounded-lg border border-red-200 bg-red-50 p-3 font-body text-[12px] text-red-700">
+                <p class="font-medium">Rincian error import:</p>
+                <ul class="mt-1.5 list-disc space-y-1 pl-5">
+                    @foreach(session('import_errors') as $err)
+                        <li>{{ $err }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <form action="{{ route('admin.guru.import') }}" method="POST" enctype="multipart/form-data" class="mt-4 space-y-4">
+            @csrf
+            <div>
+                <label class="block font-label text-[12px] text-slate-700">File Excel/CSV</label>
+                <input type="file" name="file" accept=".xlsx,.xls,.csv" required class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] file:mr-3 file:rounded-md file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:text-emerald-700">
+                <p class="mt-1 font-body text-[12px] text-slate-500">Maks. 5 MB. Format: .xlsx, .xls, .csv.</p>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeImportInfoModal()" class="rounded-lg border border-slate-300 px-3 py-2 font-label text-[12px] text-slate-700 hover:bg-slate-50">Batal</button>
+                <button type="submit" class="rounded-lg bg-emerald-700 px-3 py-2 font-label text-[12px] text-white hover:bg-emerald-800">Proses Import</button>
+            </div>
+        </form>
     </div>
+</div>
 @endsection
 
 @push('scripts')
@@ -242,9 +265,9 @@
             document.getElementById('g-nip').value = data.nip || '';
             document.getElementById('g-nama').value = data.nama || '';
             document.getElementById('g-form-jk').value = data.jk || 'Laki-laki';
-            document.getElementById('g-telp').value = data.telp || '';
-            document.getElementById('g-tempat').value = data.tempatLahir || '';
-            document.getElementById('g-tgl').value = data.tglLahir || '';
+            document.getElementById('g-telp').value = data.telepon || '';
+            document.getElementById('g-tempat').value = data.tempat_Lahir || data.tempat_lahir || '';
+            document.getElementById('g-tgl').value = (data.tgl_lhr || '').toString().slice(0, 10);
             document.getElementById('g-form-status').value = data.status || 'Aktif';
             document.getElementById('g-alamat').value = data.alamat || '';
         } else {
@@ -269,8 +292,8 @@
             <div class="grid grid-cols-3 gap-2 border-b border-light-outline-variant pb-2"><span class="text-light-outline">NIP</span><span class="col-span-2 font-mono">${data.nip || '-'}</span></div>
             <div class="grid grid-cols-3 gap-2 border-b border-light-outline-variant pb-2"><span class="text-light-outline">Nama Lengkap</span><span class="col-span-2 font-semibold">${data.nama}</span></div>
             <div class="grid grid-cols-3 gap-2 border-b border-light-outline-variant pb-2"><span class="text-light-outline">Jenis Kelamin</span><span class="col-span-2">${data.jk}</span></div>
-            <div class="grid grid-cols-3 gap-2 border-b border-light-outline-variant pb-2"><span class="text-light-outline">Tempat, Tgl Lahir</span><span class="col-span-2">${data.tempatLahir || '-'}, ${data.tglLahir || '-'}</span></div>
-            <div class="grid grid-cols-3 gap-2 border-b border-light-outline-variant pb-2"><span class="text-light-outline">Nomor Telepon</span><span class="col-span-2 font-mono">${data.telp || '-'}</span></div>
+            <div class="grid grid-cols-3 gap-2 border-b border-light-outline-variant pb-2"><span class="text-light-outline">Tempat, Tgl Lahir</span><span class="col-span-2">${(data.tempat_Lahir || data.tempat_lahir || '-')}, ${(data.tgl_lhr ? String(data.tgl_lhr).slice(0,10) : '-')}</span></div>
+            <div class="grid grid-cols-3 gap-2 border-b border-light-outline-variant pb-2"><span class="text-light-outline">Nomor Telepon</span><span class="col-span-2 font-mono">${data.telepon || '-'}</span></div>
             <div class="grid grid-cols-3 gap-2 border-b border-light-outline-variant pb-2"><span class="text-light-outline">Alamat Lengkap</span><span class="col-span-2">${data.alamat || '-'}</span></div>
             <div class="grid grid-cols-3 gap-2"><span class="text-light-outline">Status</span><span class="col-span-2">${data.status}</span></div>
         `;
@@ -285,47 +308,30 @@
         modal.classList.remove('flex');
     }
 
-    // Filter tabel berdasarkan pencarian, jenis kelamin, dan status.
-    document.addEventListener('DOMContentLoaded', function () {
+    function initGuruSearch() {
         const searchInput = document.getElementById('g-search');
-        const jkSelect = document.getElementById('g-jk');
-        const statusSelect = document.getElementById('g-status');
-
         function filterTable() {
+            if (!searchInput) return;
             const query = searchInput.value.toLowerCase();
-            const jk = jkSelect.value;
-            const status = statusSelect.value;
 
             const rows = document.querySelectorAll('#guru-tbody tr');
             rows.forEach(row => {
                 if (!row.dataset.jk) return;
                 const text = row.innerText.toLowerCase();
-                const rowJk = row.dataset.jk;
-                const rowStatus = row.dataset.status;
-
-                const matchQuery = text.includes(query);
-                const matchJk = !jk || rowJk === jk;
-                const matchStatus = !status || rowStatus === status;
-
-                if (matchQuery && matchJk && matchStatus) {
-                    row.style.display = '';
-                } else {
-                    row.style.display = 'none';
-                }
+                row.style.display = text.includes(query) ? '' : 'none';
             });
         }
 
         if (searchInput) searchInput.addEventListener('input', filterTable);
-        if (jkSelect) jkSelect.addEventListener('change', filterTable);
-        if (statusSelect) statusSelect.addEventListener('change', filterTable);
-    });
 
-    function resetGuruFilter() {
-        document.getElementById('g-search').value = '';
-        document.getElementById('g-jk').value = '';
-        document.getElementById('g-status').value = '';
-        const rows = document.querySelectorAll('#guru-tbody tr');
-        rows.forEach(row => row.style.display = '');
+        @if((session('import_errors') && count(session('import_errors')) > 0) || $errors->has('file'))
+            openImportInfoModal();
+        @endif
+    }
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initGuruSearch);
+    } else {
+        initGuruSearch();
     }
 
     function openImportInfoModal() {
@@ -341,11 +347,7 @@
     function exportGuru(format) {
         const params = new URLSearchParams();
         const q = document.getElementById('g-search').value.trim();
-        const jk = document.getElementById('g-jk').value;
-        const status = document.getElementById('g-status').value;
         if (q) params.set('q', q);
-        if (jk) params.set('jenis_kelamin', jk);
-        if (status) params.set('status', status);
         const base = format === 'pdf' ? "{{ route('admin.guru.export.pdf') }}" : "{{ route('admin.guru.export.excel') }}";
         window.location.href = base + (params.toString() ? '?' + params.toString() : '');
     }

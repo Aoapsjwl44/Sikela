@@ -40,14 +40,6 @@ class PenggunaController extends Controller
             });
         }
 
-        if ($request->filled('role')) {
-            $query->where('role', $request->role);
-        }
-
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
-        }
-
         return $query;
     }
 
@@ -76,7 +68,7 @@ class PenggunaController extends Controller
     public function exportPdf(Request $request)
     {
         $items = $this->filteredQuery($request)->get();
-        $filters = $request->only(['q', 'role', 'status']);
+        $filters = $request->only(['q']);
         $roleOptions = $this->roleOptions();
 
         $pdf = Pdf::loadView('pages.admin.pengguna.export-pdf', [

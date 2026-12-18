@@ -31,7 +31,7 @@ class MonitoringKeuanganController extends Controller
 
     public function tunggakan(Request $request)
     {
-        $filters = $request->only(['tahun_ajaran_id', 'kelas_id', 'q', 'bulan_saat_bayar']);
+        $filters = $request->only(['q']);
         $data = $this->service->tunggakanData($filters);
 
         $tahunAjarans = TahunAjaran::orderByDesc('is_active')->orderByDesc('tahun')->get();
@@ -77,7 +77,7 @@ class MonitoringKeuanganController extends Controller
 
     public function transaksi(Request $request)
     {
-        $filters = $request->all();
+        $filters = $request->only(['q']);
         $normalized = $this->service->normalizeFilters($filters);
         $summary = $this->service->summary($filters);
         $trend = $this->service->trend($filters);
@@ -131,7 +131,7 @@ class MonitoringKeuanganController extends Controller
 
     public function exportTransaksi(Request $request): StreamedResponse
     {
-        $filters = $request->all();
+        $filters = $request->only(['q']);
         $filename = 'riwayat-transaksi-spp-'.now()->format('Ymd-His').'.csv';
 
         return response()->streamDownload(function () use ($filters) {
@@ -181,12 +181,12 @@ class MonitoringKeuanganController extends Controller
     {
         $filename = 'riwayat-transaksi-spp-' . now()->format('Ymd-His') . '.xlsx';
 
-        return Excel::download(new TransaksiSppExport($this->service->transaksiQuery($request->all())), $filename);
+        return Excel::download(new TransaksiSppExport($this->service->transaksiQuery($request->only(['q']))), $filename);
     }
 
     public function exportTransaksiPdf(Request $request)
     {
-        $filters = $request->all();
+        $filters = $request->only(['q']);
         $items = $this->service->transaksiQuery($filters)->get();
         $summary = $this->service->summary($filters);
 
@@ -223,7 +223,7 @@ class MonitoringKeuanganController extends Controller
 
     public function exportTunggakanExcel(Request $request)
     {
-        $filters = $request->only(['tahun_ajaran_id', 'kelas_id', 'q', 'bulan_saat_bayar']);
+        $filters = $request->only(['q']);
         $data = $this->service->tunggakanData($filters);
 
         return Excel::download(new TunggakanExport(collect($data['rows'])), 'data-tunggakan-' . now()->format('Ymd-His') . '.xlsx');
@@ -231,7 +231,7 @@ class MonitoringKeuanganController extends Controller
 
     public function exportTunggakanPdf(Request $request)
     {
-        $filters = $request->only(['tahun_ajaran_id', 'kelas_id', 'q', 'bulan_saat_bayar']);
+        $filters = $request->only(['q']);
         $data = $this->service->tunggakanData($filters);
 
         $pdf = Pdf::loadView('pages.admin.tunggakan.export-pdf', [

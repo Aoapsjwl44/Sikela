@@ -33,7 +33,7 @@
 
     <!-- Header Atas -->
     <header class="w-full max-w-6xl mx-auto px-5 sm:px-8 pt-6 flex items-center justify-between">
-        <a href="{{ route('landing.index') }}" class="inline-flex items-center gap-3 group">
+        <a href="{{ route('landing.home') }}" class="inline-flex items-center gap-3 group">
             <span class="h-10 w-10 rounded-xl bg-gradient-to-br from-emerald-800 via-emerald-700 to-emerald-900 text-amber-300 border border-amber-400/40 flex items-center justify-center font-bold text-sm tracking-wide shadow-sm group-hover:border-amber-300 transition duration-300 ease-out">
                 SK
             </span>
@@ -43,66 +43,66 @@
             </div>
         </a>
 
-        <a href="{{ route('landing.index') }}" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-600 hover:text-amber-700 transition duration-300 ease-out">
+        <a href="{{ route('landing.home') }}" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-600 hover:text-amber-700 transition duration-300 ease-out">
             <span>&larr;</span>
             <span>Beranda</span>
         </a>
     </header>
 
     <!-- Konten Utama -->
-    <main class="w-full max-w-6xl mx-auto px-5 sm:px-8 py-8 my-auto">
-        <div class="w-full max-w-5xl mx-auto bg-white rounded-2xl border border-emerald-900/10 shadow-[0_24px_60px_-22px_rgba(6,78,59,0.20)] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+    <main class="w-full max-w-6xl mx-auto px-5 sm:px-8 py-8 sm:py-10 my-auto">
+        <div class="w-full max-w-[980px] mx-auto bg-white rounded-[24px] border border-emerald-900/10 shadow-[0_24px_60px_-22px_rgba(6,78,59,0.20)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[580px]">
 
             <!-- Panel Kiri: Hijau Emerald & Aksen Keemasan -->
-            <aside class="lg:col-span-5 bg-gradient-to-br from-emerald-950 via-emerald-900 to-[#052e23] text-white p-8 sm:p-10 flex flex-col justify-between relative overflow-hidden">
+            <aside class="lg:col-span-6 bg-gradient-to-br from-emerald-950 via-emerald-900 to-[#052e23] text-white p-8 sm:p-10 lg:p-11 flex flex-col justify-between relative overflow-hidden">
                 <div class="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-amber-400/10 blur-3xl"></div>
                 <div class="pointer-events-none absolute -bottom-24 -left-20 h-64 w-64 rounded-full bg-emerald-400/15 blur-3xl"></div>
 
                 <div class="relative z-10">
-                    <span class="inline-flex items-center gap-2 rounded-full bg-amber-400/15 border border-amber-300/35 px-3.5 py-1 text-xs font-semibold text-amber-300 tracking-wide">
+                    <span class="inline-flex items-center gap-2 rounded-full bg-amber-400/15 border border-amber-300/35 px-4 py-1.5 text-[13px] font-semibold text-amber-300 tracking-wide">
                         <span class="h-1.5 w-1.5 rounded-full bg-amber-300"></span>
                         Portal SIKELA
                     </span>
 
-                    <h1 class="mt-6 text-2xl sm:text-[28px] font-bold tracking-tight leading-snug text-white">
+                    <h1 class="mt-8 max-w-sm text-3xl sm:text-[36px] font-bold tracking-tight leading-[1.18] text-white">
                         Sistem Keuangan &amp; <span class="text-amber-300">Layanan Pendukung</span>
                     </h1>
-                    <p class="mt-3.5 text-sm text-emerald-100/85 leading-relaxed">
+                    <p class="mt-5 max-w-sm text-sm sm:text-[15px] text-emerald-100/85 leading-7">
                         Masuk menggunakan username dan password akun Anda untuk membuka halaman sesuai peran secara otomatis.
                     </p>
 
-                    <ul class="mt-7 space-y-3.5 border-t border-amber-300/20 pt-6 text-xs sm:text-sm text-emerald-50/95">
-                        <li class="flex items-start gap-3">
-                            <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-400/15 text-amber-300 border border-amber-300/30">
-                                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <ul class="mt-10 space-y-5 border-t border-amber-300/20 pt-8 text-sm sm:text-[15px] text-emerald-50/95">
+                        <li class="flex items-start gap-3.5">
+                            <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400/15 text-amber-300 border border-amber-300/30">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                                 </svg>
                             </span>
-                            <span>Manajemen kas, tagihan, anggaran, dan laporan keuangan</span>
+                            <span class="leading-6">Manajemen kas, tagihan, anggaran, dan laporan keuangan</span>
                         </li>
-                        <li class="flex items-start gap-3">
-                            <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-400/15 text-amber-300 border border-amber-300/30">
-                                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <li class="flex items-start gap-3.5">
+                            <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400/15 text-amber-300 border border-amber-300/30">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                                 </svg>
                             </span>
-                            <span>Layanan pendukung informasi, pengumuman, dan bantuan</span>
+                            <span class="leading-6">Layanan pendukung informasi, pengumuman, dan bantuan</span>
                         </li>
-                        <li class="flex items-start gap-3">
-                            <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-400/15 text-amber-300 border border-amber-300/30">
-                                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <li class="flex items-start gap-3.5">
+                            <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400/15 text-amber-300 border border-amber-300/30">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                                 </svg>
                             </span>
-                            <span>Hak akses terpisah untuk Admin, Bendahara, Petugas Keuangan &amp; Siswa</span>
+                            <span class="leading-6">Hak akses terpisah untuk Admin, Bendahara, Petugas Keuangan &amp; Siswa</span>
                         </li>
                     </ul>
                 </div>
 
-                <div class="relative z-10 mt-9 pt-5 border-t border-amber-300/20 flex items-center justify-between text-xs text-emerald-100/75">
+                <div class="relative z-10 mt-10 pt-6 border-t border-amber-300/20 flex items-center justify-between text-sm text-emerald-100/75">
                     <span class="font-medium text-amber-300/90">SIKELA v1.0</span>
-                    @if (Route::has('landing.index'))
-                        <a href="{{ route('landing.index') }}#kontak" class="hover:text-amber-300 transition duration-300 ease-out">
+                    @if (Route::has('landing.home'))
+                        <a href="{{ route('landing.home') }}#kontak" class="hover:text-amber-300 transition duration-300 ease-out">
                             Pusat Bantuan &rarr;
                         </a>
                     @endif
@@ -110,18 +110,18 @@
             </aside>
 
             <!-- Panel Kanan: Form Login -->
-            <section class="lg:col-span-7 p-8 sm:p-10 lg:p-12 flex flex-col justify-center bg-white">
-                <div class="w-full max-w-md mx-auto">
-                    <div class="mb-7">
+            <section class="lg:col-span-6 p-8 sm:p-10 lg:p-11 flex flex-col justify-center bg-white">
+                <div class="w-full max-w-[400px] mx-auto">
+                    <div class="mb-9">
                         <div class="inline-flex items-center gap-2">
-                            <p class="text-xs font-bold uppercase tracking-wider text-emerald-800">
+                            <p class="text-[13px] font-bold uppercase tracking-[0.14em] text-emerald-800">
                                 Autentikasi Pengguna
                             </p>
                         </div>
-                        <h2 class="mt-2 text-2xl sm:text-[28px] font-bold tracking-tight text-slate-900">
+                        <h2 class="mt-3 text-3xl sm:text-[36px] font-bold tracking-tight text-slate-900">
                             Masuk ke Akun
                         </h2>
-                        <p class="mt-1.5 text-sm text-slate-500">
+                        <p class="mt-3 text-[15px] leading-7 text-slate-500">
                             Silakan masukkan username dan password Anda untuk melanjutkan.
                         </p>
                     </div>
@@ -138,17 +138,17 @@
                         </div>
                     @endif
 
-                    <form method="POST" action="{{ route('login') }}" class="space-y-5">
+                    <form method="POST" action="{{ route('login') }}" class="space-y-6">
                         @csrf
 
                         <!-- Input Username Berikon -->
                         <div class="sikela-group">
-                            <label for="username" class="sikela-label block text-sm font-semibold text-slate-700 mb-1.5">
+                            <label for="username" class="sikela-label block text-[15px] font-semibold text-slate-700 mb-2">
                                 Username
                             </label>
                             <div class="relative">
-                                <span class="sikela-icon pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <span class="sikela-icon pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400">
+                                    <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
                                     </svg>
                                 </span>
@@ -161,23 +161,23 @@
                                     autofocus
                                     autocomplete="username"
                                     placeholder="Masukkan username"
-                                    class="sikela-input w-full rounded-xl border border-slate-300 bg-white pl-10 pr-4 py-2.5 sm:py-3 text-sm text-slate-900 placeholder:text-slate-400 @error('username') !border-rose-500 @enderror"
+                                    class="sikela-input w-full rounded-2xl border border-slate-300 bg-white pl-11 pr-4 py-3.5 text-[15px] text-slate-900 placeholder:text-slate-400 @error('username') !border-rose-500 @enderror"
                                 >
                             </div>
                             @error('username')
-                                <p class="mt-1.5 text-xs font-medium text-rose-600">{{ $message }}</p>
+                                <p class="mt-2 text-xs font-medium text-rose-600">{{ $message }}</p>
                             @enderror
                         </div>
 
                         <!-- Input Password Berikon + Tombol Lihat/Sembunyi -->
                         <div class="sikela-group">
-                            <label for="password" class="sikela-label block text-sm font-semibold text-slate-700 mb-1.5">
+                            <label for="password" class="sikela-label block text-[15px] font-semibold text-slate-700 mb-2">
                                 Password
                             </label>
 
                             <div class="relative">
-                                <span class="sikela-icon pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <span class="sikela-icon pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400">
+                                    <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
                                     </svg>
                                 </span>
@@ -188,30 +188,30 @@
                                     required
                                     autocomplete="current-password"
                                     placeholder="Masukkan password"
-                                    class="sikela-input w-full rounded-xl border border-slate-300 bg-white pl-10 pr-11 py-2.5 sm:py-3 text-sm text-slate-900 placeholder:text-slate-400 @error('password') !border-rose-500 @enderror"
+                                    class="sikela-input w-full rounded-2xl border border-slate-300 bg-white pl-11 pr-12 py-3.5 text-[15px] text-slate-900 placeholder:text-slate-400 @error('password') !border-rose-500 @enderror"
                                 >
                                 <button
                                     type="button"
                                     id="togglePassword"
                                     aria-label="Tampilkan atau sembunyikan password"
-                                    class="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-emerald-700 transition duration-300 ease-out cursor-pointer"
+                                    class="absolute inset-y-0 right-0 flex items-center pr-4 text-slate-400 hover:text-emerald-700 transition duration-300 ease-out cursor-pointer"
                                 >
-                                    <svg id="eyeOpen" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <svg id="eyeOpen" class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                     </svg>
-                                    <svg id="eyeClosed" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <svg id="eyeClosed" class="w-[18px] h-[18px] hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
                                     </svg>
                                 </button>
                             </div>
                             @error('password')
-                                <p class="mt-1.5 text-xs font-medium text-rose-600">{{ $message }}</p>
+                                <p class="mt-2 text-xs font-medium text-rose-600">{{ $message }}</p>
                             @enderror
 
                             <!-- Ingat Saya & Lupa Password di bawah input password -->
-                            <div class="mt-2.5 flex items-center justify-between">
-                                <label for="remember_me" class="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-600 cursor-pointer select-none">
+                            <div class="mt-3.5 flex items-center justify-between gap-4">
+                                <label for="remember_me" class="inline-flex items-center gap-2.5 text-sm text-slate-600 cursor-pointer select-none">
                                     <input
                                         id="remember_me"
                                         type="checkbox"
@@ -222,7 +222,7 @@
                                 </label>
 
                                 @if (Route::has('password.request'))
-                                    <a href="{{ route('password.request') }}" class="text-xs font-semibold text-amber-700 hover:text-amber-800 transition duration-300 ease-out">
+                                    <a href="{{ route('password.request') }}" class="text-sm font-semibold text-amber-700 hover:text-amber-800 transition duration-300 ease-out">
                                         Lupa password?
                                     </a>
                                 @endif
@@ -232,7 +232,7 @@
                         <!-- Tombol Masuk Hijau Emerald dengan Aksen Emas -->
                         <button
                             type="submit"
-                            class="w-full rounded-xl bg-gradient-to-r from-emerald-800 via-emerald-700 to-emerald-800 border border-amber-400/35 px-5 py-3 text-sm font-semibold text-white shadow-md shadow-emerald-950/15 hover:from-emerald-900 hover:to-emerald-800 hover:border-amber-300/60 active:translate-y-px focus:outline-none transition duration-300 ease-out cursor-pointer"
+                            class="w-full rounded-2xl bg-gradient-to-r from-emerald-800 via-emerald-700 to-emerald-800 border border-amber-400/35 px-5 py-3.5 text-[15px] font-semibold text-white shadow-md shadow-emerald-950/15 hover:from-emerald-900 hover:to-emerald-800 hover:border-amber-300/60 active:translate-y-px focus:outline-none transition duration-300 ease-out cursor-pointer"
                         >
                             Masuk
                         </button>

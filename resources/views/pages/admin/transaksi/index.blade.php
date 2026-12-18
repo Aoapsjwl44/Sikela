@@ -11,14 +11,14 @@
                 <span>/</span><span>Monitoring Keuangan</span><span>/</span><span class="text-light-primary">Riwayat Transaksi</span>
             </nav>
             <h2 class="mt-1 font-headline text-[20px] font-semibold leading-7 tracking-tight text-light-on-surface">Riwayat Transaksi</h2>
-            <p class="mt-1 font-body text-[12px] text-light-outline">Pantau transaksi pembayaran SPP berdasarkan periode, status, metode, dan kata kunci.</p>
+            <p class="mt-1 font-body text-[12px] text-light-outline">Pantau transaksi pembayaran SPP berdasarkan kata kunci.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-            <a href="{{ route('admin.transaksi.export.excel', request()->query()) }}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 shadow-sm hover:bg-slate-50">
+            <a href="{{ route('admin.transaksi.export.excel', ['q' => request('q')]) }}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 shadow-sm hover:bg-slate-50">
                 <svg class="h-4 w-4 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M7.5 12L12 16.5m0 0L16.5 12M12 16.5V3"/></svg>
                 <span>Export Excel</span>
             </a>
-            <a href="{{ route('admin.transaksi.export.pdf', request()->query()) }}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 shadow-sm hover:bg-slate-50">
+            <a href="{{ route('admin.transaksi.export.pdf', ['q' => request('q')]) }}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 shadow-sm hover:bg-slate-50">
                 <svg class="h-4 w-4 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
                 <span>Export PDF</span>
             </a>
@@ -50,7 +50,7 @@
         <article class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm shadow-slate-200/40">
             <p class="font-label text-[12px] text-light-outline">Periode Aktif</p>
             <p class="mt-3 font-label text-title-md tracking-tight text-light-on-surface">{{ $summary['start']->format('d M Y') }} - {{ $summary['end']->format('d M Y') }}</p>
-            <p class="mt-1.5 font-body text-[12px] text-light-outline">Filter berlaku untuk KPI, grafik, tabel, dan export.</p>
+            <p class="mt-1.5 font-body text-[12px] text-light-outline">Periode berjalan untuk KPI, grafik, tabel, dan export.</p>
         </article>
     </section>
 
@@ -136,59 +136,12 @@
                 </div>
             </div>
 
-            <form method="GET" action="{{ route('admin.transaksi.index') }}" class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-12">
-                <div class="md:col-span-3">
-                    <label class="block font-label text-[11px] text-light-outline">Periode</label>
-                    <select name="periode" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
-                        <option value="hari_ini" {{ $normalized['periode']==='hari_ini' ? 'selected' : '' }}>Hari ini</option>
-                        <option value="minggu_ini" {{ $normalized['periode']==='minggu_ini' ? 'selected' : '' }}>Minggu ini</option>
-                        <option value="bulan_ini" {{ $normalized['periode']==='bulan_ini' ? 'selected' : '' }}>Bulan ini</option>
-                        <option value="bulan_lalu" {{ $normalized['periode']==='bulan_lalu' ? 'selected' : '' }}>Bulan lalu</option>
-                        <option value="custom" {{ $normalized['periode']==='custom' ? 'selected' : '' }}>Rentang kustom</option>
-                    </select>
-                </div>
-                <div class="md:col-span-2">
-                    <label class="block font-label text-[11px] text-light-outline">Dari Tanggal</label>
-                    <input type="date" name="start_date" value="{{ request('start_date', $normalized['start']->format('Y-m-d')) }}" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
-                </div>
-                <div class="md:col-span-2">
-                    <label class="block font-label text-[11px] text-light-outline">Sampai Tanggal</label>
-                    <input type="date" name="end_date" value="{{ request('end_date', $normalized['end']->format('Y-m-d')) }}" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
-                </div>
-                <div class="md:col-span-2">
-                    <label class="block font-label text-[11px] text-light-outline">Status</label>
-                    <select name="status" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
-                        <option value="">Semua status</option>
-                        <option value="lunas" {{ $normalized['status']==='lunas' ? 'selected' : '' }}>Lunas</option>
-                        <option value="menunggu_verifikasi" {{ $normalized['status']==='menunggu_verifikasi' ? 'selected' : '' }}>Menunggu verifikasi</option>
-                        <option value="ditolak" {{ $normalized['status']==='ditolak' ? 'selected' : '' }}>Ditolak</option>
-                    </select>
-                </div>
-                <div class="md:col-span-3">
-                    <label class="block font-label text-[11px] text-light-outline">Metode</label>
-                    <select name="metode_pembayaran" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
-                        <option value="">Semua metode</option>
-                        <option value="tunai" {{ $normalized['metode']==='tunai' ? 'selected' : '' }}>Tunai</option>
-                        <option value="transfer" {{ $normalized['metode']==='transfer' ? 'selected' : '' }}>Transfer</option>
-                    </select>
-                </div>
-                <div class="md:col-span-4">
+            <form method="GET" action="{{ route('admin.transaksi.index') }}" class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-end">
+                <div class="flex-1">
                     <label class="block font-label text-[11px] text-light-outline">Cari (kode / nama / NIS / bulan)</label>
                     <input type="text" name="q" value="{{ $normalized['q'] }}" placeholder="Contoh: TRX-..., nama siswa, NIS" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
                 </div>
-                <div class="md:col-span-3">
-                    <label class="block font-label text-[11px] text-light-outline">Urutkan</label>
-                    <select name="sort" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
-                        <option value="terbaru" {{ $normalized['sort']==='terbaru' ? 'selected' : '' }}>Terbaru</option>
-                        <option value="terlama" {{ $normalized['sort']==='terlama' ? 'selected' : '' }}>Terlama</option>
-                        <option value="nominal_desc" {{ $normalized['sort']==='nominal_desc' ? 'selected' : '' }}>Nominal terbesar</option>
-                        <option value="nominal_asc" {{ $normalized['sort']==='nominal_asc' ? 'selected' : '' }}>Nominal terkecil</option>
-                    </select>
-                </div>
-                <div class="md:col-span-5 flex items-end gap-2">
-                    <button type="submit" class="inline-flex items-center justify-center rounded-lg bg-slate-900 px-3 py-2 font-label text-[12px] text-white hover:bg-slate-800">Terapkan Filter</button>
-                    <a href="{{ route('admin.transaksi.index') }}" class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 hover:bg-slate-50">Reset</a>
-                </div>
+                <button type="submit" class="inline-flex items-center justify-center rounded-lg bg-slate-900 px-4 py-2 font-label text-[12px] text-white hover:bg-slate-800">Cari</button>
             </form>
         </div>
 
@@ -228,7 +181,7 @@
                             <td class="px-4 py-3 font-mono text-[12px] text-slate-700">{{ $t->kode_transaksi ?? '-' }}</td>
                             <td class="px-4 py-3">
                                 <p class="font-medium text-light-on-surface">{{ $t->siswa->nama_lengkap ?? '-' }}</p>
-                                <p class="mt-0.5 text-xs text-light-outline">{{ $t->siswa->NIS ?? '-' }} · {{ $t->siswa->kelas->nama_kelas ?? '-' }}</p>
+                                <p class="mt-0.5 text-xs text-light-outline">{{ $t->siswa->NIS ?? '-' }} Â· {{ $t->siswa->kelas->nama_kelas ?? '-' }}</p>
                             </td>
                             <td class="px-4 py-3 text-light-on-surface">
                                 <p class="capitalize">{{ $t->bulan_saat_bayar ?? '-' }}</p>
@@ -240,16 +193,18 @@
                                 <span class="inline-flex rounded-full px-2.5 py-1 font-label text-[11px] ring-1 {{ $statusClass }}">{{ $statusLabel }}</span>
                             </td>
                             <td class="px-4 py-3 text-right">
-                                <button type="button" onclick="showTransaksiDetail({{ $t->id }})" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-label text-[11px] text-slate-700 hover:bg-slate-50">
-                                    Detail
-                                </button>
+                                <div class="flex items-center justify-end">
+                                    <button type="button" onclick="showTransaksiDetail({{ $t->id }})" title="Lihat detail transaksi" aria-label="Lihat detail transaksi {{ $t->kode_transaksi ?? '' }}" class="admin-action">
+                                        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
                             <td colspan="8" class="px-4 py-10 text-center">
                                 <p class="font-label text-[13px] text-light-on-surface">Tidak ada transaksi ditemukan</p>
-                                <p class="mt-1 font-body text-[12px] text-light-outline">Coba ubah periode atau filter pencarian.</p>
+                                <p class="mt-1 font-body text-[12px] text-light-outline">Coba ubah kata kunci pencarian.</p>
                             </td>
                         </tr>
                     @endforelse
@@ -311,7 +266,7 @@ function showTransaksiDetail(id) {
             const m = document.getElementById('modal-detail-transaksi');
             m.classList.remove('hidden'); m.classList.add('flex');
         })
-        .catch(() => alert('Gagal memuat detail transaksi.'));
+        .catch(() => window.AdminUI?.toast('Gagal memuat detail transaksi.', 'error'));
 }
 function closeTransaksiDetail() {
     const m = document.getElementById('modal-detail-transaksi');

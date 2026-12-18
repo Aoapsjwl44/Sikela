@@ -13,6 +13,7 @@ class TingkatKelas extends Model
 
     protected $fillable = [
         'nama_tingkat',
+        'jurusan',
         'nominal_spp',
     ];
 

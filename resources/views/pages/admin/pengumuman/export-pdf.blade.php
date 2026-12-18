@@ -21,10 +21,6 @@
 @if(!empty(array_filter($filters ?? [])))
 <div class="filters"><strong>Filter:</strong>
   @if(!empty($filters['q'])) <span>Pencarian: {{ $filters['q'] }}</span>@endif
-  @if(!empty($filters['status'])) <span>Status: {{ $filters['status'] }}</span>@endif
-  @if(!empty($filters['kategori'])) <span>Kategori: {{ $filters['kategori'] }}</span>@endif
-  @if(!empty($filters['prioritas'])) <span>Prioritas: {{ $filters['prioritas'] }}</span>@endif
-  @if(!empty($filters['target_audiens'])) <span>Target: {{ $filters['target_audiens'] }}</span>@endif
 </div>
 @endif
 <table><thead><tr><th style="width:28px;">No</th><th>Judul</th><th>Kategori</th><th>Prioritas</th><th>Target</th><th>Status</th><th>Tanggal Terbit</th><th>Tanggal Berakhir</th><th>Dibuat Oleh</th></tr></thead><tbody>
