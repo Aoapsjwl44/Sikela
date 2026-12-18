@@ -42,15 +42,22 @@
             </div>
 
             <div class="mt-6 flex flex-wrap gap-3">
-                <a href="mailto:{{ $contactMessage->email }}?subject={{ rawurlencode('Re: ' . $contactMessage->subject) }}" class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 font-label text-[11px] text-slate-700 hover:bg-slate-50">Balas via Email</a>
+                @if($contactMessage->email)
+                    <a href="mailto:{{ $contactMessage->email }}?subject={{ rawurlencode('Re: ' . ($contactMessage->subject ?: 'Pesan Kontak')) }}" class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 font-label text-[11px] text-slate-700 hover:bg-slate-50">Balas via Email</a>
+                @endif
                 @if($contactMessage->phone)
                     @php
-                        $wa = preg_replace('/[^0-9]/', '', $contactMessage->phone);
+                        $wa = preg_replace('/[^0-9]/', '', (string) $contactMessage->phone);
                         if (str_starts_with($wa, '0')) {
                             $wa = '62' . substr($wa, 1);
                         }
                     @endphp
-                    <a href="https://wa.me/{{ $wa }}" target="_blank" class="inline-flex items-center rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 font-label text-[11px] text-emerald-800 hover:bg-emerald-100">Hubungi via WhatsApp</a>
+                    @if($wa !== '')
+                        <a href="https://wa.me/{{ $wa }}" target="_blank" class="inline-flex items-center rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 font-label text-[11px] text-emerald-800 hover:bg-emerald-100">Hubungi via WhatsApp</a>
+                    @endif
+                @endif
+                @if(!$contactMessage->email && !$contactMessage->phone)
+                    <span class="font-body text-[12px] text-slate-500">Kontak pengirim tidak tersedia.</span>
                 @endif
             </div>
         </article>
@@ -60,7 +67,7 @@
                 <h3 class="font-headline text-title-md text-slate-900">Pengirim</h3>
                 <dl class="mt-4 space-y-3 font-body text-[12px]">
                     <div><dt class="text-slate-500">Nama</dt><dd class="mt-0.5 font-medium text-slate-800">{{ $contactMessage->name }}</dd></div>
-                    <div><dt class="text-slate-500">Email</dt><dd class="mt-0.5 font-medium text-slate-800">{{ $contactMessage->email }}</dd></div>
+                    <div><dt class="text-slate-500">Email</dt><dd class="mt-0.5 font-medium text-slate-800">{{ $contactMessage->email ?: '-' }}</dd></div>
                     <div><dt class="text-slate-500">Telepon/WhatsApp</dt><dd class="mt-0.5 font-medium text-slate-800">{{ $contactMessage->phone ?: '-' }}</dd></div>
                 </dl>
             </div>

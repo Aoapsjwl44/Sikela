@@ -204,31 +204,22 @@ Route::prefix('admin')
         Route::put('/kontak-wa/pesan/{contactMessage}/status', [AdminKontakController::class, 'updateStatus'])->name('kontak-wa.status');
         Route::delete('/kontak-wa/pesan/{contactMessage}', [AdminKontakController::class, 'destroy'])->name('kontak-wa.destroy');
 
-        // Layanan Chatbot
+        // Layanan Chatbot (admin) - fokus CRUD FAQ saja
         Route::get('/chatbot-informasi-umum', [ChatbotUmumController::class, 'index'])->name('chatbot_umum.index');
-        Route::put('/chatbot-informasi-umum/update', [ChatbotUmumController::class, 'update'])->name('chatbot_umum.update');
-        Route::post('/chatbot-informasi-umum/toggle', [ChatbotUmumController::class, 'toggleStatus'])->name('chatbot_umum.toggle');
         Route::post('/chatbot-informasi-umum/knowledge', [ChatbotUmumController::class, 'storeKnowledge'])->name('chatbot_umum.knowledge.store');
         Route::put('/chatbot-informasi-umum/knowledge/{knowledge}', [ChatbotUmumController::class, 'updateKnowledge'])->name('chatbot_umum.knowledge.update');
         Route::delete('/chatbot-informasi-umum/knowledge/{knowledge}', [ChatbotUmumController::class, 'destroyKnowledge'])->name('chatbot_umum.knowledge.destroy');
-        Route::post('/chatbot-informasi-umum/simulate', [ChatbotUmumController::class, 'simulate'])->name('chatbot_umum.simulate');
 
         Route::prefix('chatbot')->name('chatbot.')->group(function () {
             Route::get('/umum', [ChatbotUmumController::class, 'index'])->name('umum');
-            Route::put('/umum/update', [ChatbotUmumController::class, 'update'])->name('umum.update');
-            Route::post('/umum/toggle', [ChatbotUmumController::class, 'toggleStatus'])->name('umum.toggle');
             Route::post('/umum/knowledge', [ChatbotUmumController::class, 'storeKnowledge'])->name('umum.knowledge.store');
             Route::put('/umum/knowledge/{knowledge}', [ChatbotUmumController::class, 'updateKnowledge'])->name('umum.knowledge.update');
             Route::delete('/umum/knowledge/{knowledge}', [ChatbotUmumController::class, 'destroyKnowledge'])->name('umum.knowledge.destroy');
-            Route::post('/umum/simulate', [ChatbotUmumController::class, 'simulate'])->name('umum.simulate');
 
             Route::get('/keuangan', [ChatbotKeuanganController::class, 'index'])->name('keuangan');
-            Route::put('/keuangan/update', [ChatbotKeuanganController::class, 'update'])->name('keuangan.update');
-            Route::post('/keuangan/toggle', [ChatbotKeuanganController::class, 'toggleStatus'])->name('keuangan.toggle');
             Route::post('/keuangan/knowledge', [ChatbotKeuanganController::class, 'storeKnowledge'])->name('keuangan.knowledge.store');
             Route::put('/keuangan/knowledge/{knowledge}', [ChatbotKeuanganController::class, 'updateKnowledge'])->name('keuangan.knowledge.update');
             Route::delete('/keuangan/knowledge/{knowledge}', [ChatbotKeuanganController::class, 'destroyKnowledge'])->name('keuangan.knowledge.destroy');
-            Route::post('/keuangan/simulate', [ChatbotKeuanganController::class, 'simulate'])->name('keuangan.simulate');
         });
 
         // Laporan

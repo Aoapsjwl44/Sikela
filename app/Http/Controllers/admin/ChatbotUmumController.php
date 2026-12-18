@@ -2,40 +2,23 @@
 
 namespace App\Http\Controllers\admin;
 
+use App\Http\Controllers\ChatbotLandingController;
 use App\Http\Controllers\Controller;
 use App\Models\ChatbotKnowledge;
-use App\Models\ChatbotLog;
-use App\Models\PengaturanChatbotUmum;
 use App\Services\ActivityLogService;
-use App\Services\ChatbotService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 
 class ChatbotUmumController extends Controller
 {
-    public function __construct(private ChatbotService $chatbotService) {}
-
     public function index()
     {
-        $config = PengaturanChatbotUmum::firstOrCreate(
-            ['jenis_bot' => 'umum'],
-            [
-                'nama_bot' => 'SIKELA Asisten Sekolah',
-                'deskripsi' => 'Membantu informasi umum sekolah, pengumuman, dan panduan penggunaan aplikasi SIKELA.',
-                'pesan_sambutan' => 'Halo! Saya Asisten Informasi Umum SIKELA. Ada yang ingin ditanyakan tentang sekolah atau penggunaan aplikasi?',
-                'pesan_fallback' => 'Maaf, informasi tersebut belum tersedia di basis pengetahuan kami.',
-                'pesan_pengalihan' => 'Silakan hubungi Tata Usaha sekolah untuk bantuan lebih lanjut.',
-                'maks_panjang_jawaban' => 450,
-                'status_aktif' => true,
-            ]
-        );
-
         $knowledges = collect();
         $kbCount = 0;
-        $logCount = 0;
-        $recentLogs = collect();
 
         if (Schema::hasTable('chatbot_knowledge')) {
+            $this->ensureDefaultUmumKnowledge();
+
             $knowledges = ChatbotKnowledge::forBot('umum')
                 ->orderByDesc('active')
                 ->orderByDesc('prioritas')
@@ -44,54 +27,7 @@ class ChatbotUmumController extends Controller
             $kbCount = $knowledges->where('active', true)->count();
         }
 
-        if (Schema::hasTable('chatbot_logs')) {
-            $logCount = ChatbotLog::where(function ($q) {
-                $q->where('bot_type', 'umum')->orWhere('konteks', 'informasi_umum');
-            })->count();
-            $recentLogs = ChatbotLog::with('user')->where(function ($q) {
-                $q->where('bot_type', 'umum')->orWhere('konteks', 'informasi_umum');
-            })->latest()->take(8)->get();
-        }
-
-        return view('pages.admin.chatbot_umum.index', compact('config', 'knowledges', 'kbCount', 'logCount', 'recentLogs'));
-    }
-
-    public function update(Request $request)
-    {
-        $validated = $request->validate([
-            'nama_bot' => 'required|string|max:255',
-            'deskripsi' => 'required|string|max:500',
-            'pesan_sambutan' => 'required|string|max:1000',
-            'pesan_fallback' => 'required|string|max:1000',
-            'pesan_pengalihan' => 'required|string|max:500',
-            'maks_panjang_jawaban' => 'required|integer|min:100|max:1500',
-            'status_aktif' => 'required|boolean',
-        ]);
-
-        $config = PengaturanChatbotUmum::where('jenis_bot', 'umum')->firstOrFail();
-        $config->update($validated);
-
-        app(ActivityLogService::class)->record('chatbot', 'update', 'Memperbarui pengaturan chatbot informasi umum.', $config, ['status_aktif' => (bool) $config->status_aktif], $request);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Pengaturan Chatbot Umum berhasil disimpan.',
-            'updated_at' => $config->updated_at->translatedFormat('d M Y, H:i'),
-        ]);
-    }
-
-    public function toggleStatus(Request $request)
-    {
-        $config = PengaturanChatbotUmum::where('jenis_bot', 'umum')->firstOrFail();
-        $config->status_aktif = ! $config->status_aktif;
-        $config->save();
-        app(ActivityLogService::class)->record('chatbot', 'update', 'Mengubah status chatbot informasi umum menjadi '.($config->status_aktif ? 'aktif' : 'nonaktif').'.', $config, ['status_aktif' => (bool) $config->status_aktif], $request);
-
-        return response()->json([
-            'success' => true,
-            'active' => $config->status_aktif,
-            'message' => $config->status_aktif ? 'Chatbot Umum berhasil diaktifkan.' : 'Chatbot Umum berhasil dinonaktifkan.',
-        ]);
+        return view('pages.admin.chatbot_umum.index', compact('knowledges', 'kbCount'));
     }
 
     public function storeKnowledge(Request $request)
@@ -134,12 +70,37 @@ class ChatbotUmumController extends Controller
         return redirect()->route('admin.chatbot.umum')->with('success', 'FAQ/basis pengetahuan umum berhasil dihapus.');
     }
 
-    public function simulate(Request $request)
+    private function ensureDefaultUmumKnowledge(): void
     {
-        $data = $request->validate(['message' => 'required|string|max:1000']);
-        $result = $this->chatbotService->respond('umum', $data['message'], $request->user(), true);
+        if (ChatbotKnowledge::forBot('umum')->exists()) {
+            return;
+        }
 
-        return response()->json($result);
+        // Ambil FAQ bawaan landing (tanpa mengubah isi/struktur sumbernya) agar daftar CRUD admin
+        // dan data umum punya basis awal yang sama dengan FAQ landing yang sudah ada.
+        $defaults = collect(app(ChatbotLandingController::class)->faqItems())
+            ->filter(fn ($item) => is_array($item) && filled($item['question'] ?? null) && filled($item['answer'] ?? null))
+            ->values();
+
+        foreach ($defaults as $index => $item) {
+            $keywords = collect($item['keywords'] ?? [])
+                ->filter(fn ($k) => filled($k))
+                ->map(fn ($k) => trim((string) $k))
+                ->unique()
+                ->values()
+                ->implode(', ');
+
+            ChatbotKnowledge::create([
+                'bot_type' => 'umum',
+                'target_audience' => 'umum',
+                'kategori' => 'FAQ Landing',
+                'kata_kunci' => $keywords !== '' ? $keywords : (string) $item['question'],
+                'pertanyaan' => (string) $item['question'],
+                'jawaban' => (string) $item['answer'],
+                'active' => true,
+                'prioritas' => max(0, 100 - ($index * 10)),
+            ]);
+        }
     }
 
     private function knowledgeRules(): array

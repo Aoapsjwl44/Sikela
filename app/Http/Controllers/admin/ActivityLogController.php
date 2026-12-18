@@ -42,7 +42,7 @@ class ActivityLogController extends Controller
         ],
         ActivityLog::CATEGORY_CHATBOT => [
             'title' => 'Aktivitas Chatbot',
-            'subtitle' => 'Riwayat perubahan pengaturan dan pengetahuan chatbot.',
+            'subtitle' => 'Riwayat penambahan, perubahan, dan penghapusan FAQ chatbot.',
             'breadcrumb' => 'Chatbot',
             'index_route' => 'admin.aktivitas.chatbot',
             'export_excel_route' => 'admin.aktivitas.chatbot.export.excel',
