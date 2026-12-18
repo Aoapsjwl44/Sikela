@@ -13,13 +13,13 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="overflow-x-hidden bg-stone-50 font-['Plus_Jakarta_Sans',sans-serif] antialiased text-stone-800">
-    <div class="min-h-screen lg:grid lg:grid-cols-[196px_minmax(0,1fr)]">
+    <div class="min-h-screen w-full lg:grid lg:grid-cols-[232px_minmax(0,1fr)]">
         @include('layouts.siswa.sidebar-siswa')
 
-        <div class="min-w-0 flex flex-col">
+        <div class="flex min-w-0 flex-col">
             @include('layouts.siswa.header-siswa')
 
-            <main class="min-w-0 w-full flex-1 p-3 sm:p-4 lg:p-5">
+            <main class="w-full min-w-0 flex-1 px-3.5 py-5 sm:px-6 sm:py-6 md:px-8">
                 @yield('content')
             </main>
 
