@@ -42,8 +42,8 @@ class KasUmumLaporanExport implements FromQuery, WithHeadings, WithMapping, Shou
         $isSpp = $item->sumber === 'spp';
         $nominal = (float) $item->nominal;
         $kodeTransaksi = $isSpp
-            ? 'SPP-' . str_pad($item->sumber_id, 5, '0', STR_PAD_LEFT)
-            : $item->kode_transaki;
+            ? 'SPP-' . str_pad((string) $item->sumber_id, 5, '0', STR_PAD_LEFT)
+            : ($item->kode_transaksi ?? $item->kode_transaki ?? '-');
         $keterangan = $isSpp
             ? 'SPP ' . ucfirst($item->bulan_spp) . ' - ' . ($item->nama_siswa ?: 'Siswa') . ($item->nis_siswa ? ' (NIS: ' . $item->nis_siswa . ')' : '') . ($item->keterangan ? ' - ' . $item->keterangan : '')
             : $item->keterangan;

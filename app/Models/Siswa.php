@@ -22,6 +22,7 @@ class Siswa extends Model
         'NIS',
         'NISN',
         'jenis_kelamin',
+        'tanggal_lahir',
         'kelas_id',
         'tahun_ajaran_id',
         'tahun_masuk',
@@ -35,6 +36,7 @@ class Siswa extends Model
     {
         return [
             'tahun_masuk' => 'integer',
+            'tanggal_lahir' => 'date:Y-m-d',
         ];
     }
 
@@ -61,5 +63,23 @@ class Siswa extends Model
     public function transaksiSpp(): HasMany
     {
         return $this->hasMany(TransaksiSpp::class, 'siswa_id');
+    }
+
+    public function riwayatKelas(): HasMany
+    {
+        return $this->hasMany(RiwayatKelas::class, 'siswa_id');
+    }
+
+    public function riwayatKelasUntukTahun(?int $tahunAjaranId): ?RiwayatKelas
+    {
+        if (! $tahunAjaranId) {
+            return null;
+        }
+
+        if ($this->relationLoaded('riwayatKelas')) {
+            return $this->riwayatKelas->firstWhere('tahun_ajaran_id', $tahunAjaranId);
+        }
+
+        return $this->riwayatKelas()->where('tahun_ajaran_id', $tahunAjaranId)->first();
     }
 }

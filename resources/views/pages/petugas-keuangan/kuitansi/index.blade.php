@@ -73,7 +73,7 @@
                     </label>
                     <input
                         type="text"
-                        name="cari"
+                        name="cari" data-live-search="1" autocomplete="off"
                         value="{{ request('cari') }}"
                         placeholder="Nomor kuitansi, nama atau NIS..."
                         class="w-full mt-1 px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500 outline-none">

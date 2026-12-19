@@ -13,21 +13,20 @@ return new class extends Migration
     {
         Schema::create('transaksi_spp', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('siswa_id');
-            $table->foreignId('petugas_id');
-            $table->foreignId('tahun_ajaran_id');
-            $table->string('tingkat_saat_bayar', 20);
-            $table->enum('bulan_saat_bayar', ['januari', 'februari', 'maret', 'april', 'mei', 'juni', 'juli', 'agustus', 'september', 'oktober', 'november', 'desember']);
+            $table->string('kode_transaksi')->nullable()->unique();
+            $table->foreignId('siswa_id')->constrained('siswa')->onDelete('cascade');
+            $table->foreignId('petugas_id')->nullable()->constrained('users')->onDelete('set null');
+            $table->foreignId('tahun_ajaran_id')->nullable()->constrained('tahun_ajaran')->nullOnDelete();
+            $table->string('tingkat_saat_bayar')->nullable();
             $table->decimal('nominal_bayar', 12, 2);
-            $table->enum('metode_pembayaran', ['tunai', 'transfer'])->default('tunai');
+            $table->enum('metode_pembayaran', ['tunai', 'transfer']);
+            $table->string('bukti_bayar')->nullable();
             $table->text('catatan')->nullable();
             $table->timestamp('tanggal_bayar')->useCurrent();
             $table->timestamps();
 
-            $table->unique(['siswa_id', 'tahun_ajaran_id', 'bulan_saat_bayar'], 'unique_transaksi_spp');
-
-
-
+            // SPP dibayar per tahun ajaran (satu transaksi per siswa per tahun ajaran).
+            $table->unique(['siswa_id', 'tahun_ajaran_id'], 'unique_transaksi_spp');
         });
     }
 

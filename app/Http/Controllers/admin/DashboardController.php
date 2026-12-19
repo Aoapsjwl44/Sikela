@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ChatbotLog;
 use App\Models\Guru;
 use App\Models\Siswa;
+use App\Models\TahunAjaran;
 use App\Models\TransaksiSpp;
 use App\Models\User;
 use Carbon\Carbon;
@@ -13,35 +14,55 @@ use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(\Illuminate\Http\Request $request)
     {
-        $totalSiswa = Siswa::count();
-        $siswaAktif = Siswa::where('status', 'Aktif')->count();
+        $tahunAjarans = TahunAjaran::orderByDesc('is_active')->orderByDesc('tahun')->get();
+        $selectedTahunAjaranId = $request->filled('tahun_ajaran_id')
+            ? (int) $request->input('tahun_ajaran_id')
+            : (TahunAjaran::activeId());
+        $tahunAjaranAktif = $selectedTahunAjaranId ? $tahunAjarans->firstWhere('id', $selectedTahunAjaranId) : TahunAjaran::active();
+        $tahunAjaranAktifId = $tahunAjaranAktif?->id;
+
+        $siswaQuery = Siswa::query();
+        if ($tahunAjaranAktifId) {
+            $siswaQuery->where(function ($q) use ($tahunAjaranAktifId) {
+                $q->where('tahun_ajaran_id', $tahunAjaranAktifId)
+                    ->orWhereHas('riwayatKelas', fn ($r) => $r->where('tahun_ajaran_id', $tahunAjaranAktifId));
+            });
+        }
+
+        $totalSiswa = (clone $siswaQuery)->count();
+        $siswaAktif = (clone $siswaQuery)->where('status', 'Aktif')->count();
         $totalGuru = Guru::count();
         $totalUser = User::count();
 
-        $totalTagihanNominal = (float) TransaksiSpp::sum('nominal_bayar');
-        $totalPembayaranNominal = (float) TransaksiSpp::where('status', 'lunas')->sum('nominal_bayar');
-        $totalTunggakanNominal = (float) TransaksiSpp::whereIn('status', ['belum', 'menunggu_verifikasi', 'ditolak'])->sum('nominal_bayar');
+        $transaksiBase = TransaksiSpp::query();
+        if ($tahunAjaranAktifId) {
+            $transaksiBase->where('tahun_ajaran_id', $tahunAjaranAktifId);
+        }
 
-        $pembayaranHariIni = (float) TransaksiSpp::whereDate('tanggal_bayar', Carbon::today())->sum('nominal_bayar');
-        $transaksiHariIniCount = (int) TransaksiSpp::whereDate('tanggal_bayar', Carbon::today())->count();
+        $totalTagihanNominal = (float) (clone $transaksiBase)->sum('nominal_bayar');
+        $totalPembayaranNominal = (float) (clone $transaksiBase)->where('status', 'lunas')->sum('nominal_bayar');
+        $totalTunggakanNominal = (float) (clone $transaksiBase)->whereIn('status', ['belum', 'menunggu_verifikasi', 'ditolak'])->sum('nominal_bayar');
 
-        $countLunas = (int) TransaksiSpp::where('status', 'lunas')->count();
-        $countSebagian = (int) TransaksiSpp::where('status', 'sebagian')->count();
-        $countBelum = (int) TransaksiSpp::whereIn('status', ['belum', 'menunggu_verifikasi', 'ditolak'])->count();
+        $pembayaranHariIni = (float) (clone $transaksiBase)->whereDate('tanggal_bayar', Carbon::today())->sum('nominal_bayar');
+        $transaksiHariIniCount = (int) (clone $transaksiBase)->whereDate('tanggal_bayar', Carbon::today())->count();
+
+        $countLunas = (int) (clone $transaksiBase)->where('status', 'lunas')->count();
+        $countSebagian = (int) (clone $transaksiBase)->where('status', 'sebagian')->count();
+        $countBelum = (int) (clone $transaksiBase)->whereIn('status', ['belum', 'menunggu_verifikasi', 'ditolak'])->count();
         $totalTagihanCount = $countLunas + $countSebagian + $countBelum;
 
-        $siswaMenunggakCount = (int) TransaksiSpp::whereIn('status', ['belum', 'menunggu_verifikasi', 'ditolak'])->distinct('siswa_id')->count('siswa_id');
-        $menungguVerifikasiCount = (int) TransaksiSpp::where('status', 'menunggu_verifikasi')->count();
+        $siswaMenunggakCount = (int) (clone $transaksiBase)->whereIn('status', ['belum', 'menunggu_verifikasi', 'ditolak'])->distinct('siswa_id')->count('siswa_id');
+        $menungguVerifikasiCount = (int) (clone $transaksiBase)->where('status', 'menunggu_verifikasi')->count();
 
-        $transaksiTerbaru = TransaksiSpp::with(['siswa'])
+        $transaksiTerbaru = (clone $transaksiBase)->with(['siswa'])
             ->orderByDesc('tanggal_bayar')
             ->orderByDesc('created_at')
             ->limit(6)
             ->get();
 
-        // Grafik 6 bulan terakhir (berdasarkan data aktual)
+        // Grafik 6 bulan terakhir (berdasarkan data aktual tahun ajaran aktif)
         $chartLabels = [];
         $chartPemasukan = [];
         $chartTagihan = [];
@@ -49,14 +70,18 @@ class DashboardController extends Controller
             $month = Carbon::now()->startOfMonth()->subMonths($i);
             $chartLabels[] = $month->locale('id')->isoFormat('MMM Y');
 
-            $chartPemasukan[] = (float) TransaksiSpp::where('status', 'lunas')
+            $pemasukanQuery = TransaksiSpp::where('status', 'lunas')
                 ->whereYear('tanggal_bayar', $month->year)
-                ->whereMonth('tanggal_bayar', $month->month)
-                ->sum('nominal_bayar');
+                ->whereMonth('tanggal_bayar', $month->month);
+            $tagihanQuery = TransaksiSpp::whereYear('tanggal_bayar', $month->year)
+                ->whereMonth('tanggal_bayar', $month->month);
+            if ($tahunAjaranAktifId) {
+                $pemasukanQuery->where('tahun_ajaran_id', $tahunAjaranAktifId);
+                $tagihanQuery->where('tahun_ajaran_id', $tahunAjaranAktifId);
+            }
 
-            $chartTagihan[] = (float) TransaksiSpp::whereYear('tanggal_bayar', $month->year)
-                ->whereMonth('tanggal_bayar', $month->month)
-                ->sum('nominal_bayar');
+            $chartPemasukan[] = (float) $pemasukanQuery->sum('nominal_bayar');
+            $chartTagihan[] = (float) $tagihanQuery->sum('nominal_bayar');
         }
 
         // Statistik chatbot (real, agregat)
@@ -100,7 +125,10 @@ class DashboardController extends Controller
             'chartPemasukan',
             'chartTagihan',
             'chatbotStats',
-            'persenRealisasi'
+            'persenRealisasi',
+            'tahunAjaranAktif',
+            'tahunAjarans',
+            'selectedTahunAjaranId'
         ));
     }
 }

@@ -21,15 +21,16 @@
       </div>
     </div>
     <div class="flex flex-wrap items-center gap-2">
-      <a href="{{ route('admin.laporan.keuangan.export.excel', ['q' => request('q')]) }}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 shadow-sm transition hover:bg-slate-50">
+      @php $taQuery = array_filter(['q' => request('q'), 'tahun_ajaran_id' => $normalized['tahun_ajaran_id'] ?? request('tahun_ajaran_id')], fn($v)=>$v!==null && $v!==''); @endphp
+      <a href="{{ route('admin.laporan.keuangan.export.excel', $taQuery) }}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 shadow-sm transition hover:bg-slate-50">
         <svg class="h-4 w-4 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M7.5 12L12 16.5m0 0L16.5 12M12 16.5V3"/></svg>
         <span>Export Excel</span>
       </a>
-      <a href="{{ route('admin.laporan.keuangan.export.pdf', ['q' => request('q')]) }}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 shadow-sm transition hover:bg-slate-50">
+      <a href="{{ route('admin.laporan.keuangan.export.pdf', $taQuery) }}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 shadow-sm transition hover:bg-slate-50">
         <svg class="h-4 w-4 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
         <span>Export PDF</span>
       </a>
-      <a href="{{ route('admin.laporan.keuangan', array_merge(request()->only('q'), ['print' => 1])) }}" target="_blank" class="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-3 py-2 font-label text-[12px] text-white shadow-sm transition hover:bg-emerald-800">
+      <a href="{{ route('admin.laporan.keuangan', array_filter(array_merge($taQuery, ['print' => 1]), fn($v)=>$v!==null && $v!=='')) }}" target="_blank" class="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-3 py-2 font-label text-[12px] text-white shadow-sm transition hover:bg-emerald-800">
         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659"/></svg>
         <span>Cetak</span>
       </a>
@@ -48,18 +49,31 @@
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 class="font-headline text-[18px] font-semibold text-light-on-surface">Data Laporan Keuangan</h3>
-          <p class="mt-0.5 font-body text-[12px] text-light-outline">Cari transaksi berdasarkan nama siswa, NIS, kode transaksi, atau bulan.</p>
+          <p class="mt-0.5 font-body text-[12px] text-light-outline">Cari transaksi berdasarkan nama siswa, NIS, kode transaksi, atau tahun ajaran.</p>
         </div>
       </div>
       <form method="GET" action="{{ route('admin.laporan.keuangan') }}" class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-end">
-        <div class="flex-1"><label class="block font-label text-[11px] text-slate-500">Cari (nama/NIS/kode/bulan)</label><input type="text" name="q" value="{{ $normalized['q'] }}" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15" placeholder="Cari transaksi..."></div>
-        <button type="submit" class="inline-flex items-center justify-center rounded-lg bg-slate-900 px-4 py-2 font-label text-[12px] text-white hover:bg-slate-800">Cari</button>
+        <div class="flex-1">
+          <label class="block font-label text-[11px] text-slate-500">Cari (nama/NIS/kode/tahun ajaran)</label>
+          <div class="relative mt-1">
+            <span class="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 items-center text-slate-400"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></span>
+            <input type="text" name="q" value="{{ $normalized['q'] }}" data-live-search="1" autocomplete="off" class="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15" placeholder="Cari transaksi...">
+          </div>
+        </div>
+        <div class="sm:w-56">
+          <label class="block font-label text-[11px] text-slate-500">Tahun Ajaran</label>
+          <select name="tahun_ajaran_id" onchange="this.form.submit()" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+            @foreach($tahunAjarans as $ta)
+              <option value="{{ $ta->id }}" @selected((string)($normalized['tahun_ajaran_id'] ?? '') === (string)$ta->id)>{{ $ta->tahun }}{{ $ta->is_active ? ' (Aktif)' : '' }}</option>
+            @endforeach
+          </select>
+        </div>
       </form>
     </div>
 
     <div class="overflow-x-auto">
       <table class="w-full min-w-[1050px] border-collapse text-left">
-        <thead><tr class="border-b border-light-outline-variant bg-slate-50/80 font-label text-[11px] uppercase tracking-[0.06em] text-light-outline"><th class="px-3 py-2.5">Tanggal</th><th class="px-3 py-2.5">Kode</th><th class="px-3 py-2.5">Siswa</th><th class="px-3 py-2.5">Bulan/TA</th><th class="px-3 py-2.5">Metode</th><th class="px-3 py-2.5">Status</th><th class="px-3 py-2.5 text-right">Nominal</th></tr></thead>
+        <thead><tr class="border-b border-light-outline-variant bg-slate-50/80 font-label text-[11px] uppercase tracking-[0.06em] text-light-outline"><th class="px-3 py-2.5">Tanggal</th><th class="px-3 py-2.5">Kode</th><th class="px-3 py-2.5">Siswa</th><th class="px-3 py-2.5">Tahun Ajaran</th><th class="px-3 py-2.5">Metode</th><th class="px-3 py-2.5">Status</th><th class="px-3 py-2.5 text-right">Nominal</th></tr></thead>
         <tbody class="divide-y divide-light-outline-variant font-body text-[12px]">
           @forelse($rows as $t)
             @php
@@ -75,8 +89,8 @@
               <td class="px-4 py-3 whitespace-nowrap text-slate-500">{{ optional($t->tanggal_bayar)->format('d M Y, H:i') ?? '-' }}</td>
               <td class="px-4 py-3 font-mono text-[12px] text-slate-700">{{ $t->kode_transaksi ?? '-' }}</td>
               <td class="px-4 py-3"><p class="font-medium text-slate-900">{{ $t->siswa->nama_lengkap ?? '-' }}</p><p class="mt-0.5 text-xs text-slate-500">{{ $t->siswa->NIS ?? '-' }} ? {{ $t->siswa->kelas->nama_kelas ?? '-' }}</p></td>
-              <td class="px-4 py-3 text-slate-700 capitalize">{{ $t->bulan_saat_bayar ?? '-' }}<div class="text-xs text-slate-500 normal-case">{{ $t->tahunAjaran->tahun ?? '-' }}</div></td>
-              <td class="px-4 py-3 capitalize text-slate-600">{{ $t->metode_pembayaran ?? '-' }}</td>
+              <td class="px-4 py-3 text-slate-700">{{ $t->tahunAjaran->tahun ?? '-' }}</td>
+              <td class="px-4 py-3  text-slate-600">{{ $t->metode_pembayaran ?? '-' }}</td>
               <td class="px-4 py-3"><span class="inline-flex rounded-full px-2.5 py-1 font-label text-[11px] ring-1 {{ $statusClass }}">{{ ucfirst(str_replace('_',' ',$status)) }}</span></td>
               <td class="px-4 py-3 text-right font-mono text-[12px] tabular-nums text-slate-900">Rp {{ number_format((float)$t->nominal_bayar,0,',','.') }}</td>
             </tr>
@@ -98,7 +112,7 @@
         <thead><tr class="border-b border-light-outline-variant bg-slate-50/80 font-label text-[11px] uppercase tracking-[0.06em] text-light-outline"><th class="px-3 py-2.5">Metode</th><th class="px-3 py-2.5 text-right">Jumlah</th><th class="px-3 py-2.5 text-right">Total Nominal</th></tr></thead>
         <tbody class="divide-y divide-light-outline-variant font-body text-[12px]">
           @foreach($summary['by_method'] as $m)
-            <tr class="hover:bg-slate-50/70"><td class="px-3 py-3 capitalize text-slate-800">{{ $m->metode }}</td><td class="px-3 py-3 text-right tabular-nums text-slate-600">{{ $m->jumlah }}</td><td class="px-3 py-3 text-right font-mono tabular-nums text-slate-900">Rp {{ number_format((float)$m->total,0,',','.') }}</td></tr>
+            <tr class="hover:bg-slate-50/70"><td class="px-3 py-3  text-slate-800">{{ $m->metode }}</td><td class="px-3 py-3 text-right tabular-nums text-slate-600">{{ $m->jumlah }}</td><td class="px-3 py-3 text-right font-mono tabular-nums text-slate-900">Rp {{ number_format((float)$m->total,0,',','.') }}</td></tr>
           @endforeach
         </tbody>
       </table>
@@ -107,3 +121,5 @@
   @endif
 </div>
 @endsection
+
+

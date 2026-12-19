@@ -16,11 +16,11 @@
         <form method="GET" action="{{ route('siswa.pengumuman.index') }}" class="grid grid-cols-1 gap-3 md:grid-cols-12">
             <div class="md:col-span-7">
                 <label class="block font-label text-label-sm text-slate-500">Cari pengumuman</label>
-                <input type="text" name="q" value="{{ $q }}" placeholder="Cari judul atau kata kunci..." class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-body text-body-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                <input type="text" name="q" value="{{ $q }}" data-live-search="1" autocomplete="off" placeholder="Cari judul atau kata kunci..." class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-body text-body-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
             </div>
             <div class="md:col-span-3">
                 <label class="block font-label text-label-sm text-slate-500">Kategori</label>
-                <select name="kategori" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-body text-body-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                <select name="kategori" data-live-filter="1" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-body text-body-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
                     <option value="">Semua kategori</option>
                     @foreach($kategoriOptions as $opt)
                         <option value="{{ $opt }}" {{ $kategori === $opt ? 'selected' : '' }}>{{ $opt }}</option>
@@ -28,7 +28,9 @@
                 </select>
             </div>
             <div class="md:col-span-2 flex items-end gap-2">
-                <button type="submit" class="inline-flex w-full items-center justify-center rounded-lg bg-slate-900 px-4 py-2.5 font-label text-label-sm text-white hover:bg-slate-800">Cari</button>
+                @if(($q ?? '') !== '' || ($kategori ?? '') !== '')
+                    <a href="{{ route('siswa.pengumuman.index') }}" class="inline-flex w-full items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 font-label text-label-sm text-slate-700 hover:bg-slate-50">Reset</a>
+                @endif
             </div>
         </form>
     </section>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>@yield('title', 'Dashboard Admin — SIKELA v2.0')</title>
+  <title>@yield('title', 'Dashboard Admin â€” SIKELA v2.0')</title>
 
   <!-- Tailwind CSS & Plugins -->
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -202,14 +202,23 @@
       justify-content: center;
       width: 2.25rem;
       height: 2.25rem;
-      flex-shrink: 0;
+      flex: 0 0 2.25rem;
+      padding: 0;
+      margin: 0;
+      line-height: 0;
+      vertical-align: middle;
       border-radius: 0.5rem;
       border: 1px solid #E2E8F0;
       background-color: #FFFFFF;
       color: #475569;
       transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
     }
-    .admin-action svg { width: 1rem; height: 1rem; }
+    .admin-action svg {
+      width: 1rem;
+      height: 1rem;
+      display: block;
+      flex-shrink: 0;
+    }
     .admin-action:hover {
       background-color: #ECFDF5;
       border-color: #A7F3D0;
@@ -248,6 +257,11 @@
       border-color: #065F46;
       color: #FFFFFF;
     }
+    /* Keep action forms/buttons on the same baseline in table action cells. */
+    .admin-shell td form.inline-flex {
+      margin: 0;
+      align-items: center;
+    }
   </style>
 
   @stack('styles')
@@ -273,35 +287,37 @@
 
       <!-- Main Content / View Dynamic Injection -->
       <main class="flex-1 px-4 py-4 sm:px-5 lg:px-6">
-        <div class="space-y-3">
-          @if (session('success'))
-            <x-admin.alert variant="success">{{ session('success') }}</x-admin.alert>
-          @endif
+        @if (session('success') || session('error') || $errors->any() || session('import_errors'))
+          <div id="admin-toast-stack" class="pointer-events-none fixed right-4 top-20 z-[70] flex w-[min(calc(100vw-2rem),24rem)] flex-col gap-2 sm:right-6" aria-live="polite" aria-atomic="true">
+            @if (session('success'))
+              <x-admin.alert variant="success" class="pointer-events-auto">{{ session('success') }}</x-admin.alert>
+            @endif
 
-          @if (session('error'))
-            <x-admin.alert variant="error">{{ session('error') }}</x-admin.alert>
-          @endif
+            @if (session('error'))
+              <x-admin.alert variant="error" class="pointer-events-auto">{{ session('error') }}</x-admin.alert>
+            @endif
 
-          @if ($errors->any())
-            <x-admin.alert variant="warning" title="Periksa kembali input Anda.">
-              <ul class="list-disc space-y-0.5 pl-5">
-                @foreach ($errors->all() as $error)
-                  <li>{{ $error }}</li>
-                @endforeach
-              </ul>
-            </x-admin.alert>
-          @endif
+            @if ($errors->any())
+              <x-admin.alert variant="warning" title="Periksa kembali input Anda." class="pointer-events-auto">
+                <ul class="list-disc space-y-0.5 pl-5">
+                  @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                  @endforeach
+                </ul>
+              </x-admin.alert>
+            @endif
 
-          @if (session('import_errors'))
-            <x-admin.alert variant="error" title="Detail kesalahan import ({{ count(session('import_errors')) }} baris bermasalah):">
-              <ul class="max-h-48 list-disc space-y-0.5 overflow-auto pl-5">
-                @foreach (session('import_errors') as $err)
-                  <li>{{ $err }}</li>
-                @endforeach
-              </ul>
-            </x-admin.alert>
-          @endif
-        </div>
+            @if (session('import_errors'))
+              <x-admin.alert variant="error" title="Detail kesalahan import ({{ count(session('import_errors')) }} baris bermasalah):" class="pointer-events-auto">
+                <ul class="max-h-48 list-disc space-y-0.5 overflow-auto pl-5">
+                  @foreach (session('import_errors') as $err)
+                    <li>{{ $err }}</li>
+                  @endforeach
+                </ul>
+              </x-admin.alert>
+            @endif
+          </div>
+        @endif
 
         @yield('content')
       </main>
@@ -370,18 +386,13 @@
           clearTimeout(alert.__adminAlertTimer);
           alert.__adminAlertTimer = null;
         }
-        alert.style.transition = 'opacity 220ms ease, transform 220ms ease, max-height 220ms ease, margin 220ms ease, padding 220ms ease';
+        alert.style.pointerEvents = 'none';
+        alert.style.transition = 'opacity 180ms ease, transform 180ms ease';
         alert.style.opacity = '0';
-        alert.style.transform = 'translateY(-4px)';
-        alert.style.maxHeight = alert.offsetHeight + 'px';
-        requestAnimationFrame(function () {
-          alert.style.maxHeight = '0px';
-          alert.style.marginTop = '0px';
-          alert.style.marginBottom = '0px';
-          alert.style.paddingTop = '0px';
-          alert.style.paddingBottom = '0px';
-        });
-        setTimeout(function () { if (alert && alert.remove) alert.remove(); }, 240);
+        alert.style.transform = 'translateY(-6px)';
+        setTimeout(function () {
+          if (alert && alert.isConnected) alert.remove();
+        }, 190);
       }
 
       function initAdminAlerts(root) {
@@ -391,21 +402,48 @@
 
           var closeBtn = alert.querySelector('[data-admin-alert-close]');
           if (closeBtn) {
-            closeBtn.addEventListener('click', function () { dismissAdminAlert(alert); });
+            closeBtn.addEventListener('click', function () {
+              dismissAdminAlert(alert);
+            });
           }
 
-          var timeout = parseInt(alert.getAttribute('data-admin-alert-timeout') || '4000', 10);
-          if (timeout > 0) {
-            alert.__adminAlertTimer = setTimeout(function () { dismissAdminAlert(alert); }, timeout);
+          var timeout = parseInt(alert.getAttribute('data-admin-alert-timeout') || '3000', 10);
+          if (!Number.isNaN(timeout) && timeout > 0) {
+            alert.__adminAlertTimer = setTimeout(function () {
+              dismissAdminAlert(alert);
+            }, timeout);
           }
         });
       }
 
       if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function () { initAdminAlerts(document); });
+        document.addEventListener('DOMContentLoaded', function () {
+          initAdminAlerts(document);
+        });
       } else {
         initAdminAlerts(document);
       }
+    })();
+  </script>
+  <script>
+    (function () {
+      document.addEventListener('input', function (e) {
+        var el = e.target;
+        if (!el || !el.matches('[data-live-search]')) return;
+        var form = el.form;
+        if (!form) return;
+        clearTimeout(form.__liveSearchTimer);
+        form.__liveSearchTimer = setTimeout(function () {
+          if (form.requestSubmit) form.requestSubmit(); else form.submit();
+        }, 450);
+      });
+      document.addEventListener('change', function (e) {
+        var el = e.target;
+        if (!el || !el.matches('[data-live-filter]')) return;
+        var form = el.form;
+        if (!form) return;
+        if (form.requestSubmit) form.requestSubmit(); else form.submit();
+      });
     })();
   </script>
 </body>

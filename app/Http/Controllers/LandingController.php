@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ContactMessage;
+use App\Models\SiteSetting;
 use Illuminate\Http\Request;
 
 class LandingController extends Controller
@@ -57,7 +58,54 @@ class LandingController extends Controller
             ],
         ];
 
-        return view('welcome', compact('schoolData', 'programs'));
+        // Konten landing page dari pengaturan admin (sumber sama dengan form admin).
+        $landing = SiteSetting::getMany([
+            'site_name' => '',
+            'site_tagline' => '',
+            'hero_title' => '',
+            'hero_description' => '',
+            'hero_cta_label' => '',
+            'hero_cta_url' => '',
+            'hero_secondary_label' => '',
+            'hero_secondary_url' => '',
+            'about_title' => '',
+            'about_description' => '',
+            'feature_1_title' => '',
+            'feature_1_desc' => '',
+            'feature_2_title' => '',
+            'feature_2_desc' => '',
+            'feature_3_title' => '',
+            'feature_3_desc' => '',
+            'feature_4_title' => '',
+            'feature_4_desc' => '',
+            'footer_note' => '',
+        ]);
+
+        // Informasi kontak dari pengaturan admin (sumber sama dengan menu Kontak admin).
+        $contactSettings = SiteSetting::getMany([
+            'contact_email' => '',
+            'contact_phone' => '',
+            'contact_whatsapp' => '',
+            'contact_address' => '',
+            'contact_hours' => '',
+            'contact_map_url' => '',
+        ]);
+
+
+        // Petakan 4 fitur dari admin ke 4 kartu program pertama (layout tetap sama).
+        for ($i = 1; $i <= 4; $i++) {
+            $idx = $i - 1;
+            if (isset($programs[$idx])) {
+                if (!empty($landing['feature_' . $i . '_title'])) {
+                    $programs[$idx]['title'] = $landing['feature_' . $i . '_title'];
+                }
+                if (!empty($landing['feature_' . $i . '_desc'])) {
+                    $programs[$idx]['description'] = $landing['feature_' . $i . '_desc'];
+                }
+            }
+        }
+
+        return view('welcome', compact('schoolData', 'programs', 'landing', 'contactSettings'));
     }
 
     /**
@@ -81,15 +129,25 @@ class LandingController extends Controller
      */
     public function storeContact(Request $request)
     {
-        // Validasi input dari form
+        // Validasi input dari form (selaras dengan kolom contact_messages & form publik).
         $validated = $request->validate([
-            'name'    => 'required|string|max:100',
-            'contact' => 'required|string|max:100',
-            'message' => 'required|string|max:1000',
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:150'],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'subject' => ['required', 'string', 'max:180'],
+            'message' => ['required', 'string', 'max:2000'],
         ]);
 
-        // Simpan pesan ke tabel contact_messages
-        ContactMessage::create($validated);
+        ContactMessage::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'phone' => $validated['phone'] ?? null,
+            'subject' => $validated['subject'],
+            'message' => $validated['message'],
+            'status' => 'baru',
+            'ip_address' => $request->ip(),
+            'user_agent' => mb_substr((string) $request->userAgent(), 0, 500),
+        ]);
 
         return redirect()
             ->to(route('landing.home') . '#kontak')

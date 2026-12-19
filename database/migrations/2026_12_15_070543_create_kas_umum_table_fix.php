@@ -11,16 +11,20 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Guard: tabel sudah dibuat oleh migration sebelumnya.
+        if (Schema::hasTable('kas_umum')) {
+            return;
+        }
+
         Schema::create('kas_umum', function (Blueprint $table) {
             $table->id();
-            $table->string('kode_transaki',30)->unique();
-            $table->foreignId('bendahara_id')->constrained('user')->onDelete('restrict');
+            $table->string('kode_transaksi', 30)->unique();
+            $table->foreignId('bendahara_id')->constrained('users')->onDelete('restrict');
             $table->enum('tipe_transaksi', ['pemasukan_non_spp', 'pengeluaran']);
             $table->decimal('nominal', 12, 2);
             $table->text('keterangan')->nullable();
             $table->string('bukti_transaksi')->nullable();
             $table->date('tanggal_transaksi')->useCurrent();
-
             $table->timestamps();
         });
     }

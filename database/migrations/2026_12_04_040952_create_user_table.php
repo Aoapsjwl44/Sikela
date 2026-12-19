@@ -11,17 +11,22 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('user', function (Blueprint $table) {
-            $table->id();
-            $table->string('nama_lengkap');
-            $table->string('username');
-            $table->string('password');
-            $table->enum('role', ['admin', 'bendahara','petugas_keuangan', 'siswa']);
-            $table->enum('status', ['aktif', 'nonaktif'])->default('aktif');
-
-
-            $table->timestamps();
-        });
+        // Tabel kanonik adalah `users` (dibuat oleh migrasi default Laravel).
+        // Migrasi ini dipertahankan agar riwayat migrasi tetap valid, tanpa membuat tabel `user` (singular).
+        if (! Schema::hasTable('users')) {
+            Schema::create('users', function (Blueprint $table) {
+                $table->id();
+                $table->string('name');
+                $table->string('username')->unique()->nullable();
+                $table->string('email')->unique()->nullable();
+                $table->timestamp('email_verified_at')->nullable();
+                $table->string('password');
+                $table->enum('role', ['admin', 'bendahara', 'petugas_keuangan', 'siswa'])->default('siswa');
+                $table->enum('status', ['aktif', 'nonaktif'])->default('aktif');
+                $table->rememberToken();
+                $table->timestamps();
+            });
+        }
     }
 
     /**
@@ -29,6 +34,9 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('user');
+        // Jangan drop tabel `users` di sini; tabel kanonik dikelola migrasi default Laravel.
+        if (Schema::hasTable('user') && ! Schema::hasTable('users')) {
+            Schema::dropIfExists('user');
+        }
     }
 };

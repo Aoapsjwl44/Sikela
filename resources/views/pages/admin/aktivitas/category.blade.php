@@ -76,16 +76,15 @@
                 <div class="flex-1">
                     <label for="filter-q" class="block font-label text-[11px] text-slate-500">Pencarian</label>
                     <div class="relative mt-1">
-                        <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
+                        <span class="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 items-center text-slate-400">
                             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                         </span>
-                        <input id="filter-q" name="q" value="{{ $filters['q'] ?? request('q') }}" placeholder="Cari pengguna atau deskripsi..." class="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 font-body text-[12px] text-slate-700 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                        <input id="filter-q" name="q" value="{{ $filters['q'] ?? request('q') }}" data-live-search="1" autocomplete="off" placeholder="Cari pengguna atau deskripsi..." class="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 font-body text-[12px] text-slate-700 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
                     </div>
                 </div>
-                <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-2 font-label text-[12px] font-medium text-white shadow-sm transition hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
-                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                    <span>Cari</span>
-                </button>
+                @if(($filters['q'] ?? request('q')) !== '')
+                    <a href="{{ url()->current() }}" class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 font-label text-[12px] text-slate-700 hover:bg-slate-50">Reset</a>
+                @endif
             </form>
         </div>
     </section>

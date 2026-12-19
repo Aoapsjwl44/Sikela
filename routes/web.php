@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
@@ -7,8 +7,6 @@ use App\Http\Controllers\ChatbotLandingController;
 
 // Admin Controllers
 use App\Http\Controllers\admin\ActivityLogController;
-use App\Http\Controllers\admin\ChatbotKeuanganController;
-use App\Http\Controllers\admin\ChatbotUmumController;
 use App\Http\Controllers\admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\admin\GuruController;
 use App\Http\Controllers\admin\KelasController;
@@ -114,6 +112,7 @@ Route::prefix('admin')
             Route::get('/template-import', [SiswaController::class, 'downloadTemplate'])->name('template');
             Route::post('/import', [SiswaController::class, 'import'])->name('import');
             Route::post('/', [SiswaController::class, 'store'])->name('store');
+            Route::delete('/bulk-destroy', [SiswaController::class, 'bulkDestroy'])->name('bulk-destroy');
             Route::put('/{id}', [SiswaController::class, 'update'])->name('update');
             Route::patch('/{id}', [SiswaController::class, 'update']);
             Route::delete('/{id}', [SiswaController::class, 'destroy'])->name('destroy');
@@ -126,6 +125,7 @@ Route::prefix('admin')
             Route::get('/template-import', [GuruController::class, 'downloadTemplate'])->name('template');
             Route::post('/import', [GuruController::class, 'import'])->name('import');
             Route::post('/', [GuruController::class, 'store'])->name('store');
+            Route::delete('/bulk-destroy', [GuruController::class, 'bulkDestroy'])->name('bulk-destroy');
             Route::put('/{id}', [GuruController::class, 'update'])->name('update');
             Route::patch('/{id}', [GuruController::class, 'update']);
             Route::delete('/{id}', [GuruController::class, 'destroy'])->name('destroy');
@@ -138,6 +138,7 @@ Route::prefix('admin')
             Route::get('/template-import', [KelasController::class, 'downloadTemplate'])->name('template');
             Route::post('/import', [KelasController::class, 'import'])->name('import');
             Route::post('/', [KelasController::class, 'store'])->name('store');
+            Route::delete('/bulk-destroy', [KelasController::class, 'bulkDestroy'])->name('bulk-destroy');
             Route::put('/{id}', [KelasController::class, 'update'])->name('update');
             Route::patch('/{id}', [KelasController::class, 'update']);
             Route::delete('/{id}', [KelasController::class, 'destroy'])->name('destroy');
@@ -154,6 +155,7 @@ Route::prefix('admin')
         Route::prefix('tingkat-kelas')->name('tingkat-kelas.')->group(function () {
             Route::get('/', [TingkatKelasController::class, 'index'])->name('index');
             Route::post('/', [TingkatKelasController::class, 'store'])->name('store');
+            Route::delete('/bulk-destroy', [TingkatKelasController::class, 'bulkDestroy'])->name('bulk-destroy');
             Route::put('/{id}', [TingkatKelasController::class, 'update'])->name('update');
             Route::delete('/{id}', [TingkatKelasController::class, 'destroy'])->name('destroy');
         });
@@ -164,6 +166,7 @@ Route::prefix('admin')
             Route::get('/export/excel', [PenggunaController::class, 'exportExcel'])->name('export.excel');
             Route::get('/export/pdf', [PenggunaController::class, 'exportPdf'])->name('export.pdf');
             Route::post('/', [PenggunaController::class, 'store'])->name('store');
+            Route::delete('/bulk-destroy', [PenggunaController::class, 'bulkDestroy'])->name('bulk-destroy');
             Route::put('/{user}', [PenggunaController::class, 'update'])->name('update');
             Route::patch('/{user}/toggle-status', [PenggunaController::class, 'toggleStatus'])->name('toggle-status');
             Route::delete('/{user}', [PenggunaController::class, 'destroy'])->name('destroy');
@@ -171,6 +174,7 @@ Route::prefix('admin')
 
         // Monitoring Keuangan
         Route::get('/jenis-pembayaran', [MonitoringKeuanganController::class, 'jenisPembayaran'])->name('jenis-pembayaran.index');
+        Route::put('/jenis-pembayaran/kelas/{kelas}/nominal', [MonitoringKeuanganController::class, 'updateTarifKelas'])->name('jenis-pembayaran.kelas.nominal');
         Route::get('/jenis-pembayaran/export/excel', [MonitoringKeuanganController::class, 'exportJenisPembayaranExcel'])->name('jenis-pembayaran.export.excel');
         Route::get('/jenis-pembayaran/export/pdf', [MonitoringKeuanganController::class, 'exportJenisPembayaranPdf'])->name('jenis-pembayaran.export.pdf');
 
@@ -189,6 +193,7 @@ Route::prefix('admin')
         Route::get('/pengumuman/export/excel', [AdminPengumumanController::class, 'exportExcel'])->name('pengumuman.export.excel');
         Route::get('/pengumuman/export/pdf', [AdminPengumumanController::class, 'exportPdf'])->name('pengumuman.export.pdf');
         Route::post('/pengumuman', [AdminPengumumanController::class, 'store'])->name('pengumuman.store');
+        Route::delete('/pengumuman/bulk-destroy', [AdminPengumumanController::class, 'bulkDestroy'])->name('pengumuman.bulk-destroy');
         Route::get('/pengumuman/{pengumuman}', [AdminPengumumanController::class, 'show'])->name('pengumuman.show');
         Route::put('/pengumuman/{pengumuman}', [AdminPengumumanController::class, 'update'])->name('pengumuman.update');
         Route::delete('/pengumuman/{pengumuman}', [AdminPengumumanController::class, 'destroy'])->name('pengumuman.destroy');
@@ -200,27 +205,11 @@ Route::prefix('admin')
         Route::get('/kontak-wa/export/excel', [AdminKontakController::class, 'exportExcel'])->name('kontak-wa.export.excel');
         Route::get('/kontak-wa/export/pdf', [AdminKontakController::class, 'exportPdf'])->name('kontak-wa.export.pdf');
         Route::put('/kontak-wa/pengaturan', [AdminKontakController::class, 'updateSettings'])->name('kontak-wa.settings.update');
+        Route::delete('/kontak-wa/pesan/bulk-destroy', [AdminKontakController::class, 'bulkDestroy'])->name('kontak-wa.bulk-destroy');
         Route::get('/kontak-wa/pesan/{contactMessage}', [AdminKontakController::class, 'show'])->name('kontak-wa.show');
         Route::put('/kontak-wa/pesan/{contactMessage}/status', [AdminKontakController::class, 'updateStatus'])->name('kontak-wa.status');
         Route::delete('/kontak-wa/pesan/{contactMessage}', [AdminKontakController::class, 'destroy'])->name('kontak-wa.destroy');
 
-        // Layanan Chatbot (admin) - fokus CRUD FAQ saja
-        Route::get('/chatbot-informasi-umum', [ChatbotUmumController::class, 'index'])->name('chatbot_umum.index');
-        Route::post('/chatbot-informasi-umum/knowledge', [ChatbotUmumController::class, 'storeKnowledge'])->name('chatbot_umum.knowledge.store');
-        Route::put('/chatbot-informasi-umum/knowledge/{knowledge}', [ChatbotUmumController::class, 'updateKnowledge'])->name('chatbot_umum.knowledge.update');
-        Route::delete('/chatbot-informasi-umum/knowledge/{knowledge}', [ChatbotUmumController::class, 'destroyKnowledge'])->name('chatbot_umum.knowledge.destroy');
-
-        Route::prefix('chatbot')->name('chatbot.')->group(function () {
-            Route::get('/umum', [ChatbotUmumController::class, 'index'])->name('umum');
-            Route::post('/umum/knowledge', [ChatbotUmumController::class, 'storeKnowledge'])->name('umum.knowledge.store');
-            Route::put('/umum/knowledge/{knowledge}', [ChatbotUmumController::class, 'updateKnowledge'])->name('umum.knowledge.update');
-            Route::delete('/umum/knowledge/{knowledge}', [ChatbotUmumController::class, 'destroyKnowledge'])->name('umum.knowledge.destroy');
-
-            Route::get('/keuangan', [ChatbotKeuanganController::class, 'index'])->name('keuangan');
-            Route::post('/keuangan/knowledge', [ChatbotKeuanganController::class, 'storeKnowledge'])->name('keuangan.knowledge.store');
-            Route::put('/keuangan/knowledge/{knowledge}', [ChatbotKeuanganController::class, 'updateKnowledge'])->name('keuangan.knowledge.update');
-            Route::delete('/keuangan/knowledge/{knowledge}', [ChatbotKeuanganController::class, 'destroyKnowledge'])->name('keuangan.knowledge.destroy');
-        });
 
         // Laporan
         Route::get('/laporan/keuangan', [LaporanController::class, 'keuangan'])->name('laporan.keuangan');
@@ -283,11 +272,13 @@ Route::prefix('bendahara')
         Route::prefix('transaksi')->name('transaksi.')->group(function () {
             Route::get('/pemasukan', [KasUmumController::class, 'pemasukan'])->name('pemasukan');
             Route::post('/pemasukan/store', [KasUmumController::class, 'storePemasukan'])->name('pemasukan.store');
+            Route::delete('/pemasukan/bulk-destroy', [KasUmumController::class, 'bulkDeletePemasukan'])->name('pemasukan.bulk-destroy');
             Route::put('/pemasukan/{transaksi}', [KasUmumController::class, 'updatePemasukan'])->name('pemasukan.update');
             Route::delete('/pemasukan/{transaksi}', [KasUmumController::class, 'deletePemasukan'])->name('pemasukan.delete');
 
             Route::get('/pengeluaran', [KasUmumController::class, 'pengeluaran'])->name('pengeluaran');
             Route::post('/pengeluaran/store', [KasUmumController::class, 'storePengeluaran'])->name('pengeluaran.store');
+            Route::delete('/pengeluaran/bulk-destroy', [KasUmumController::class, 'bulkDeletePengeluaran'])->name('pengeluaran.bulk-destroy');
             Route::put('/pengeluaran/{transaksi}', [KasUmumController::class, 'updatePengeluaran'])->name('pengeluaran.update');
             Route::delete('/pengeluaran/{transaksi}', [KasUmumController::class, 'deletePengeluaran'])->name('pengeluaran.delete');
         });
@@ -315,6 +306,7 @@ Route::prefix('bendahara')
         // Tunggakan
         Route::prefix('tunggakan')->name('tunggakan.')->group(function () {
             Route::get('/', [TunggakanController::class, 'index'])->name('index');
+            Route::delete('/bulk-destroy', [TunggakanController::class, 'bulkDestroy'])->name('bulk-destroy');
             Route::put('/{id}', [TunggakanController::class, 'update'])->name('update');
             Route::delete('/{id}', [TunggakanController::class, 'destroy'])->name('destroy');
         });
@@ -362,6 +354,7 @@ Route::prefix('siswa')
         Route::get('/kontak', [SiswaKontakController::class, 'index'])->name('kontak.index');
         Route::get('/pembayaran', [PembayaranController::class, 'index'])->name('pembayaran.index');
         Route::get('/pengumuman', [SiswaPengumumanController::class, 'index'])->name('pengumuman.index');
+        Route::get('/pengumuman/{pengumuman}', [SiswaPengumumanController::class, 'show'])->name('pengumuman.show');
 
         Route::prefix('tagihan')->name('tagihan.')->group(function () {
             Route::get('/', [TagihanController::class, 'index'])->name('index');

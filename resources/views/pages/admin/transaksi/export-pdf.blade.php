@@ -23,7 +23,7 @@
   @if(!empty($filters['q'])) <span>Pencarian: {{ $filters['q'] }}</span>@endif
 </div>
 @endif
-<table><thead><tr><th style="width:24px;">No</th><th>Kode</th><th>Tanggal Bayar</th><th>Nama Siswa</th><th>NIS</th><th>Kelas</th><th>Bulan</th><th>Tahun Ajaran</th><th>Nominal (Rp)</th><th>Metode</th><th>Status</th><th>Petugas</th></tr></thead><tbody>
+<table><thead><tr><th style="width:24px;">No</th><th>Kode</th><th>Tanggal Bayar</th><th>Nama Siswa</th><th>NIS</th><th>Kelas</th><th>Tahun Ajaran</th><th>Tahun Ajaran</th><th>Nominal (Rp)</th><th>Metode</th><th>Status</th><th>Petugas</th></tr></thead><tbody>
 @forelse($items as $i => $t)
 <tr>
   <td>{{ $i+1 }}</td>
@@ -32,7 +32,7 @@
   <td>{{ $t->siswa->nama_lengkap ?? '-' }}</td>
   <td>{{ $t->siswa->NIS ?? '-' }}</td>
   <td>{{ $t->siswa->kelas->nama_kelas ?? '-' }}</td>
-  <td>{{ $t->bulan_saat_bayar ?? '-' }}</td>
+  <td>{{ $t->Tahun Ajaran_saat_bayar ?? '-' }}</td>
   <td>{{ $t->tahunAjaran->tahun ?? '-' }}</td>
   <td class="text-right">Rp {{ number_format((float)$t->nominal_bayar, 0, ',', '.') }}</td>
   <td>{{ $t->metode_pembayaran ?? '-' }}</td>

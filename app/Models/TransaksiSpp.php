@@ -19,7 +19,6 @@ class TransaksiSpp extends Model
         'petugas_id',
         'tahun_ajaran_id',
         'tingkat_saat_bayar',
-        'bulan_saat_bayar',
         'nominal_bayar',
         'status',
         'metode_pembayaran',

@@ -17,6 +17,22 @@
 @endphp
 
 <div class="space-y-4 pb-4">
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
+    @if(!empty($tahunAjaranAktif))
+      <span class="inline-flex items-center gap-1.5 self-start rounded-full bg-emerald-50 px-3 py-1 font-label text-[11px] text-emerald-700 ring-1 ring-emerald-200">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+        Tahun Ajaran: {{ $tahunAjaranAktif->tahun }}{{ $tahunAjaranAktif->is_active ? ' (Aktif)' : '' }}
+      </span>
+    @endif
+    <form method="GET" action="{{ route('admin.dashboard') }}" class="w-full sm:w-56">
+      <label class="sr-only" for="dashboard-tahun-ajaran">Pilih Tahun Ajaran</label>
+      <select id="dashboard-tahun-ajaran" name="tahun_ajaran_id" onchange="this.form.submit()" class="w-full rounded-lg border border-slate-300 bg-white py-2 pl-3 pr-8 font-body text-[12px] text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+        @foreach(($tahunAjarans ?? collect()) as $ta)
+          <option value="{{ $ta->id }}" @selected((string) ($selectedTahunAjaranId ?? '') === (string) $ta->id)>{{ $ta->tahun }}{{ $ta->is_active ? ' (Aktif)' : '' }}</option>
+        @endforeach
+      </select>
+    </form>
+  </div>
 
   <!-- Ringkasan Data Master -->
   <section aria-label="Ringkasan Data Master">
@@ -177,7 +193,7 @@
           </div>
           <div class="text-right">
             <p class="font-headline text-[22px] leading-7 tabular-nums text-light-on-surface">{{ number_format($menungguVerifikasiCount,0,',','.') }}</p>
-            <a href="{{ route('admin.transaksi.index') }}" class="font-label text-[11px] text-light-primary hover:underline">Lihat transaksi</a>
+            <a href="{{ route('admin.transaksi.index', array_filter(['tahun_ajaran_id' => $selectedTahunAjaranId ?? null], fn($v)=>$v)) }}" class="font-label text-[11px] text-light-primary hover:underline">Lihat transaksi</a>
           </div>
         </div>
 
@@ -193,7 +209,7 @@
           </div>
           <div class="text-right">
             <p class="font-headline text-[22px] leading-7 tabular-nums text-light-on-surface">{{ number_format($siswaMenunggakCount,0,',','.') }}</p>
-            <a href="{{ route('admin.tunggakan.index') }}" class="font-label text-[11px] text-light-primary hover:underline">Lihat tunggakan</a>
+            <a href="{{ route('admin.tunggakan.index', array_filter(['tahun_ajaran_id' => $selectedTahunAjaranId ?? null], fn($v)=>$v)) }}" class="font-label text-[11px] text-light-primary hover:underline">Lihat tunggakan</a>
           </div>
         </div>
       </div>
@@ -231,7 +247,7 @@
         <h2 class="font-headline text-[16px] font-semibold text-light-on-surface">Transaksi Terbaru</h2>
         <p class="font-body text-[12px] text-light-outline">Daftar transaksi terakhir yang tercatat di sistem.</p>
       </div>
-      <a href="{{ route('admin.transaksi.index') }}" class="font-label text-[12px] text-light-primary hover:underline">Lihat semua transaksi</a>
+      <a href="{{ route('admin.transaksi.index', array_filter(['tahun_ajaran_id' => $selectedTahunAjaranId ?? null], fn($v)=>$v)) }}" class="font-label text-[12px] text-light-primary hover:underline">Lihat semua transaksi</a>
     </div>
 
     <div class="mt-4 overflow-x-auto">

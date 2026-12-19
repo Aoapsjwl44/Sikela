@@ -13,7 +13,7 @@ return new class extends Migration
             $table->string('nama_tagihan');
             $table->text('deskripsi')->nullable();
             $table->decimal('nominal', 12, 2);
-            $table->enum('periode', ['bulanan', 'sekali_bayar', 'berulang']);
+            $table->string('periode', 30); // bulanan/tahunan/sekali_bayar/berulang
             $table->date('tanggal_mulai');
             $table->date('batas_waktu');
             $table->string('target_sasaran'); // Contoh: Semua Kelas / Kelas XII

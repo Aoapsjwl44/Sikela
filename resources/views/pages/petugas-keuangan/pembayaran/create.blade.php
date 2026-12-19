@@ -113,30 +113,14 @@
                     </select>
                 </div>
 
-                {{-- BULAN --}}
+                {{-- PERIODE (TAHUNAN) --}}
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-2">
-                        Bulan Pembayaran
+                        Periode Pembayaran
                     </label>
-                    <select name="bulan" required
-                            class="w-full border border-gray-200 rounded-lg
-                                   px-4 py-3 outline-none focus:ring-2
-                                   focus:ring-green-500">
-
-                        <option value="">Pilih bulan</option>
-                        @foreach([
-                            'Januari', 'Februari', 'Maret',
-                            'April', 'Mei', 'Juni',
-                            'Juli', 'Agustus', 'September',
-                            'Oktober', 'November', 'Desember'
-                        ] as $bulan)
-
-                            <option value="{{ $bulan }}">
-                                {{ $bulan }}
-                            </option>
-
-                        @endforeach
-                    </select>
+                    <input type="text" value="SPP Tahunan (per Tahun Ajaran)" disabled
+                           class="w-full border border-gray-200 rounded-lg px-4 py-3 bg-gray-50 text-gray-600">
+                    <p class="mt-1 text-xs text-gray-500">SPP dibayarkan per tahun ajaran.</p>
                 </div>
 
                 {{-- TAHUN --}}

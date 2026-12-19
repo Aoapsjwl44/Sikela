@@ -21,7 +21,7 @@
 <div class="filters"><strong>Periode:</strong> <span>{{ $normalized['start']->format('d/m/Y') }} s/d {{ $normalized['end']->format('d/m/Y') }}</span>
 @if(!empty($normalized['q'])) <span>Pencarian: {{ $normalized['q'] }}</span>@endif
 </div>
-<table><thead><tr><th style="width:24px;">No</th><th>Kode</th><th>Tanggal</th><th>Siswa</th><th>NIS</th><th>Kelas</th><th>Bulan</th><th>Tahun Ajaran</th><th>Nominal (Rp)</th><th>Metode</th><th>Status</th><th>Petugas</th></tr></thead><tbody>
+<table><thead><tr><th style="width:24px;">No</th><th>Kode</th><th>Tanggal</th><th>Siswa</th><th>NIS</th><th>Kelas</th><th>Tahun Ajaran</th><th>Nominal (Rp)</th><th>Metode</th><th>Status</th><th>Petugas</th></tr></thead><tbody>
 @forelse($rows as $i => $t)
 <tr>
   <td>{{ $i+1 }}</td>
@@ -30,7 +30,6 @@
   <td>{{ $t->siswa->nama_lengkap ?? '-' }}</td>
   <td>{{ $t->siswa->NIS ?? '-' }}</td>
   <td>{{ $t->siswa->kelas->nama_kelas ?? '-' }}</td>
-  <td>{{ $t->bulan_saat_bayar ?? '-' }}</td>
   <td>{{ $t->tahunAjaran->tahun ?? '-' }}</td>
   <td class="text-right">Rp {{ number_format((float)$t->nominal_bayar,0,',','.') }}</td>
   <td>{{ $t->metode_pembayaran ?? '-' }}</td>
@@ -44,3 +43,4 @@
 <p class="summary"><strong>Total:</strong> Rp {{ number_format((float)($summary['total'] ?? 0),0,',','.') }} &nbsp;|&nbsp; <strong>Lunas:</strong> Rp {{ number_format((float)($summary['lunas'] ?? 0),0,',','.') }} &nbsp;|&nbsp; <strong>Menunggu:</strong> Rp {{ number_format((float)($summary['menunggu'] ?? 0),0,',','.') }} &nbsp;|&nbsp; <strong>Jumlah transaksi:</strong> {{ $summary['count'] ?? 0 }}</p>
 <div class="footer">Dokumen ini dihasilkan otomatis oleh SIKELA.</div>
 </body></html>
+

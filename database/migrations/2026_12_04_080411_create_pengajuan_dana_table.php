@@ -14,12 +14,12 @@ return new class extends Migration
         Schema::create('pengajuan_dana', function (Blueprint $table) {
             $table->id();
             $table->string('kode_pengajuan', 30)->unique();
-            $table->foreignId('bendahara_id')->constrained('user')->onDelete('restrict');
+            $table->foreignId('bendahara_id')->constrained('users')->onDelete('restrict');
             $table->string('judul_pengajuan',150 );
             $table->text('rincian_pengajuan');
             $table->decimal('nominal_pengajuan', 15, 2);            
             $table->enum('status_pengajuan', ['pending', 'disetujui', 'ditolak'])->default('pending');
-            $table->foreignId('disetujui_oleh')->nullable()->constrained('user')->onDelete('restrict');
+            $table->foreignId('disetujui_oleh')->nullable()->constrained('users')->onDelete('restrict');
             $table->text('catatan_pengajuan')->nullable();
             $table->date('tanggal_pengajuan')->useCurrent();
 

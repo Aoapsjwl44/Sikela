@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('chatbot_logs', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->nullable()->constrained('user')->onDelete('set null');
+            $table->foreignId('user_id')->nullable()->constrained('users')->onDelete('set null');
             $table->enum('konteks',['landing_page', 'pembayaran_siswa']);
             $table->text('pesan_user');
             $table->text('balasan_bot');

@@ -184,11 +184,11 @@
                             $isPemasukan = $item->tipe_transaksi !== 'pengeluaran';
                             $isSpp = $item->sumber === 'spp';
                             $kodeTransaksi = $isSpp
-                                ? 'SPP-' . str_pad($item->sumber_id, 5, '0', STR_PAD_LEFT)
-                                : $item->kode_transaki;
+                                ? 'SPP-' . str_pad((string) $item->sumber_id, 5, '0', STR_PAD_LEFT)
+                                : ($item->kode_transaksi ?? '-');
                             $keterangan = $isSpp
-                                ? 'SPP ' . ucfirst($item->bulan_spp) . ' - ' . ($item->nama_siswa ?: 'Siswa') . ($item->nis_siswa ? ' (NIS: ' . $item->nis_siswa . ')' : '') . ($item->keterangan ? ' - ' . $item->keterangan : '')
-                                : $item->keterangan;
+                                ? 'SPP' . (!empty($item->bulan_spp) ? ' ' . ucfirst((string) $item->bulan_spp) : '') . ' - ' . ($item->nama_siswa ?: 'Siswa') . ($item->nis_siswa ? ' (NIS: ' . $item->nis_siswa . ')' : '') . ($item->keterangan ? ' - ' . $item->keterangan : '')
+                                : ($item->keterangan ?? '-');
                         @endphp
                         <tr class="transition hover:bg-slate-50/70">
                             <td class="px-4 py-3.5 text-center font-medium text-slate-500">

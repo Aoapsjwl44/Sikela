@@ -2,10 +2,7 @@
 
 namespace App\Services;
 
-use App\Models\Kelas;
 use App\Models\Siswa;
-use App\Models\TahunAjaran;
-use App\Models\TingkatKelas;
 use App\Models\TransaksiSpp;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
@@ -22,7 +19,7 @@ class LaporanService
             'end' => $now->copy()->endOfMonth(),
             'status' => '',
             'metode_pembayaran' => '',
-            'tahun_ajaran_id' => '',
+            'tahun_ajaran_id' => $filters['tahun_ajaran_id'] ?? (\App\Models\TahunAjaran::activeId() ?? ''),
             'q' => trim((string)($filters['q'] ?? '')),
             'sort' => 'terbaru',
         ];
@@ -33,16 +30,22 @@ class LaporanService
         $f = $this->keuanganFilters($filters);
         $q = TransaksiSpp::query()->with(['siswa.kelas', 'petugas', 'tahunAjaran']);
         $q->whereBetween('tanggal_bayar', [$f['start'], $f['end']]);
+        if (! empty($f['tahun_ajaran_id'])) {
+            $q->where('tahun_ajaran_id', $f['tahun_ajaran_id']);
+        }
         if ($f['q'] !== '') {
             $term = $f['q'];
             $q->where(function ($sub) use ($term) {
                 $sub->where('kode_transaksi', 'like', "%{$term}%")
-                    ->orWhere('bulan_saat_bayar', 'like', "%{$term}%")
                     ->orWhere('catatan', 'like', "%{$term}%")
+                    ->orWhere('tingkat_saat_bayar', 'like', "%{$term}%")
                     ->orWhereHas('siswa', function ($s) use ($term) {
                         $s->where('nama_lengkap', 'like', "%{$term}%")
                           ->orWhere('NIS', 'like', "%{$term}%")
                           ->orWhere('NISN', 'like', "%{$term}%");
+                    })
+                    ->orWhereHas('tahunAjaran', function ($t) use ($term) {
+                        $t->where('tahun', 'like', "%{$term}%");
                     });
             });
         }
@@ -53,11 +56,14 @@ class LaporanService
     {
         $f = $this->keuanganFilters($filters);
         $base = TransaksiSpp::query()->whereBetween('tanggal_bayar', [$f['start'], $f['end']]);
+        if (! empty($f['tahun_ajaran_id'])) {
+            $base->where('tahun_ajaran_id', $f['tahun_ajaran_id']);
+        }
         if ($f['q'] !== '') {
             $term = $f['q'];
             $base->where(function ($sub) use ($term) {
                 $sub->where('kode_transaksi', 'like', "%{$term}%")
-                    ->orWhere('bulan_saat_bayar', 'like', "%{$term}%")
+                    ->orWhere('catatan', 'like', "%{$term}%")
                     ->orWhereHas('siswa', function ($s) use ($term) {
                         $s->where('nama_lengkap', 'like', "%{$term}%")->orWhere('NIS', 'like', "%{$term}%");
                     });
@@ -88,9 +94,10 @@ class LaporanService
 
     public function tunggakanData(array $filters): array
     {
-        $q = trim((string)($filters['q'] ?? ''));
-        $bulanList = ['januari','februari','maret','april','mei','juni','juli','agustus','september','oktober','november','desember'];
-        $targetBulans = $bulanList;
+        $q = trim((string) ($filters['q'] ?? ''));
+        $tahunAjaranId = $filters['tahun_ajaran_id'] ?? (\App\Models\TahunAjaran::activeId() ?? '');
+        $kelasId = $filters['kelas_id'] ?? '';
+        $statusFilter = trim((string) ($filters['status'] ?? 'belum_lunas'));
 
         $siswaQuery = Siswa::query()->with(['kelas', 'tingkat', 'tahunAjaran'])->where('status', 'Aktif');
         if ($q !== '') {
@@ -100,57 +107,85 @@ class LaporanService
                     ->orWhere('NISN', 'like', "%{$q}%");
             });
         }
+        if (! empty($kelasId)) {
+            $siswaQuery->where('kelas_id', $kelasId);
+        }
+        if (! empty($tahunAjaranId)) {
+            $siswaQuery->where('tahun_ajaran_id', $tahunAjaranId);
+        }
         $siswas = $siswaQuery->orderBy('nama_lengkap')->get();
 
         $rows = [];
         foreach ($siswas as $siswa) {
-            $nominalSpp = (float) ($siswa->tingkat->nominal_spp ?? 0);
-            foreach ($targetBulans as $b) {
-                $paid = TransaksiSpp::where('siswa_id', $siswa->id)
-                    ->where('bulan_saat_bayar', $b)
-                    ->whereIn('status', ['lunas', 'menunggu_verifikasi'])
-                    ->exists();
-                if (!$paid) {
-                    $rows[] = [
-                        'siswa_id' => $siswa->id,
-                        'nama' => $siswa->nama_lengkap,
-                        'nis' => $siswa->NIS,
-                        'kelas' => $siswa->kelas->nama_kelas ?? '-',
-                        'tingkat' => $siswa->tingkat->nama_tingkat ?? '-',
-                        'tahun_ajaran' => $siswa->tahunAjaran->tahun ?? '-',
-                        'bulan' => $b,
-                        'nominal' => $nominalSpp,
-                        'status' => 'Belum tercatat lunas',
-                    ];
-                }
+            $nominalSpp = (float) ($siswa->kelas?->nominal ?? 0);
+            $paidQuery = TransaksiSpp::where('siswa_id', $siswa->id)
+                ->whereIn('status', ['lunas', 'menunggu_verifikasi']);
+            if (! empty($tahunAjaranId)) {
+                $paidQuery->where('tahun_ajaran_id', $tahunAjaranId);
             }
+            $isLunas = $paidQuery->exists();
+
+            if ($statusFilter === 'belum_lunas' && $isLunas) {
+                continue;
+            }
+            if ($statusFilter === 'lunas' && ! $isLunas) {
+                continue;
+            }
+
+            $rows[] = [
+                'siswa_id' => $siswa->id,
+                'nama' => $siswa->nama_lengkap ?? '-',
+                'nis' => $siswa->NIS ?? '-',
+                'kelas' => $siswa->kelas?->nama_kelas ?? '-',
+                'tingkat' => $siswa->tingkat?->nama_tingkat ?? ($siswa->kelas?->tingkat_kelas ?? '-'),
+                'tahun_ajaran' => $siswa->tahunAjaran?->tahun ?? '-',
+                'periode' => 'Tahunan',
+                'nominal' => $isLunas ? 0 : $nominalSpp,
+                'status' => $isLunas ? 'Lunas' : 'Belum lunas',
+            ];
         }
 
-        $totalNominal = array_sum(array_column($rows, 'nominal'));
-        $jumlahSiswaMenunggak = count(array_unique(array_column($rows, 'siswa_id')));
+        $totalNominal = array_sum(array_map(fn ($r) => ($r['status'] ?? '') === 'Belum lunas' ? (float) $r['nominal'] : 0, $rows));
+        $jumlahSiswaMenunggak = count(array_filter($rows, fn ($r) => ($r['status'] ?? '') === 'Belum lunas'));
 
-        // rekap per kelas
         $perKelas = [];
         foreach ($rows as $r) {
+            if (($r['status'] ?? '') !== 'Belum lunas') continue;
             $k = $r['kelas'];
             if (!isset($perKelas[$k])) $perKelas[$k] = ['kelas' => $k, 'jumlah' => 0, 'total' => 0];
-            $perKelas[$k]['jumlah']++;
-            $perKelas[$k]['total'] += $r['nominal'];
+            $perKelas[$k]['jumlah'] += 1;
+            $perKelas[$k]['total'] += (float) $r['nominal'];
         }
         usort($perKelas, fn($a,$b) => $b['total'] <=> $a['total']);
 
         return [
             'rows' => $rows,
             'total_nominal' => $totalNominal,
-            'jumlah_tunggakan' => count($rows),
+            'jumlah_tunggakan' => $jumlahSiswaMenunggak,
             'jumlah_siswa_menunggak' => $jumlahSiswaMenunggak,
             'per_kelas' => $perKelas,
+            'filters' => [
+                'q' => $q,
+                'tahun_ajaran_id' => $tahunAjaranId,
+                'kelas_id' => $kelasId,
+                'status' => $statusFilter,
+            ],
         ];
     }
 
     public function siswaQuery(array $filters): Builder
     {
-        $q = Siswa::query()->with(['kelas', 'tahunAjaran', 'tingkat', 'user']);
+        $tahunAjaranId = $filters['tahun_ajaran_id'] ?? (\App\Models\TahunAjaran::activeId() ?? null);
+        $q = Siswa::query()->with(['kelas', 'tahunAjaran', 'tingkat', 'user', 'riwayatKelas' => function ($r) use ($tahunAjaranId) {
+            if ($tahunAjaranId) $r->where('tahun_ajaran_id', $tahunAjaranId);
+            $r->with(['kelasTujuan', 'tingkat']);
+        }]);
+        if ($tahunAjaranId) {
+            $q->where(function ($sub) use ($tahunAjaranId) {
+                $sub->where('tahun_ajaran_id', $tahunAjaranId)
+                    ->orWhereHas('riwayatKelas', fn ($r) => $r->where('tahun_ajaran_id', $tahunAjaranId));
+            });
+        }
         $term = trim((string)($filters['q'] ?? ''));
         if ($term !== '') {
             $q->where(function ($sub) use ($term) {
@@ -173,7 +208,7 @@ class LaporanService
         $nonaktif = $all->where('status', 'Nonaktif')->count();
         $lulus = $all->where('status', 'Lulus')->count();
         $pindah = $all->where('status', 'Pindah')->count();
-        $perKelas = $all->groupBy(fn($s) => $s->kelas->nama_kelas ?? '-')->map(fn($g, $k) => ['kelas'=>$k,'jumlah'=>$g->count()])->sortByDesc('jumlah')->values()->all();
+        $perKelas = $all->groupBy(fn($s) => $s->kelas?->nama_kelas ?? '-')->map(fn($g, $k) => ['kelas'=>$k,'jumlah'=>$g->count()])->sortByDesc('jumlah')->values()->all();
         return compact('total','aktif','nonaktif','lulus','pindah','perKelas');
     }
 }

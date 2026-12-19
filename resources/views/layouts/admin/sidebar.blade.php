@@ -150,27 +150,6 @@
                 </div>
             </div>
 
-            <!-- Layanan Chatbot -->
-            <div>
-                @php
-                    $isChatbotActive = request()->routeIs('admin.chatbot.umum*') || request()->routeIs('admin.chatbot.keuangan*') || request()->routeIs('admin.chatbot_umum.*');
-                @endphp
-                <button type="button" aria-expanded="{{ $isChatbotActive ? 'true' : 'false' }}" data-sidebar-menu="menu-chatbot" class="sidebar-menu-toggle group flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[13px] font-medium text-emerald-100/90 transition-all hover:bg-emerald-800/60 hover:text-white">
-                    <span class="flex items-center gap-3 truncate">
-                        <svg class="h-[18px] w-[18px] shrink-0 text-emerald-300 group-hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
-                        </svg>
-                        <span class="truncate">Layanan Chatbot</span>
-                    </span>
-                    <svg class="sidebar-chevron h-3.5 w-3.5 shrink-0 text-emerald-300/80 transition-transform duration-200 {{ $isChatbotActive ? 'rotate-180' : '' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
-                    </svg>
-                </button>
-                <div id="menu-chatbot" class="sidebar-submenu mt-1 space-y-0.5 border-l border-emerald-700/60 ml-5 pl-2.5 {{ $isChatbotActive ? '' : 'hidden' }}">
-                    <a href="{{ route('admin.chatbot.umum') }}" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition {{ request()->routeIs('admin.chatbot.umum*') || request()->routeIs('admin.chatbot_umum.*') ? 'bg-emerald-800/80 text-white font-semibold' : 'text-emerald-200/85 hover:bg-emerald-800/50 hover:text-white' }}">Pengaturan Chatbot Umum</a>
-                    <a href="{{ route('admin.chatbot.keuangan') }}" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition {{ request()->routeIs('admin.chatbot.keuangan*') ? 'bg-emerald-800/80 text-white font-semibold' : 'text-emerald-200/85 hover:bg-emerald-800/50 hover:text-white' }}">Pengaturan Chatbot Keuangan</a>
-                </div>
-            </div>
         </div>
 
         <!-- SISTEM DAN ADMINISTRASI -->

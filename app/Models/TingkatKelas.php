@@ -13,16 +13,7 @@ class TingkatKelas extends Model
 
     protected $fillable = [
         'nama_tingkat',
-        'jurusan',
-        'nominal_spp',
     ];
-
-    protected function casts(): array
-    {
-        return [
-            'nominal_spp' => 'decimal:2',
-        ];
-    }
 
     // Relasi balik ke siswa.
     public function siswa(): HasMany

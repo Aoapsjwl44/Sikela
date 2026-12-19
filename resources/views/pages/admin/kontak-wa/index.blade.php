@@ -28,7 +28,7 @@
 
         </div>
 
-        <a href="{{ route('contact') }}" target="_blank" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 hover:bg-slate-50">
+        <a href="{{ route('landing.home') }}#kontak" target="_blank" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 hover:bg-slate-50">
 
             <span>Lihat Halaman Kontak</span>
 
@@ -255,21 +255,34 @@
 
 
 
-            <form method="GET" action="{{ route('admin.kontak-wa.index') }}" class="border-b border-slate-200 px-4 py-3">
-                <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-                    <div class="relative min-w-0 flex-1">
-                        <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400" aria-hidden="true">
-                            <span class="material-symbols-outlined text-[18px]">search</span>
-                        </span>
-                        <label for="message-search" class="sr-only">Cari pesan</label>
-                        <input id="message-search" type="text" name="q" value="{{ $q }}" autocomplete="off" placeholder="Cari nama, email, subjek, atau isi pesan..." class="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+            <div class="border-b border-slate-200 px-4 py-3">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <form method="GET" action="{{ route('admin.kontak-wa.index') }}" class="w-full sm:max-w-md">
+                        <div class="relative min-w-0 flex-1">
+                            <span class="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 items-center text-slate-400" aria-hidden="true">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                            </span>
+                            <label for="message-search" class="sr-only">Cari pesan</label>
+                            <input id="message-search" type="text" name="q" value="{{ $q }}" data-live-search="1" autocomplete="off" placeholder="Cari nama, email, subjek, atau isi pesan..." class="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 font-body text-[12px] text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                        </div>
+                        @if(($q ?? '') !== '')
+                            <a href="{{ route('admin.kontak-wa.index') }}" class="mt-2 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 hover:bg-slate-50 sm:flex-none">Reset</a>
+                        @endif
+                    </form>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <p class="font-body text-[12px] text-light-outline"><span id="pesan-selected-count">0</span> data dipilih</p>
+                        <form id="form-bulk-delete-pesan" method="POST" action="{{ route('admin.kontak-wa.bulk-destroy') }}" onsubmit="return confirmBulkDeletePesan(event)">
+                            @csrf
+                            @method('DELETE')
+                            <div id="pesan-bulk-ids"></div>
+                            <button type="submit" id="btn-bulk-delete-pesan" disabled class="inline-flex items-center justify-center gap-2 rounded-lg border border-red-200 bg-white px-3 py-2 font-label text-[12px] text-red-700 shadow-sm transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                            <span>Hapus Terpilih</span>
+                        </button>
+                        </form>
                     </div>
-                    <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 sm:flex-none">
-                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
-                        <span>Cari</span>
-                    </button>
                 </div>
-            </form>
+            </div>
 
             <div data-messages-content class="flex flex-1 flex-col">
 
@@ -282,6 +295,8 @@
                             <thead>
 
                                 <tr class="border-b border-slate-200 bg-slate-50/80 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
+
+                                    <th scope="col" class="w-10 px-3 py-2.5 font-semibold"><input type="checkbox" id="select-all-pesan" class="h-4 w-4 rounded border-slate-300 text-emerald-700"></th>
 
                                     <th scope="col" class="w-[32%] px-3 py-2.5 font-semibold">Pengirim</th>
 
@@ -301,7 +316,7 @@
 
                                     <tr>
 
-                                        <td colspan="4" class="h-full px-5 align-middle">
+                                        <td colspan="5" class="h-full px-5 align-middle">
 
                                             @include('pages.admin.kontak-wa.partials.messages-state', ['state' => $state])
 
@@ -314,6 +329,8 @@
                                     @foreach ($messages as $msg)
 
                                         <tr class="align-top transition-colors hover:bg-slate-50/70">
+
+                                            <td class="px-4 py-3"><input type="checkbox" name="ids[]" value="{{ $msg->id }}" class="row-check-pesan h-4 w-4 rounded border-slate-300 text-emerald-700" aria-label="Pilih pesan dari {{ $msg->name }}"></td>
 
                                             <td class="px-4 py-3">
 
@@ -514,6 +531,29 @@
             panel.classList.remove('opacity-60', 'transition-opacity');
         });
     })();
+
+    function getPesanRows(){ return Array.from(document.querySelectorAll('.row-check-pesan')); }
+    function syncPesanBulk(){
+        const rows=getPesanRows(); const checked=rows.filter(c=>c.checked);
+        const btn=document.getElementById('btn-bulk-delete-pesan'); const count=document.getElementById('pesan-selected-count'); const all=document.getElementById('select-all-pesan');
+        if(btn) btn.disabled=checked.length===0;
+        if(count) count.textContent=String(checked.length);
+        if(all){ all.checked=rows.length>0 && checked.length===rows.length; all.indeterminate=checked.length>0 && checked.length<rows.length; }
+    }
+    window.confirmBulkDeletePesan = function(e){
+        const checked=getPesanRows().filter(c=>c.checked);
+        if(!checked.length){ e.preventDefault(); return false; }
+        if(!window.confirm(`Hapus ${checked.length} pesan terpilih? Tindakan ini tidak dapat dibatalkan.`)){ e.preventDefault(); return false; }
+        const box=document.getElementById('pesan-bulk-ids'); box.innerHTML='';
+        checked.forEach(c=>{ const i=document.createElement('input'); i.type='hidden'; i.name='ids[]'; i.value=c.value; box.appendChild(i); });
+        return true;
+    };
+    document.addEventListener('DOMContentLoaded', function(){
+        const all=document.getElementById('select-all-pesan');
+        if(all) all.addEventListener('change', function(){ getPesanRows().forEach(c=>{ c.checked=all.checked; }); syncPesanBulk(); });
+        document.querySelectorAll('.row-check-pesan').forEach(c=> c.addEventListener('change', syncPesanBulk));
+        syncPesanBulk();
+    });
 </script>
 @endpush
 

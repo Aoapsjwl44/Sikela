@@ -34,17 +34,27 @@
         </div>
         <div class="flex flex-col gap-1 flex-1 min-w-[200px]">
             <label for="search" class="text-xs font-semibold text-slate-600">Pencarian</label>
-            <input id="search" type="search" name="search" value="{{ $search }}" placeholder="Cari keterangan / kode transaksi..." class="w-full text-sm border-slate-300 rounded-xl py-2 px-3 focus:ring-emerald-500">
+            <input id="search" type="search" name="search" value="{{ $search }}" data-live-search="1" autocomplete="off" placeholder="Cari keterangan / kode transaksi..." class="w-full text-sm border-slate-300 rounded-xl py-2 px-3 focus:ring-emerald-500">
         </div>
         <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm px-5 py-2.5 rounded-xl">Filter</button>
         <a href="{{ route('bendahara.transaksi.pengeluaran') }}" class="border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-sm px-5 py-2.5 rounded-xl">Reset</a>
     </form>
 
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 bg-slate-50/40">
+            <p class="font-body text-[12px] text-light-outline"><span id="pengeluaran-selected-count">0</span> data dipilih</p>
+            <form id="form-bulk-delete-pengeluaran" method="POST" action="{{ route('bendahara.transaksi.pengeluaran.bulk-destroy') }}" onsubmit="return confirmBulkDeletePengeluaran(event)">
+                @csrf
+                @method('DELETE')
+                <div id="pengeluaran-bulk-ids"></div>
+                <button type="submit" id="btn-bulk-delete-pengeluaran" disabled class="inline-flex items-center gap-2 rounded-md border border-red-200 bg-white px-3 py-2 text-xs font-medium text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50">Hapus Terpilih</button>
+            </form>
+        </div>
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-sm">
                 <thead>
                     <tr class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
+                        <th class="py-3 px-4 w-10"><input type="checkbox" id="select-all-pengeluaran" class="h-4 w-4 rounded border-slate-300 text-emerald-700"></th>
                         <th class="py-3 px-4">Kode Transaksi</th>
                         <th class="py-3 px-4">Tanggal</th>
                         <th class="py-3 px-4">Keterangan / Vendor</th>
@@ -56,6 +66,7 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse($pengeluarans as $item)
                         <tr class="hover:bg-slate-50">
+                            <td class="py-3 px-4"><input type="checkbox" name="ids[]" value="{{ $item->id }}" class="row-check-pengeluaran h-4 w-4 rounded border-slate-300 text-emerald-700"></td>
                             <td class="py-3 px-4 font-mono text-xs font-bold text-rose-800">{{ $item->kode_transaki }}</td>
                             <td class="py-3 px-4 text-xs text-slate-600">{{ \Carbon\Carbon::parse($item->tanggal_transaksi)->format('d M Y') }}</td>
                             <td class="py-3 px-4 text-xs text-slate-600">{{ $item->keterangan ?: '-' }}</td>
@@ -77,7 +88,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="py-8 text-center text-xs text-slate-400">Tidak ada data pengeluaran untuk filter ini.</td></tr>
+                        <tr><td colspan="7" class="py-8 text-center text-xs text-slate-400">Tidak ada data pengeluaran untuk filter ini.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -138,5 +149,28 @@
         document.getElementById('editPengeluaranKeterangan').value = item.keterangan || '';
         toggleModal('modalEditPengeluaran');
     }
+
+    function getPengeluaranRows(){ return Array.from(document.querySelectorAll('.row-check-pengeluaran')); }
+    function syncPengeluaranBulk(){
+        const rows=getPengeluaranRows(); const checked=rows.filter(c=>c.checked);
+        const btn=document.getElementById('btn-bulk-delete-pengeluaran'); const count=document.getElementById('pengeluaran-selected-count'); const all=document.getElementById('select-all-pengeluaran');
+        if(btn) btn.disabled=checked.length===0;
+        if(count) count.textContent=String(checked.length);
+        if(all){ all.checked=rows.length>0 && checked.length===rows.length; all.indeterminate=checked.length>0 && checked.length<rows.length; }
+    }
+    function confirmBulkDeletePengeluaran(e){
+        const checked=getPengeluaranRows().filter(c=>c.checked);
+        if(!checked.length){ e.preventDefault(); return false; }
+        if(!window.confirm(`Hapus ${checked.length} pengeluaran terpilih? Tindakan ini tidak dapat dibatalkan.`)){ e.preventDefault(); return false; }
+        const box=document.getElementById('pengeluaran-bulk-ids'); box.innerHTML='';
+        checked.forEach(c=>{ const i=document.createElement('input'); i.type='hidden'; i.name='ids[]'; i.value=c.value; box.appendChild(i); });
+        return true;
+    }
+    document.addEventListener('DOMContentLoaded', function(){
+        const all=document.getElementById('select-all-pengeluaran');
+        if(all) all.addEventListener('change', function(){ getPengeluaranRows().forEach(c=>{ c.checked=all.checked; }); syncPengeluaranBulk(); });
+        document.querySelectorAll('.row-check-pengeluaran').forEach(c=> c.addEventListener('change', syncPengeluaranBulk));
+        syncPengeluaranBulk();
+    });
 </script>
 @endsection

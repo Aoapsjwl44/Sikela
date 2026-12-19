@@ -26,7 +26,7 @@ class KelasImport implements ToCollection, WithHeadingRow, SkipsEmptyRows
         }
 
         $firstRowKeys = array_keys($rows->first()->toArray());
-        $required = ['nama_kelas', 'tingkat_kelas', 'status'];
+        $required = ['nama_kelas', 'status'];
         $missing = array_values(array_diff($required, $firstRowKeys));
 
         if (! empty($missing)) {
@@ -42,16 +42,27 @@ class KelasImport implements ToCollection, WithHeadingRow, SkipsEmptyRows
 
             $data = [
                 'nama_kelas' => trim((string) ($row['nama_kelas'] ?? '')),
-                'tingkat_kelas' => trim((string) ($row['tingkat_kelas'] ?? '')),
+                'tingkat_kelas' => strtoupper(trim((string) ($row['tingkat_kelas'] ?? ''))),
                 'tahun_ajaran' => trim((string) ($row['tahun_ajaran'] ?? '')) ?: null,
                 'status' => trim((string) ($row['status'] ?? '')),
             ];
 
+            // Kompatibilitas format lama: "X PPLG 1" (dengan/ tanpa kolom tingkat terpisah).
+            if (preg_match('/^(XII|XI|X)\s+(.+)$/i', $data['nama_kelas'], $m)) {
+                if ($data['tingkat_kelas'] === '') {
+                    $data['tingkat_kelas'] = strtoupper($m[1]);
+                }
+                $data['nama_kelas'] = trim($m[2]);
+            }
+
             $v = Validator::make($data, [
                 'nama_kelas' => ['required', 'string', 'max:100'],
-                'tingkat_kelas' => ['required', 'string', 'max:10'],
+                'tingkat_kelas' => ['required', 'string', 'in:X,XI,XII'],
                 'tahun_ajaran' => ['nullable', 'string', 'max:20'],
                 'status' => ['required', 'in:Aktif,Nonaktif'],
+            ], [
+                'tingkat_kelas.required' => 'Tingkat kelas wajib diisi (X, XI, atau XII).',
+                'tingkat_kelas.in' => 'Tingkat kelas harus X, XI, atau XII.',
             ]);
 
             if ($v->fails()) {

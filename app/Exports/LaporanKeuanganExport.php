@@ -25,7 +25,7 @@ class LaporanKeuanganExport implements FromQuery, WithHeadings, WithMapping, Sho
 
     public function headings(): array
     {
-        return ['No', 'Kode Transaksi', 'Tanggal Bayar', 'Nama Siswa', 'NIS', 'Kelas', 'Bulan', 'Tahun Ajaran', 'Nominal (Rp)', 'Metode', 'Status', 'Petugas', 'Catatan'];
+        return ['No', 'Kode Transaksi', 'Tanggal Bayar', 'Nama Siswa', 'NIS', 'Kelas', 'Tahun Ajaran', 'Nominal (Rp)', 'Metode', 'Status', 'Petugas', 'Catatan'];
     }
 
     public function map($transaksi): array
@@ -39,7 +39,6 @@ class LaporanKeuanganExport implements FromQuery, WithHeadings, WithMapping, Sho
             $transaksi->siswa->nama_lengkap ?? '-',
             $transaksi->siswa->NIS ?? '-',
             $transaksi->siswa->kelas->nama_kelas ?? '-',
-            $transaksi->bulan_saat_bayar ?? '-',
             $transaksi->tahunAjaran->tahun ?? '-',
             (float) $transaksi->nominal_bayar,
             $transaksi->metode_pembayaran ?? '-',

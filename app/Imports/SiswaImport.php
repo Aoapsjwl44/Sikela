@@ -3,9 +3,12 @@
 namespace App\Imports;
 
 use App\Models\Kelas;
+use App\Models\RiwayatKelas;
 use App\Models\Siswa;
+use App\Models\TahunAjaran;
 use App\Models\TingkatKelas;
 use App\Models\User;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -25,18 +28,80 @@ class SiswaImport implements ToCollection, WithHeadingRow, SkipsEmptyRows
         return strtolower($siswaStatus) === 'aktif' ? 'aktif' : 'nonaktif';
     }
 
-    private function makeUniqueEmail(string $username): string
+    private function makeUniqueEmail(string $name, string $nisn): string
     {
-        $base = preg_replace('/[^a-zA-Z0-9._-]/', '', $username) ?: 'siswa';
-        $email = $base . '@siswa.gmail.com';
-        $counter = 1;
+        $local = strtolower(trim((string) preg_replace('/[^a-z]+/', '.', strtolower($name)), '.'));
+        $local = $local !== '' ? $local : 'siswa.sikela';
 
-        while (User::where('email', $email)->exists()) {
-            $email = $base . $counter . '@siswa.gmail.com';
-            $counter++;
+        $candidates = [$local];
+        $parts = array_values(array_filter(explode('.', $local)));
+        if (count($parts) >= 2) {
+            $first = $parts[0];
+            $last = $parts[count($parts) - 1];
+            $candidates[] = $first . '.' . substr($last, 0, 1);
+            $candidates[] = substr($first, 0, 1) . '.' . $last;
+            $candidates[] = $last . '.' . $first;
+            $candidates[] = $local . '.siswa';
         }
 
-        return $email;
+        foreach ($candidates as $candidate) {
+            $candidate = trim((string) preg_replace('/[^a-z.]+/', '.', strtolower($candidate)), '.');
+            if ($candidate === '') {
+                continue;
+            }
+            $email = $candidate . '@gmail.com';
+            if (! User::where('email', $email)->exists()) {
+                return $email;
+            }
+        }
+
+        // Fallback huruf-only deterministik (tanpa angka) bila nama bentrok.
+        $suffix = '';
+        foreach (str_split(md5($name . '|' . $nisn)) as $ch) {
+            if (ctype_alpha($ch)) {
+                $suffix .= $ch;
+            }
+            if (strlen($suffix) >= 5) {
+                break;
+            }
+        }
+        $suffix = $suffix !== '' ? $suffix : 'sikela';
+
+        return $local . '.' . $suffix . '@gmail.com';
+    }
+
+    private function normalizeDate(mixed $value): ?string
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        // Excel serial date
+        if (is_numeric($value)) {
+            try {
+                return \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($value)->format('Y-m-d');
+            } catch (\Throwable $e) {
+                // fall through
+            }
+        }
+
+        $str = trim((string) $value);
+        foreach (['Y-m-d', 'd/m/Y', 'd-m-Y', 'm/d/Y'] as $format) {
+            try {
+                $dt = Carbon::createFromFormat($format, $str);
+                if ($dt !== false && $dt->format($format) === $str) {
+                    return $dt->format('Y-m-d');
+                }
+            } catch (\Throwable $e) {
+                // try next
+            }
+        }
+
+        try {
+            return Carbon::parse($str)->format('Y-m-d');
+        } catch (\Throwable $e) {
+            return null;
+        }
     }
 
     public function collection(Collection $rows): void
@@ -51,7 +116,7 @@ class SiswaImport implements ToCollection, WithHeadingRow, SkipsEmptyRows
             'nisn',
             'nis',
             'nama_lengkap',
-            'username',
+            'tanggal_lahir',
             'jenis_kelamin',
             'nama_kelas',
             'nama_tingkat',
@@ -69,17 +134,17 @@ class SiswaImport implements ToCollection, WithHeadingRow, SkipsEmptyRows
         $validRows = [];
         $seenNisn = [];
         $seenNis = [];
-        $seenUsername = [];
 
         foreach ($rows as $index => $row) {
             $line = $index + 2; // baris 1 = heading
+
+            $tanggalLahir = $this->normalizeDate($row['tanggal_lahir'] ?? null);
 
             $data = [
                 'NISN' => trim((string) ($row['nisn'] ?? '')),
                 'NIS' => trim((string) ($row['nis'] ?? '')),
                 'nama_lengkap' => trim((string) ($row['nama_lengkap'] ?? '')),
-                'username' => trim((string) ($row['username'] ?? '')),
-                'password' => trim((string) ($row['password'] ?? '')),
+                'tanggal_lahir' => $tanggalLahir,
                 'jenis_kelamin' => trim((string) ($row['jenis_kelamin'] ?? '')),
                 'nama_kelas' => trim((string) ($row['nama_kelas'] ?? '')),
                 'nama_tingkat' => trim((string) ($row['nama_tingkat'] ?? '')),
@@ -94,8 +159,7 @@ class SiswaImport implements ToCollection, WithHeadingRow, SkipsEmptyRows
                 'NISN' => ['required', 'digits:10'],
                 'NIS' => ['required', 'string', 'max:50'],
                 'nama_lengkap' => ['required', 'string', 'max:255'],
-                'username' => ['required', 'string', 'max:100', 'alpha_dash'],
-                'password' => ['nullable', 'string', 'min:6'],
+                'tanggal_lahir' => ['required', 'date'],
                 'jenis_kelamin' => ['required', 'in:Laki-laki,Perempuan'],
                 'nama_kelas' => ['required', 'string', 'max:100'],
                 'nama_tingkat' => ['required', 'string', 'max:50'],
@@ -118,14 +182,9 @@ class SiswaImport implements ToCollection, WithHeadingRow, SkipsEmptyRows
                 $this->errors[] = "Baris {$line}: NIS {$data['NIS']} duplikat di dalam file.";
                 continue;
             }
-            if (isset($seenUsername[$data['username']])) {
-                $this->errors[] = "Baris {$line}: Username {$data['username']} duplikat di dalam file.";
-                continue;
-            }
 
             $seenNisn[$data['NISN']] = true;
             $seenNis[$data['NIS']] = true;
-            $seenUsername[$data['username']] = true;
 
             if (Siswa::where('NISN', $data['NISN'])->exists()) {
                 $this->errors[] = "Baris {$line}: NISN {$data['NISN']} sudah terdaftar.";
@@ -135,21 +194,45 @@ class SiswaImport implements ToCollection, WithHeadingRow, SkipsEmptyRows
                 $this->errors[] = "Baris {$line}: NIS {$data['NIS']} sudah terdaftar.";
                 continue;
             }
-            if (Siswa::where('username', $data['username'])->exists() || User::where('username', $data['username'])->exists()) {
-                $this->errors[] = "Baris {$line}: Username {$data['username']} sudah digunakan.";
+            // Username akun siswa = NISN (sesuai ketentuan)
+            if (User::where('username', $data['NISN'])->exists()) {
+                $this->errors[] = "Baris {$line}: Username/NISN {$data['NISN']} sudah digunakan oleh akun lain.";
                 continue;
             }
 
-            $kelas = Kelas::where('nama_kelas', $data['nama_kelas'])->where('tingkat_kelas', $data['nama_tingkat'])->first();
+            $namaKelas = $data['nama_kelas'];
+            $namaTingkat = $data['nama_tingkat'];
+            // Kompatibilitas format lama: nama_kelas masih berawalan tingkat (mis. "X PPLG 1").
+            if (preg_match('/^(XII|XI|X)\s+(.+)$/i', $namaKelas, $m)) {
+                $namaKelas = trim($m[2]);
+                if ($namaTingkat === '') {
+                    $namaTingkat = strtoupper($m[1]);
+                }
+            }
+
+            $activeTahunAjaranId = TahunAjaran::activeId();
+            $kelasQuery = Kelas::query()->where('nama_kelas', $namaKelas)->where('tingkat_kelas', $namaTingkat);
+            $kelas = (clone $kelasQuery)->when($activeTahunAjaranId, fn($q) => $q->where('tahun_ajaran_id', $activeTahunAjaranId))->first()
+                ?? $kelasQuery->first();
             if (! $kelas) {
-                $kelas = Kelas::where('nama_kelas', $data['nama_kelas'])->first();
+                $fallbackQuery = Kelas::query()->where('nama_kelas', $namaKelas);
+                $kelas = (clone $fallbackQuery)->when($activeTahunAjaranId, fn($q) => $q->where('tahun_ajaran_id', $activeTahunAjaranId))->first()
+                    ?? $fallbackQuery->first();
+            }
+            if (! $kelas) {
+                // Fallback terakhir untuk data lama yang belum dinormalisasi.
+                $legacyQuery = Kelas::query()->where('nama_kelas', $data['nama_kelas']);
+                $kelas = (clone $legacyQuery)->where('tingkat_kelas', $data['nama_tingkat'])->when($activeTahunAjaranId, fn($q) => $q->where('tahun_ajaran_id', $activeTahunAjaranId))->first()
+                    ?? (clone $legacyQuery)->where('tingkat_kelas', $data['nama_tingkat'])->first()
+                    ?? (clone $legacyQuery)->when($activeTahunAjaranId, fn($q) => $q->where('tahun_ajaran_id', $activeTahunAjaranId))->first()
+                    ?? $legacyQuery->first();
             }
             if (! $kelas) {
                 $this->errors[] = "Baris {$line}: Kelas '{$data['nama_kelas']}' tidak ditemukan.";
                 continue;
             }
 
-            $tingkatQuery = TingkatKelas::where('nama_tingkat', $data['nama_tingkat']);
+            $tingkatQuery = TingkatKelas::where('nama_tingkat', $namaTingkat);
             $tingkatCandidates = $tingkatQuery->get();
             $tingkat = $tingkatCandidates->first();
 
@@ -172,19 +255,21 @@ class SiswaImport implements ToCollection, WithHeadingRow, SkipsEmptyRows
             }
 
             if (! $tingkat) {
-                $this->errors[] = "Baris {$line}: Tingkat '{$data['nama_tingkat']}' tidak ditemukan.";
+                $this->errors[] = "Baris {$line}: Tingkat '{$namaTingkat}' tidak ditemukan.";
                 continue;
             }
 
             $validRows[] = [
                 'tingkat_id' => $tingkat->id,
-                'username' => $data['username'],
-                'password' => $data['password'] !== '' ? $data['password'] : $data['NIS'],
+                'username' => $data['NISN'],
+                'password' => $data['tanggal_lahir'], // YYYY-MM-DD
                 'nama_lengkap' => $data['nama_lengkap'],
                 'NIS' => $data['NIS'],
                 'NISN' => $data['NISN'],
                 'jenis_kelamin' => $data['jenis_kelamin'],
+                'tanggal_lahir' => $data['tanggal_lahir'],
                 'kelas_id' => $kelas->id,
+                'tahun_ajaran_id' => TahunAjaran::activeId(),
                 'tahun_masuk' => $data['tahun_masuk'],
                 'nama_wali' => $data['nama_wali'],
                 'no_hp_wali' => $data['no_hp_wali'],
@@ -207,13 +292,13 @@ class SiswaImport implements ToCollection, WithHeadingRow, SkipsEmptyRows
                 $user = User::create([
                     'name' => $row['nama_lengkap'],
                     'username' => $row['username'],
-                    'email' => $this->makeUniqueEmail($row['username']),
+                    'email' => $this->makeUniqueEmail($row['nama_lengkap'], $row['NISN']),
                     'password' => $row['password'],
                     'role' => 'siswa',
                     'status' => $this->mapUserStatus($row['status']),
                 ]);
 
-                Siswa::create([
+                $siswa = Siswa::create([
                     'user_id' => $user->id,
                     'tingkat_id' => $row['tingkat_id'],
                     'username' => $row['username'],
@@ -221,13 +306,30 @@ class SiswaImport implements ToCollection, WithHeadingRow, SkipsEmptyRows
                     'NIS' => $row['NIS'],
                     'NISN' => $row['NISN'],
                     'jenis_kelamin' => $row['jenis_kelamin'],
+                    'tanggal_lahir' => $row['tanggal_lahir'],
                     'kelas_id' => $row['kelas_id'],
+                    'tahun_ajaran_id' => $row['tahun_ajaran_id'] ?? TahunAjaran::activeId(),
                     'tahun_masuk' => $row['tahun_masuk'],
                     'nama_wali' => $row['nama_wali'],
                     'no_hp_wali' => $row['no_hp_wali'],
                     'status' => $row['status'],
                     'kategori_keringanan' => $row['kategori_keringanan'],
                 ]);
+
+                if (! empty($row['tahun_ajaran_id'])) {
+                    RiwayatKelas::updateOrCreate(
+                        ['siswa_id' => $siswa->id, 'tahun_ajaran_id' => $row['tahun_ajaran_id']],
+                        [
+                            'kelas_asal_id' => $siswa->kelas_id,
+                            'kelas_tujuan_id' => $siswa->kelas_id,
+                            'tingkat_id' => $siswa->tingkat_id,
+                            'jenis' => 'pindah_kelas',
+                            'status_akhir' => $siswa->status,
+                            'keterangan' => 'Penempatan awal hasil import.',
+                            'tanggal_proses' => now()->toDateString(),
+                        ]
+                    );
+                }
             }
         });
 

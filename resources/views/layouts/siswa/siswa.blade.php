@@ -28,5 +28,26 @@
     </div>
 
     @include('layouts.siswa.chatbot')
+    <script>
+      (function () {
+        document.addEventListener('input', function (e) {
+          var el = e.target;
+          if (!el || !el.matches('[data-live-search]')) return;
+          var form = el.form;
+          if (!form) return;
+          clearTimeout(form.__liveSearchTimer);
+          form.__liveSearchTimer = setTimeout(function () {
+            if (form.requestSubmit) form.requestSubmit(); else form.submit();
+          }, 450);
+        });
+        document.addEventListener('change', function (e) {
+          var el = e.target;
+          if (!el || !el.matches('[data-live-filter]')) return;
+          var form = el.form;
+          if (!form) return;
+          if (form.requestSubmit) form.requestSubmit(); else form.submit();
+        });
+      })();
+    </script>
 </body>
 </html>

@@ -12,7 +12,7 @@ class KasUmum extends Model
     protected $table = 'kas_umum';
 
     protected $fillable = [
-        'kode_transaki',
+        'kode_transaksi',
         'bendahara_id',
         'tipe_transaksi',
         'nominal',

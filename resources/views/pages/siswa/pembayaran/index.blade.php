@@ -13,11 +13,11 @@
     </div>
 
     <!-- Tabel Riwayat & Kuitansi -->
-    <div class="overflow-hidden rounded-xl bg-white shadow-md">
-        <table class="w-full border-collapse text-left text-sm text-gray-600">
+    <div class="overflow-x-auto rounded-xl bg-white shadow-md">
+        <table class="w-full min-w-[760px] border-collapse text-left text-sm text-gray-600">
             <thead class="bg-gray-50 text-xs uppercase text-gray-700">
                 <tr>
-                    <th class="px-6 py-4">Bulan / Tahun Ajaran</th>
+                    <th class="px-6 py-4">Tahun Ajaran</th>
                     <th class="px-6 py-4">Nominal</th>
                     <th class="px-6 py-4">Metode</th>
                     <th class="px-6 py-4">Status</th>
@@ -29,7 +29,7 @@
                 @forelse($riwayats as $item)
                 <tr class="hover:bg-gray-50">
                     <td class="px-6 py-4 font-medium text-gray-900">
-                        Bulan ke-{{ $item->bulan_saat_bayar }} (Tingkat {{ $item->tingkat_saat_bayar }})
+                        {{ $item->tahunAjaran->tahun ?? ('Tingkat '.($item->tingkat_saat_bayar ?? '-')) }}
                     </td>
                     <td class="px-6 py-4 font-semibold text-green-600">
                         Rp {{ number_format($item->nominal_bayar, 0, ',', '.') }}

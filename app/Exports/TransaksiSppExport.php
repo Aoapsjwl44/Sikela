@@ -12,6 +12,8 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class TransaksiSppExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoSize, WithStyles
 {
+    private int $no = 0;
+
     public function __construct(private Builder $query)
     {
     }
@@ -30,7 +32,6 @@ class TransaksiSppExport implements FromQuery, WithHeadings, WithMapping, Should
             'Nama Siswa',
             'NIS',
             'Kelas',
-            'Bulan',
             'Tahun Ajaran',
             'Nominal Bayar (Rp)',
             'Metode Pembayaran',
@@ -39,8 +40,6 @@ class TransaksiSppExport implements FromQuery, WithHeadings, WithMapping, Should
             'Catatan',
         ];
     }
-
-    private int $no = 0;
 
     public function map($transaksi): array
     {
@@ -54,13 +53,12 @@ class TransaksiSppExport implements FromQuery, WithHeadings, WithMapping, Should
         };
 
         return [
-            $no,
+            $this->no,
             $transaksi->kode_transaksi ?? '-',
             optional($transaksi->tanggal_bayar)->format('d/m/Y H:i') ?? '-',
             $transaksi->siswa->nama_lengkap ?? '-',
             $transaksi->siswa->NIS ?? '-',
             $transaksi->siswa->kelas->nama_kelas ?? '-',
-            $transaksi->bulan_saat_bayar ?? '-',
             $transaksi->tahunAjaran->tahun ?? '-',
             (float) $transaksi->nominal_bayar,
             $transaksi->metode_pembayaran ?? '-',

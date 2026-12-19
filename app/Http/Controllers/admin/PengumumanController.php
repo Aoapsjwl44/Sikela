@@ -147,6 +147,29 @@ class PengumumanController extends Controller
         return redirect()->route('admin.pengumuman.index')->with('success', 'Pengumuman berhasil dihapus.');
     }
 
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        $this->ensureAdmin($request);
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'distinct'],
+        ]);
+
+        $ids = collect($validated['ids'])->map(fn ($id) => (int) $id)->unique()->values();
+        $items = Pengumuman::whereIn('id', $ids)->get();
+        $deleted = 0;
+
+        foreach ($items as $item) {
+            if ($item->lampiran_path) {
+                Storage::disk('public')->delete($item->lampiran_path);
+            }
+            $item->delete();
+            $deleted++;
+        }
+
+        return redirect()->route('admin.pengumuman.index')->with('success', $deleted . ' pengumuman berhasil dihapus.');
+    }
+
     private function payload(PengumumanRequest $request): array
     {
         $data = $request->validated();

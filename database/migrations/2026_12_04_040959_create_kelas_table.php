@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('nama_kelas');
             $table->string('tingkat_kelas');
             $table->string('tahun_ajaran');
+            $table->decimal('nominal', 12, 2)->default(0);
             $table->timestamps();
         });
     }

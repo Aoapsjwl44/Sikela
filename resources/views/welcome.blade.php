@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $schoolData['name'] }} - Profil & Informasi Sekolah</title>
+    <title>{{ !empty($landing['site_name']) ? $landing['site_name'] : $schoolData['name'] }} - Profil & Informasi Sekolah</title>
     @vite(['resources/js/app.js'])
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -48,9 +48,13 @@
                 </div>
                 <div>
                     <span class="font-display font-bold text-base sm:text-lg text-slate-900 tracking-tight block leading-none">
-                        Si <span class="text-emerald-600">kela</span>
+                        @if(!empty($landing['site_name']))
+                            {{ $landing['site_name'] }}
+                        @else
+                            Si <span class="text-emerald-600">kela</span>
+                        @endif
                     </span>
-                    <span class="text-[11px] text-slate-500 font-medium">SMK Nurul Islam Cianjur</span>
+                    <span class="text-[11px] text-slate-500 font-medium">{{ !empty($landing['site_tagline']) ? $landing['site_tagline'] : 'SMK Nurul Islam Cianjur' }}</span>
                 </div>
             </a>
 
@@ -90,19 +94,19 @@
                 </p>
 
                 <h1 class="font-display text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight max-w-3xl mx-auto leading-tight mb-5">
-                    Belajar Nyaman, Tumbuh Berprestasi di SMK Nurul Islam Cianjur
+                    {{ !empty($landing['hero_title']) ? $landing['hero_title'] : 'Belajar Nyaman, Tumbuh Berprestasi di SMK Nurul Islam Cianjur' }}
                 </h1>
 
                 <p class="text-slate-600 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed mb-8">
-                    Sekolah menengah kejuruan di Kota Cianjur yang mengedepankan pembinaan karakter, penguasaan sains, dan kesiapan melanjutkan ke perguruan tinggi negeri maupun kedinasan.
+                    {{ !empty($landing['hero_description']) ? $landing['hero_description'] : 'Sekolah menengah kejuruan di Kota Cianjur yang mengedepankan pembinaan karakter, penguasaan sains, dan kesiapan melanjutkan ke perguruan tinggi negeri maupun kedinasan.' }}
                 </p>
 
                 <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mb-12">
-                    <a href="#profil" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm transition-colors">
-                        Lihat Profil Sekolah
+                    <a href="{{ !empty($landing['hero_cta_url']) ? $landing['hero_cta_url'] : '#profil' }}" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm transition-colors">
+                        {{ !empty($landing['hero_cta_label']) ? $landing['hero_cta_label'] : 'Lihat Profil Sekolah' }}
                     </a>
-                    <a href="#kontak" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-semibold text-sm transition-colors">
-                        Lokasi & Kontak
+                    <a href="{{ !empty($landing['hero_secondary_url']) ? $landing['hero_secondary_url'] : '#kontak' }}" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-semibold text-sm transition-colors">
+                        {{ !empty($landing['hero_secondary_label']) ? $landing['hero_secondary_label'] : 'Lokasi & Kontak' }}
                     </a>
                 </div>
 
@@ -138,10 +142,10 @@
                     <div>
                         <p class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2">Sekilas Profil</p>
                         <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-4">
-                            Tentang {{ $schoolData['name'] }}
+                            {{ !empty($landing['about_title']) ? $landing['about_title'] : 'Tentang ' . (!empty($landing['site_name']) ? $landing['site_name'] : $schoolData['name']) }}
                         </h2>
                         <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-4">
-                            SMK Nurul Islam Affandiyah (dikenal sebagai SMK Nurul Islam Cianjur) berdiri secara resmi mulai tahun pelajaran 1999/2000 (SK pendirian 21 Oktober 1999) di bawah naungan Yayasan Nurul Islam Affandiyah, berlokasi di Jl. Raya Cianjur–Bandung Km. 09, Selajambe, Kecamatan Sukaluyu, Kabupaten Cianjur, Jawa Barat.
+                            {{ !empty($landing['about_description']) ? $landing['about_description'] : 'SMK Nurul Islam Affandiyah (dikenal sebagai SMK Nurul Islam Cianjur) berdiri secara resmi mulai tahun pelajaran 1999/2000 (SK pendirian 21 Oktober 1999) di bawah naungan Yayasan Nurul Islam Affandiyah, berlokasi di Jl. Raya Cianjur-Bandung Km. 09, Selajambe, Kecamatan Sukaluyu, Kabupaten Cianjur, Jawa Barat.' }}
                         </p>
                     </div>
 
@@ -227,7 +231,7 @@
                                     <i data-lucide="map-pin" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"></i>
                                     <div>
                                         <p class="font-semibold text-white">Alamat Sekolah</p>
-                                        <p class="text-emerald-100/85">{{ $schoolData['address'] }}</p>
+                                        <p class="text-emerald-100/85">{{ !empty($contactSettings['contact_address']) ? $contactSettings['contact_address'] : $schoolData['address'] }}</p>
                                     </div>
                                 </div>
 
@@ -235,7 +239,13 @@
                                     <i data-lucide="phone" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"></i>
                                     <div>
                                         <p class="font-semibold text-white">Telepon & WhatsApp</p>
-                                        <p class="text-emerald-100/85">{{ $schoolData['phone'] }}</p>
+                                        <p class="text-emerald-100/85">
+                                            @php
+                                                $phoneText = !empty($contactSettings['contact_phone']) ? $contactSettings['contact_phone'] : $schoolData['phone'];
+                                                $wa = !empty($contactSettings['contact_whatsapp']) ? $contactSettings['contact_whatsapp'] : '';
+                                            @endphp
+                                            {{ $phoneText }}@if($wa)<span class="text-emerald-200/80"> / WA: {{ $wa }}</span>@endif
+                                        </p>
                                     </div>
                                 </div>
 
@@ -243,7 +253,7 @@
                                     <i data-lucide="mail" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"></i>
                                     <div>
                                         <p class="font-semibold text-white">Email Resmi</p>
-                                        <p class="text-emerald-100/85">{{ $schoolData['email'] }}</p>
+                                        <p class="text-emerald-100/85">{{ !empty($contactSettings['contact_email']) ? $contactSettings['contact_email'] : $schoolData['email'] }}</p>
                                     </div>
                                 </div>
 
@@ -251,9 +261,57 @@
                                     <i data-lucide="clock" class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5"></i>
                                     <div>
                                         <p class="font-semibold text-white">Jam Operasional</p>
-                                        <p class="text-emerald-100/85">{{ $schoolData['hours'] }}</p>
+                                        <p class="text-emerald-100/85">{{ !empty($contactSettings['contact_hours']) ? $contactSettings['contact_hours'] : $schoolData['hours'] }}</p>
                                     </div>
                                 </div>
+                            </div>
+
+                            <div class="mt-8 border-t border-emerald-800/60 pt-6 text-left">
+                                <h3 class="font-display text-lg font-semibold text-white">Kirim Pesan</h3>
+                                <p class="mt-1 text-sm text-emerald-100/85">Sampaikan pertanyaan atau pesan Anda. Pesan akan masuk ke admin sekolah.</p>
+
+                                @if(session('contact_success'))
+                                    <div class="mt-4 rounded-xl border border-emerald-400/30 bg-emerald-800/40 px-4 py-3 text-sm text-emerald-50">
+                                        {{ session('contact_success') }}
+                                    </div>
+                                @endif
+                                @if(isset($errors) && $errors->any())
+                                    <div class="mt-4 rounded-xl border border-red-300/30 bg-red-900/20 px-4 py-3 text-sm text-red-100">
+                                        <ul class="list-disc pl-5 space-y-1">
+                                            @foreach($errors->all() as $error)
+                                                <li>{{ $error }}</li>
+                                            @endforeach
+                                        </ul>
+                                    </div>
+                                @endif
+
+                                <form method="POST" action="{{ route('contact.store') }}" class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                    @csrf
+                                    <div>
+                                        <label for="contact_name" class="block text-xs font-medium text-emerald-100">Nama <span class="text-red-200">*</span></label>
+                                        <input id="contact_name" type="text" name="name" value="{{ old('name') }}" required maxlength="120" class="mt-1.5 w-full rounded-lg border border-emerald-700/60 bg-emerald-950/30 px-3 py-2 text-sm text-white placeholder:text-emerald-200/40 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/20" placeholder="Nama Anda">
+                                    </div>
+                                    <div>
+                                        <label for="contact_email" class="block text-xs font-medium text-emerald-100">Email <span class="text-red-200">*</span></label>
+                                        <input id="contact_email" type="email" name="email" value="{{ old('email') }}" required maxlength="150" class="mt-1.5 w-full rounded-lg border border-emerald-700/60 bg-emerald-950/30 px-3 py-2 text-sm text-white placeholder:text-emerald-200/40 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/20" placeholder="email@contoh.com">
+                                    </div>
+                                    <div>
+                                        <label for="contact_phone" class="block text-xs font-medium text-emerald-100">No. Telepon/WhatsApp (opsional)</label>
+                                        <input id="contact_phone" type="text" name="phone" value="{{ old('phone') }}" maxlength="30" class="mt-1.5 w-full rounded-lg border border-emerald-700/60 bg-emerald-950/30 px-3 py-2 text-sm text-white placeholder:text-emerald-200/40 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/20" placeholder="08xxxxxxxxxx">
+                                    </div>
+                                    <div>
+                                        <label for="contact_subject" class="block text-xs font-medium text-emerald-100">Subjek <span class="text-red-200">*</span></label>
+                                        <input id="contact_subject" type="text" name="subject" value="{{ old('subject') }}" required maxlength="180" class="mt-1.5 w-full rounded-lg border border-emerald-700/60 bg-emerald-950/30 px-3 py-2 text-sm text-white placeholder:text-emerald-200/40 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/20" placeholder="Subjek pesan">
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <label for="contact_message" class="block text-xs font-medium text-emerald-100">Pesan <span class="text-red-200">*</span></label>
+                                        <textarea id="contact_message" name="message" rows="4" required maxlength="2000" class="mt-1.5 w-full rounded-lg border border-emerald-700/60 bg-emerald-950/30 px-3 py-2 text-sm text-white placeholder:text-emerald-200/40 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-400/20" placeholder="Tulis pesan Anda...">{{ old('message') }}</textarea>
+                                    </div>
+                                    <div class="sm:col-span-2 flex items-center justify-between gap-3">
+                                        <p class="text-[11px] text-emerald-200/70">* Wajib diisi.</p>
+                                        <button type="submit" class="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-emerald-900 hover:bg-emerald-50 transition-colors">Kirim Pesan</button>
+                                    </div>
+                                </form>
                             </div>
                         </div>
                     </div>
@@ -265,7 +323,7 @@
     <!-- Footer Singkat -->
     <footer class="bg-white border-t border-slate-200 py-6">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-            <p>&copy; {{ date('Y') }} Tata Usaha {{ $schoolData['name'] }}.</p>
+            <p>&copy; {{ date('Y') }} {{ !empty($landing['footer_note']) ? $landing['footer_note'] : 'Tata Usaha ' . (!empty($landing['site_name']) ? $landing['site_name'] : $schoolData['name']) . '.' }}</p>
         </div>
     </footer>
 

@@ -6,6 +6,7 @@ use App\Exports\GuruExport;
 use App\Http\Controllers\Controller;
 use App\Imports\GuruImport;
 use App\Models\Guru;
+use App\Models\TahunAjaran;
 use App\Services\ActivityLogService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
@@ -14,11 +15,25 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class GuruController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $guru = Guru::all();
+        $tahunAjarans = collect();
+        $selectedTahunAjaranId = null;
 
-        return view('pages.admin.guru.index', compact('guru'));
+        if (class_exists(TahunAjaran::class)) {
+            $tahunAjarans = TahunAjaran::orderByDesc('is_active')->orderByDesc('id')->get();
+            $selectedTahunAjaranId = $request->filled('tahun_ajaran_id')
+                ? (int) $request->input('tahun_ajaran_id')
+                : (int) ($tahunAjarans->firstWhere('is_active', true)?->id ?? $tahunAjarans->first()?->id ?? 0);
+        }
+
+        $guru = $this->filteredQuery($request)->get();
+
+        return view('pages.admin.guru.index', compact(
+            'guru',
+            'tahunAjarans',
+            'selectedTahunAjaranId'
+        ));
     }
 
     private function filteredQuery(Request $request): Builder
@@ -46,7 +61,7 @@ class GuruController extends Controller
     public function exportPdf(Request $request)
     {
         $items = $this->filteredQuery($request)->get();
-        $filters = $request->only(['q']);
+        $filters = $request->only(['q', 'tahun_ajaran_id']);
 
         $pdf = Pdf::loadView('pages.admin.guru.export-pdf', [
             'items' => $items,
@@ -184,5 +199,26 @@ class GuruController extends Controller
 
         return redirect()->route('admin.guru.index')
             ->with('success', 'Import berhasil. ' . $import->importedCount . ' data guru ditambahkan.');
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'distinct'],
+        ]);
+
+        $ids = collect($validated['ids'])->map(fn ($id) => (int) $id)->unique()->values();
+        $items = Guru::whereIn('id', $ids)->get();
+        $deleted = 0;
+        foreach ($items as $guru) {
+            $name = $guru->nama;
+            $metadata = ['nip' => $guru->nip];
+            $guru->delete();
+            $deleted++;
+            app(ActivityLogService::class)->record('data_master', 'delete', 'Menghapus data guru (massal) ' . $name . '.', null, $metadata, $request);
+        }
+
+        return redirect()->route('admin.guru.index')->with('success', $deleted . ' data guru berhasil dihapus.');
     }
 }

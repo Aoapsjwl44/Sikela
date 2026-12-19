@@ -46,11 +46,12 @@ class LandingPageController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $this->ensureAdmin($request);
-        $data = $request->validate([
-            'site_name' => ['required', 'string', 'max:100'],
+
+        $rules = [
+            'site_name' => ['nullable', 'string', 'max:100'],
             'site_tagline' => ['nullable', 'string', 'max:180'],
-            'hero_title' => ['required', 'string', 'max:180'],
-            'hero_description' => ['required', 'string', 'max:1000'],
+            'hero_title' => ['nullable', 'string', 'max:180'],
+            'hero_description' => ['nullable', 'string', 'max:1000'],
             'hero_cta_label' => ['nullable', 'string', 'max:60'],
             'hero_cta_url' => ['nullable', 'string', 'max:255'],
             'hero_secondary_label' => ['nullable', 'string', 'max:60'],
@@ -66,8 +67,22 @@ class LandingPageController extends Controller
             'feature_4_title' => ['nullable', 'string', 'max:100'],
             'feature_4_desc' => ['nullable', 'string', 'max:300'],
             'footer_note' => ['nullable', 'string', 'max:300'],
-        ]);
-        SiteSetting::setMany($data);
+        ];
+
+        $validated = $request->validate($rules);
+
+        // Partial update: hanya simpan field yang memang dikirim form,
+        // sehingga field yang tidak disentuh/tidak dikirim tidak menimpa nilai lama.
+        $data = [];
+        foreach (array_keys($rules) as $key) {
+            if ($request->exists($key)) {
+                $data[$key] = $validated[$key] ?? '';
+            }
+        }
+
+        if (! empty($data)) {
+            SiteSetting::setMany($data);
+        }
 
         return redirect()->route('admin.landing-page.index')->with('success', 'Konten landing page berhasil disimpan.');
     }

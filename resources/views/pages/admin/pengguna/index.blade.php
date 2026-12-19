@@ -69,28 +69,43 @@
                 <div class="rounded-lg bg-slate-50 px-3 py-2 font-label text-[11px] text-light-outline ring-1 ring-slate-200">{{ $users->count() }} ditampilkan</div>
             </div>
 
-            <form method="GET" action="{{ route('admin.pengguna.index') }}" class="mt-4 flex flex-col gap-2 sm:flex-row">
-                <div class="flex-1">
-                    <label class="relative block">
-                        <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
+            <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <form method="GET" action="{{ route('admin.pengguna.index') }}" class="w-full sm:max-w-md">
+                    <label class="block font-label text-[11px] text-light-outline">Cari Pengguna</label>
+                    <div class="relative mt-1">
+                        <span class="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 items-center text-slate-400">
                             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                         </span>
-                        <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari nama, email, atau username..." class="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
-                    </label>
+                        <input type="text" name="q" value="{{ request('q') }}" data-live-search="1" placeholder="Cari nama, email, atau username..." autocomplete="off" class="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                    </div>
+                </form>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <p class="font-body text-[12px] text-light-outline"><span id="pengguna-selected-count">0</span> data dipilih</p>
+                    <form id="form-bulk-delete-pengguna" method="POST" action="{{ route('admin.pengguna.bulk-destroy') }}" onsubmit="return confirmBulkDeletePengguna(event)">
+                        @csrf
+                        @method('DELETE')
+                        <div id="pengguna-bulk-ids"></div>
+                        <button type="submit" id="btn-bulk-delete-pengguna" disabled class="inline-flex items-center gap-2 rounded-lg border border-red-200 bg-white px-3 py-2 font-label text-[12px] text-red-700 shadow-sm transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                            <span>Hapus Terpilih</span>
+                        </button>
+                    </form>
                 </div>
-                <button type="submit" class="inline-flex items-center justify-center rounded-lg bg-slate-900 px-4 py-2 font-label text-[12px] text-white hover:bg-slate-800">Cari</button>
-            </form>
+            </div>
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[980px] border-collapse text-left">
+            <table class="w-full min-w-[1040px] border-collapse text-left">
                 <thead>
                     <tr class="border-b border-light-outline-variant bg-slate-50/80 font-label text-[11px] uppercase tracking-[0.06em] text-light-outline">
+                        <th class="px-3 py-2.5 w-10">
+                            <input type="checkbox" id="select-all-pengguna" class="h-4 w-4 rounded border-slate-300 text-emerald-700 focus:ring-emerald-500/30" aria-label="Pilih semua pengguna">
+                        </th>
                         <th class="px-3 py-2.5">Pengguna</th>
                         <th class="px-3 py-2.5">Kontak / Username</th>
                         <th class="px-3 py-2.5">Peran</th>
                         <th class="px-3 py-2.5">Status</th>
-                        <th class="px-3 py-2.5">Relasi</th>
                         <th class="px-3 py-2.5">Aktivitas</th>
                         <th class="px-3 py-2.5 text-right">Aksi</th>
                     </tr>
@@ -103,6 +118,9 @@
                         $statusAktif = ($u->status ?? 'aktif') === 'aktif';
                     @endphp
                     <tr class="align-top transition hover:bg-slate-50/70">
+                        <td class="px-3 py-3">
+                            <input type="checkbox" name="ids[]" value="{{ $u->id }}" class="row-check-pengguna h-4 w-4 rounded border-slate-300 text-emerald-700 focus:ring-emerald-500/30" {{ $isSelf ? 'disabled' : '' }} aria-label="Pilih {{ $u->name }}">
+                        </td>
                         <td class="px-4 py-3">
                             <div class="flex items-start gap-3">
                                 <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 font-label text-[11px] font-semibold text-emerald-800 ring-1 ring-emerald-100">
@@ -115,7 +133,9 @@
                                             <span class="rounded-md bg-slate-100 px-2 py-0.5 font-label text-[11px] text-slate-600 ring-1 ring-slate-200">Akun Anda</span>
                                         @endif
                                     </div>
-                                    <p class="mt-0.5 text-xs text-light-outline">ID #{{ $u->id }} ? dibuat {{ optional($u->created_at)->format('d M Y') ?? '-' }}</p>
+                                    @if($u->siswa)
+                                        <p class="mt-0.5 text-xs text-light-outline">NIS {{ $u->siswa->NIS ?? '-' }}</p>
+                                    @endif
                                 </div>
                             </div>
                         </td>
@@ -131,14 +151,6 @@
                                 <span class="h-1.5 w-1.5 rounded-full {{ $statusAktif ? 'bg-emerald-500' : 'bg-slate-400' }}"></span>
                                 {{ $statusAktif ? 'Aktif' : 'Nonaktif' }}
                             </span>
-                        </td>
-                        <td class="px-4 py-3 text-light-outline">
-                            @if($u->siswa)
-                                <p class="text-slate-700">Siswa: {{ $u->siswa->nama_lengkap ?? '-' }}</p>
-                                <p class="mt-0.5 text-xs">NIS {{ $u->siswa->NIS ?? '-' }}</p>
-                            @else
-                                <span>-</span>
-                            @endif
                         </td>
                         <td class="px-4 py-3 text-light-outline">
                             <p>{{ $u->last_login_at ? $u->last_login_at->format('d M Y, H:i') : 'Belum ada login' }}</p>
@@ -282,6 +294,36 @@
         </form>
     </div>
 </div>
+<script>
+(function(){
+  var selectAll=document.getElementById('select-all-pengguna');
+  var btn=document.getElementById('btn-bulk-delete-pengguna');
+  var countEl=document.getElementById('pengguna-selected-count');
+  var idsWrap=document.getElementById('pengguna-bulk-ids');
+  function rows(){ return Array.prototype.slice.call(document.querySelectorAll('.row-check-pengguna:not(:disabled)')); }
+  function checked(){ return rows().filter(function(c){ return c.checked; }); }
+  function sync(){
+    var c=checked();
+    if(countEl) countEl.textContent=c.length;
+    if(btn) btn.disabled=c.length===0;
+    if(selectAll){
+      var r=rows();
+      selectAll.checked = r.length>0 && c.length===r.length;
+      selectAll.indeterminate = c.length>0 && c.length<r.length;
+    }
+  }
+  if(selectAll){ selectAll.addEventListener('change', function(){ rows().forEach(function(c){ c.checked=selectAll.checked; }); sync(); }); }
+  document.addEventListener('change', function(e){ if(e.target && e.target.classList && e.target.classList.contains('row-check-pengguna')) sync(); });
+  window.confirmBulkDeletePengguna=function(e){
+    var c=checked();
+    if(c.length===0){ e.preventDefault(); return false; }
+    if(!confirm('Hapus '+c.length+' akun pengguna terpilih? Tindakan ini tidak dapat dibatalkan.')){ e.preventDefault(); return false; }
+    if(idsWrap){ idsWrap.innerHTML=''; c.forEach(function(cb){ var i=document.createElement('input'); i.type='hidden'; i.name='ids[]'; i.value=cb.value; idsWrap.appendChild(i); }); }
+    return true;
+  };
+  sync();
+})();
+</script>
 @endsection
 
 @push('scripts')

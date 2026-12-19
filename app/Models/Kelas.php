@@ -18,8 +18,16 @@ class Kelas extends Model
         'tingkat_kelas',
         'tahun_ajaran',
         'tahun_ajaran_id',
+        'nominal',
         'status',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'nominal' => 'decimal:2',
+        ];
+    }
 
     public function siswa(): HasMany
     {
@@ -29,5 +37,10 @@ class Kelas extends Model
     public function tahunAjaran(): BelongsTo
     {
         return $this->belongsTo(TahunAjaran::class, 'tahun_ajaran_id');
+    }
+
+    public function riwayatKelas(): HasMany
+    {
+        return $this->hasMany(RiwayatKelas::class, 'kelas_tujuan_id');
     }
 }

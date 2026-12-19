@@ -164,6 +164,20 @@ class KontakController extends Controller
         return redirect()->route('admin.kontak-wa.index')->with('success', 'Pesan kontak berhasil dihapus.');
     }
 
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        $this->ensureAdmin($request);
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'distinct'],
+        ]);
+
+        $ids = collect($validated['ids'])->map(fn ($id) => (int) $id)->unique()->values();
+        $deleted = ContactMessage::whereIn('id', $ids)->delete();
+
+        return redirect()->route('admin.kontak-wa.index')->with('success', $deleted . ' pesan kontak berhasil dihapus.');
+    }
+
     private function ensureAdmin(Request $request): void
     {
         $user = $request->user();

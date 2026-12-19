@@ -25,7 +25,7 @@ class TunggakanExport implements FromCollection, WithHeadings, WithMapping, Shou
 
     public function headings(): array
     {
-        return ['No', 'Nama Siswa', 'NIS', 'Kelas', 'Tingkat', 'Tahun Ajaran', 'Bulan', 'Nominal (Rp)', 'Status'];
+        return ['No', 'Nama Siswa', 'NIS', 'Kelas', 'Tingkat', 'Tahun Ajaran', 'Periode', 'Nominal SPP (Rp)', 'Status'];
     }
 
     public function map($row): array
@@ -39,7 +39,7 @@ class TunggakanExport implements FromCollection, WithHeadings, WithMapping, Shou
             $row['kelas'] ?? '-',
             $row['tingkat'] ?? '-',
             $row['tahun_ajaran'] ?? '-',
-            ucfirst((string) ($row['bulan'] ?? '-')),
+            $row['periode'] ?? 'Tahunan',
             (float) ($row['nominal'] ?? 0),
             $row['status'] ?? '-',
         ];

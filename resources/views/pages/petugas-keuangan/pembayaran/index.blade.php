@@ -270,7 +270,7 @@
                     </label>
 
                     <input type="text"
-                           name="cari"
+                           name="cari" data-live-search="1" autocomplete="off"
                            value="{{ request('cari') }}"
                            placeholder="Nama siswa atau NIS..."
                            class="w-full border border-gray-200 rounded-lg

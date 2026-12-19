@@ -23,7 +23,7 @@
   @if(!empty($filters['q'])) <span>Pencarian: {{ $filters['q'] }}</span>@endif
 </div>
 @endif
-<table><thead><tr><th style="width:24px;">No</th><th>Nama Siswa</th><th>NIS</th><th>Kelas</th><th>Tingkat</th><th>Tahun Ajaran</th><th>Bulan</th><th>Nominal (Rp)</th><th>Status</th></tr></thead><tbody>
+<table><thead><tr><th style="width:24px;">No</th><th>Nama Siswa</th><th>NIS</th><th>Kelas</th><th>Tingkat</th><th>Tahun Ajaran</th><th>Periode</th><th>Nominal (Rp)</th><th>Status</th></tr></thead><tbody>
 @forelse($rows as $i => $row)
 <tr>
   <td>{{ $i+1 }}</td>
@@ -32,7 +32,7 @@
   <td>{{ $row['kelas'] ?? '-' }}</td>
   <td>{{ $row['tingkat'] ?? '-' }}</td>
   <td>{{ $row['tahun_ajaran'] ?? '-' }}</td>
-  <td>{{ ucfirst((string)($row['bulan'] ?? '-')) }}</td>
+  <td>{{ $row['periode'] ?? 'Tahunan' }}</td>
   <td class="text-right">Rp {{ number_format((float)($row['nominal'] ?? 0),0,',','.') }}</td>
   <td>{{ $row['status'] ?? '-' }}</td>
 </tr>

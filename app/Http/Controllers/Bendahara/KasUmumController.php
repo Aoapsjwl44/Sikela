@@ -48,8 +48,7 @@ class KasUmumController extends Controller
                     $query->where(function (QueryBuilder $query) use ($search) {
                         $query->where('siswa.nama_lengkap', 'like', "%{$search}%")
                             ->orWhere('siswa.NIS', 'like', "%{$search}%")
-                            ->orWhere('transaksi_spp.catatan', 'like', "%{$search}%")
-                            ->orWhere('transaksi_spp.bulan_saat_bayar', 'like', "%{$search}%");
+                            ->orWhere('transaksi_spp.catatan', 'like', "%{$search}%");
                     });
                 })
                 ->orderByDesc('transaksi_spp.tanggal_bayar')
@@ -61,7 +60,7 @@ class KasUmumController extends Controller
                 ->when($search !== '', function (Builder $query) use ($search) {
                     $query->where(function (Builder $query) use ($search) {
                         $query->where('keterangan', 'like', "%{$search}%")
-                            ->orWhere('kode_transaki', 'like', "%{$search}%");
+                            ->orWhere('kode_transaksi', 'like', "%{$search}%");
                     });
                 })
                 ->latest('tanggal_transaksi')
@@ -98,7 +97,7 @@ class KasUmumController extends Controller
             ->when($search !== '', function (Builder $query) use ($search) {
                 $query->where(function (Builder $query) use ($search) {
                     $query->where('keterangan', 'like', "%{$search}%")
-                        ->orWhere('kode_transaki', 'like', "%{$search}%");
+                        ->orWhere('kode_transaksi', 'like', "%{$search}%");
                 });
             })
             ->latest('tanggal_transaksi')
@@ -242,14 +241,16 @@ class KasUmumController extends Controller
         $tipe = $filters['tipe'] ?? null;
         $search = trim($filters['search'] ?? '');
 
+        $kodeColumn = \Illuminate\Support\Facades\Schema::hasColumn('kas_umum', 'kode_transaksi') ? 'kode_transaksi'
+            : (\Illuminate\Support\Facades\Schema::hasColumn('kas_umum', 'kode_transaki') ? 'kode_transaki' : 'id');
         $kasUmum = DB::table('kas_umum')
             ->selectRaw(
-                "'kas_umum' as sumber, id as sumber_id, kode_transaki, tipe_transaksi, nominal, tanggal_transaksi, keterangan, NULL as nama_siswa, NULL as nis_siswa, NULL as bulan_spp, NULL as metode_pembayaran"
+                "'kas_umum' as sumber, id as sumber_id, {$kodeColumn} as kode_transaksi, tipe_transaksi, nominal, tanggal_transaksi, keterangan, NULL as nama_siswa, NULL as nis_siswa, NULL as bulan_spp, NULL as metode_pembayaran"
             );
         $spp = DB::table('transaksi_spp')
             ->leftJoin('siswa', 'transaksi_spp.siswa_id', '=', 'siswa.id')
             ->selectRaw(
-                "'spp' as sumber, transaksi_spp.id as sumber_id, NULL as kode_transaki, 'pemasukan_spp' as tipe_transaksi, transaksi_spp.nominal_bayar as nominal, transaksi_spp.tanggal_bayar as tanggal_transaksi, transaksi_spp.catatan as keterangan, siswa.nama_lengkap as nama_siswa, siswa.NIS as nis_siswa, transaksi_spp.bulan_saat_bayar as bulan_spp, transaksi_spp.metode_pembayaran as metode_pembayaran"
+                "'spp' as sumber, transaksi_spp.id as sumber_id, NULL as kode_transaksi, 'pemasukan_spp' as tipe_transaksi, transaksi_spp.nominal_bayar as nominal, transaksi_spp.tanggal_bayar as tanggal_transaksi, transaksi_spp.catatan as keterangan, siswa.nama_lengkap as nama_siswa, siswa.NIS as nis_siswa, NULL as bulan_spp, transaksi_spp.metode_pembayaran as metode_pembayaran"
             );
         $query = DB::query()->fromSub($kasUmum->unionAll($spp), 'laporan');
 
@@ -271,7 +272,7 @@ class KasUmumController extends Controller
             $query->where(function ($q) use ($search) {
                 $like = '%' . $search . '%';
                 $q->where('keterangan', 'like', $like)
-                    ->orWhere('kode_transaki', 'like', $like)
+                    ->orWhere('kode_transaksi', 'like', $like)
                     ->orWhere('nama_siswa', 'like', $like)
                     ->orWhere('nis_siswa', 'like', $like)
                     ->orWhere('sumber_id', 'like', $like);
@@ -298,7 +299,7 @@ class KasUmumController extends Controller
         }
 
         KasUmum::create([
-            'kode_transaki' => $prefixKode . date('Ymd') . '-' . rand(100, 999),
+            'kode_transaksi' => $prefixKode . date('Ymd') . '-' . rand(100, 999),
             'bendahara_id' => Auth::id() ?? 1,
             'tipe_transaksi' => $tipe,
             'nominal' => $request->nominal,
@@ -354,4 +355,41 @@ class KasUmumController extends Controller
             9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
         ];
     }
+
+
+    public function bulkDeletePemasukan(Request $request)
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'distinct'],
+        ]);
+        $ids = collect($validated['ids'])->map(fn ($id) => (int) $id)->unique()->values();
+        $items = \App\Models\KasUmum::whereIn('id', $ids)->where('tipe_transaksi', 'pemasukan_non_spp')->get();
+        $deleted = 0;
+        foreach ($items as $trx) {
+            if ($trx->bukti_transaksi) { \Illuminate\Support\Facades\Storage::disk('public')->delete($trx->bukti_transaksi); }
+            $trx->delete();
+            $deleted++;
+        }
+        return redirect()->route('bendahara.transaksi.pemasukan')->with('success', $deleted . ' transaksi pemasukan berhasil dihapus.');
+    }
+
+    public function bulkDeletePengeluaran(Request $request)
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'distinct'],
+        ]);
+        $ids = collect($validated['ids'])->map(fn ($id) => (int) $id)->unique()->values();
+        $items = \App\Models\KasUmum::whereIn('id', $ids)->where('tipe_transaksi', 'pengeluaran')->get();
+        $deleted = 0;
+        foreach ($items as $trx) {
+            if ($trx->bukti_transaksi) { \Illuminate\Support\Facades\Storage::disk('public')->delete($trx->bukti_transaksi); }
+            $trx->delete();
+            $deleted++;
+        }
+        return redirect()->route('bendahara.transaksi.pengeluaran')->with('success', $deleted . ' transaksi pengeluaran berhasil dihapus.');
+    }
+
 }
+

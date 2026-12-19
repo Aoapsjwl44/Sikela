@@ -10,14 +10,34 @@ class TunggakanController extends Controller
 {
     public function index(Request $request)
     {
+        $q = trim((string) $request->query('q', ''));
+        $status = (string) $request->query('status', '');
+
         $tunggakans = TunggakanSiswa::with('jenisTagihan')
             ->when($request->filled('tingkat'), function ($query) use ($request) {
                 $query->where('tingkat', $request->string('tingkat'));
             })
+            ->when($status !== '' && in_array($status, ['Belum Lunas', 'Lunas'], true), function ($query) use ($status) {
+                $query->where('status_lunas', $status);
+            })
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where(function ($sub) use ($q) {
+                    $sub->where('nama_siswa', 'like', "%{$q}%")
+                        ->orWhere('nisn_siswa', 'like', "%{$q}%");
+                });
+            })
             ->latest()
-            ->get();
+            ->paginate(25)
+            ->withQueryString();
 
-        return view('pages.bendahara.tunggakan.index', compact('tunggakans'));
+        return view('pages.bendahara.tunggakan.index', [
+            'tunggakans' => $tunggakans,
+            'filters' => [
+                'q' => $q,
+                'tingkat' => (string) $request->query('tingkat', ''),
+                'status' => $status,
+            ],
+        ]);
     }
 
     public function update(Request $request, int $id)
@@ -42,5 +62,19 @@ class TunggakanController extends Controller
 
         return redirect()->route('bendahara.tunggakan.index')
             ->with('success', 'Data tunggakan berhasil dihapus.');
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'distinct'],
+        ]);
+
+        $ids = collect($validated['ids'])->map(fn ($id) => (int) $id)->unique()->values();
+        $deleted = TunggakanSiswa::whereIn('id', $ids)->delete();
+
+        return redirect()->route('bendahara.tunggakan.index')
+            ->with('success', $deleted . ' data tunggakan berhasil dihapus.');
     }
 }

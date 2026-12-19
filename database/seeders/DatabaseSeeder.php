@@ -9,69 +9,75 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Admin
-        User::updateOrCreate(
-            ['username' => 'admin'],
-            [
-                'name' => 'Administrator Sikela',
-                'email' => 'admin.sikela@gmail.com',
-                'role' => 'admin',
-                'status' => 'active',
-                'password' => 'admin sikela 123',
-            ]
-        );
+        $this->seedStaffAccounts();
 
-        // 2. Bendahara
-        User::updateOrCreate(
-            ['username' => 'bendahara'],
-            [
-                'name' => 'Bendahara Sikela',
-                'email' => 'bendahara.sikela@gmail.com',
-                'role' => 'bendahara',
-                'status' => 'active',
-                'password' => 'bendahara sikela 123',
-            ]
-        );
-
-        // 3. Petugas Keuangan 1
-        User::updateOrCreate(
-            ['username' => 'petugas_sikela1'],
-            [
-                'name' => 'Petugas Keuangan 1',
-                'email' => 'keuangan1.sikela@gmail.com',
-                'role' => 'petugas_keuangan',
-                'status' => 'active',
-                'password' => 'petugas 1 sikela 2026',
-            ]
-        );
-
-        // 4. Petugas Keuangan 2
-        User::updateOrCreate(
-            ['username' => 'petugas_sikela2'],
-            [
-                'name' => 'Petugas Keuangan 2',
-                'email' => 'keuangan2.sikela@gmail.com',
-                'role' => 'petugas_keuangan',
-                'status' => 'active',
-                'password' => 'petugas 2 sikela 2026',
-            ]
-        );
-
-        // 5. Siswa (username = NISN, password = tahun-bulan-tanggal)
-        User::updateOrCreate(
-            ['username' => '0081234567'],
-            [
-                'name' => 'Siswa Contoh',
-                'email' => 'siswa0081234567@gmail.com',
-                'role' => 'siswa',
-                'status' => 'active',
-                'password' => '2008-05-17',
-            ]
-        );
-
-        // Panggil seeder pengetahuan chatbot
         $this->call([
+            SiswaAccountSeeder::class, // akun siswa (username = NISN, password = YYYY-MM-DD tanggal lahir)
+            MasterDataSeeder::class,
+            SiswaSeeder::class,
+            TagihanDanTransaksiSeeder::class,
+            KontenPublikSeeder::class,
             ChatbotKnowledgeSeeder::class,
         ]);
+    }
+
+    private function seedStaffAccounts(): void
+    {
+        foreach ($this->staffAccounts() as $account) {
+            User::updateOrCreate(
+                ['username' => $account['username']],
+                [
+                    'name' => $account['name'],
+                    'email' => $account['email'],
+                    'role' => $account['role'],
+                    'status' => 'aktif',
+                    'password' => $account['password'], // cast 'hashed' di model User
+                ]
+            );
+        }
+    }
+
+    /**
+     * @return array<int, array{name:string,username:string,email:string,role:string,password:string}>
+     */
+    private function staffAccounts(): array
+    {
+        return [
+            [
+                'name' => 'Rina Marlina, S.E.',
+                'username' => 'admin',
+                'email' => 'rina.marlina.sikela@gmail.com',
+                'role' => 'admin',
+                'password' => 'admin sikela 123',
+            ],
+            [
+                'name' => 'Dedi Hermawan, A.Md.',
+                'username' => 'bendahara',
+                'email' => 'dedi.hermawan.sikela@gmail.com',
+                'role' => 'bendahara',
+                'password' => 'bendahara sikela 123',
+            ],
+            [
+                'name' => 'Sari Puspita, S.Ak.',
+                'username' => 'petugas_sikela1',
+                'email' => 'sari.puspita.sikela@gmail.com',
+                'role' => 'petugas_keuangan',
+                'password' => 'petugas 1 sikela 2026',
+            ],
+            [
+                'name' => 'Agus Firmansyah, S.E.',
+                'username' => 'petugas_sikela2',
+                'email' => 'agus.firmansyah.sikela@gmail.com',
+                'role' => 'petugas_keuangan',
+                'password' => 'petugas 2 sikela 2026',
+            ],
+            [
+                'name' => 'Nia Kurniasih, A.Md.',
+                'username' => 'petugas_sikela3',
+                'email' => 'nia.kurniasih.sikela@gmail.com',
+                'role' => 'petugas_keuangan',
+                'password' => 'petugas 3 sikela 2026',
+            ],
+        ];
     }
 }

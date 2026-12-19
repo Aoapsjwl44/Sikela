@@ -50,10 +50,24 @@
     </form>
 
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        @if($jenis !== 'spp')
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 bg-slate-50/40">
+            <p class="font-body text-[12px] text-light-outline"><span id="pemasukan-selected-count">0</span> data dipilih</p>
+            <form id="form-bulk-delete-pemasukan" method="POST" action="{{ route('bendahara.transaksi.pemasukan.bulk-destroy') }}" onsubmit="return confirmBulkDeletePemasukan(event)">
+                @csrf
+                @method('DELETE')
+                <div id="pemasukan-bulk-ids"></div>
+                <button type="submit" id="btn-bulk-delete-pemasukan" disabled class="inline-flex items-center gap-2 rounded-md border border-red-200 bg-white px-3 py-2 text-xs font-medium text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50">Hapus Terpilih</button>
+            </form>
+        </div>
+        @endif
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-sm">
                 <thead>
                     <tr class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
+                        @if($jenis !== 'spp')
+                            <th class="py-3 px-4 w-10"><input type="checkbox" id="select-all-pemasukan" class="h-4 w-4 rounded border-slate-300 text-emerald-700"></th>
+                        @endif
                         <th class="py-3 px-4">Kode Transaksi</th>
                         <th class="py-3 px-4">Tanggal</th>
                         <th class="py-3 px-4">{{ $jenis === 'spp' ? 'Siswa' : 'Keterangan / Sumber' }}</th>
@@ -76,12 +90,13 @@
                                     <p class="text-slate-500">NIS: {{ $item->nis_siswa }}</p>
                                 </td>
                                 <td class="py-3 px-4 text-xs text-slate-600">
-                                    <p class="capitalize">{{ $item->bulan_saat_bayar }} {{ $item->tahun_ajaran ? '· ' . $item->tahun_ajaran : '' }}</p>
+                                    <p class="capitalize">{{ $item->tahun_ajaran ? "Tahun Ajaran " . $item->tahun_ajaran : "SPP Tahunan" }}</p>
                                     @if($item->catatan)<p class="text-slate-400">{{ $item->catatan }}</p>@endif
                                 </td>
                                 <td class="py-3 px-4 font-bold text-emerald-700">+ Rp {{ number_format($item->nominal_bayar, 0, ',', '.') }}</td>
                                 <td class="py-3 px-4 text-center text-xs capitalize text-slate-600">{{ $item->metode_pembayaran }}</td>
                             @else
+                                <td class="py-3 px-4"><input type="checkbox" name="ids[]" value="{{ $item->id }}" class="row-check-pemasukan h-4 w-4 rounded border-slate-300 text-emerald-700"></td>
                                 <td class="py-3 px-4 font-mono text-xs font-bold text-emerald-900">{{ $item->kode_transaki }}</td>
                                 <td class="py-3 px-4 text-xs text-slate-600">{{ \Carbon\Carbon::parse($item->tanggal_transaksi)->format('d M Y') }}</td>
                                 <td class="py-3 px-4 text-xs text-slate-600">{{ $item->keterangan ?: '-' }}</td>
@@ -105,7 +120,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ $jenis === 'spp' ? 6 : 6 }}" class="py-8 text-center text-xs text-slate-400">Tidak ada data pemasukan untuk filter ini.</td>
+                            <td colspan="{{ $jenis === 'spp' ? 6 : 8 }}" class="py-8 text-center text-xs text-slate-400">Tidak ada data pemasukan untuk filter ini.</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -169,5 +184,29 @@
         document.getElementById('editPemasukanKeterangan').value = item.keterangan || '';
         toggleModal('modalEditPemasukan');
     }
+
+    function getPemasukanRows(){ return Array.from(document.querySelectorAll('.row-check-pemasukan')); }
+    function syncPemasukanBulk(){
+        const rows=getPemasukanRows(); const checked=rows.filter(c=>c.checked);
+        const btn=document.getElementById('btn-bulk-delete-pemasukan'); const count=document.getElementById('pemasukan-selected-count'); const all=document.getElementById('select-all-pemasukan');
+        if(btn) btn.disabled=checked.length===0;
+        if(count) count.textContent=String(checked.length);
+        if(all){ all.checked=rows.length>0 && checked.length===rows.length; all.indeterminate=checked.length>0 && checked.length<rows.length; }
+    }
+    function confirmBulkDeletePemasukan(e){
+        const checked=getPemasukanRows().filter(c=>c.checked);
+        if(!checked.length){ e.preventDefault(); return false; }
+        if(!window.confirm(`Hapus ${checked.length} pemasukan terpilih? Tindakan ini tidak dapat dibatalkan.`)){ e.preventDefault(); return false; }
+        const box=document.getElementById('pemasukan-bulk-ids'); box.innerHTML='';
+        checked.forEach(c=>{ const i=document.createElement('input'); i.type='hidden'; i.name='ids[]'; i.value=c.value; box.appendChild(i); });
+        return true;
+    }
+    document.addEventListener('DOMContentLoaded', function(){
+        const all=document.getElementById('select-all-pemasukan');
+        if(all) all.addEventListener('change', function(){ getPemasukanRows().forEach(c=>{ c.checked=all.checked; }); syncPemasukanBulk(); });
+        document.querySelectorAll('.row-check-pemasukan').forEach(c=> c.addEventListener('change', syncPemasukanBulk));
+        syncPemasukanBulk();
+    });
 </script>
 @endsection
+

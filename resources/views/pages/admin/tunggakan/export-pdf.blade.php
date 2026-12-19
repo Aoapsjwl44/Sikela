@@ -16,14 +16,15 @@
   .footer{ margin-top:14px; font-size:8px; color:#6b7280; text-align:right; }
 </style>
 </head><body>
-<h1>Data Tunggakan SPP</h1>
+<h1>Data Tunggakan SPP Tahunan</h1>
 <p class="meta">SIKELA &bull; Dicetak pada {{ $generatedAt->format('d/m/Y H:i') }}</p>
-@if(!empty(array_filter($filters ?? [])))
+@if(!empty(array_filter($filters ?? [], fn($v) => $v !== null && $v !== '')))
 <div class="filters"><strong>Filter:</strong>
   @if(!empty($filters['q'])) <span>Pencarian: {{ $filters['q'] }}</span>@endif
+  @if(!empty($filters['status'])) <span>Status: {{ $filters['status'] === 'belum_lunas' ? 'Belum lunas' : ucfirst($filters['status']) }}</span>@endif
 </div>
 @endif
-<table><thead><tr><th style="width:28px;">No</th><th>Nama Siswa</th><th>NIS</th><th>Kelas</th><th>Tingkat</th><th>Tahun Ajaran</th><th>Bulan</th><th>Nominal (Rp)</th><th>Status</th></tr></thead><tbody>
+<table><thead><tr><th style="width:28px;">No</th><th>Nama Siswa</th><th>NIS</th><th>Kelas</th><th>Tingkat</th><th>Tahun Ajaran</th><th>Periode</th><th>Nominal (Rp)</th><th>Status</th></tr></thead><tbody>
 @forelse($rows as $i => $row)
 <tr>
   <td>{{ $i+1 }}</td>
@@ -32,7 +33,7 @@
   <td>{{ $row['kelas'] ?? '-' }}</td>
   <td>{{ $row['tingkat'] ?? '-' }}</td>
   <td>{{ $row['tahun_ajaran'] ?? '-' }}</td>
-  <td>{{ ucfirst((string)($row['bulan'] ?? '-')) }}</td>
+  <td>{{ $row['periode'] ?? 'Tahunan' }}</td>
   <td class="text-right">Rp {{ number_format((float)($row['nominal'] ?? 0), 0, ',', '.') }}</td>
   <td>{{ $row['status'] ?? '-' }}</td>
 </tr>

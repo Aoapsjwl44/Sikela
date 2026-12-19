@@ -31,7 +31,7 @@
             <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
                     <label class="block font-label text-[12px] text-slate-700">Nama Situs</label>
-                    <input type="text" name="site_name" value="{{ old('site_name', $settings['site_name']) }}" required maxlength="100" placeholder="Contoh: SIKELA" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                    <input type="text" name="site_name" value="{{ old('site_name', $settings['site_name']) }}" maxlength="100" placeholder="Contoh: SIKELA" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
                 </div>
                 <div>
                     <label class="block font-label text-[12px] text-slate-700">Tagline</label>
@@ -39,11 +39,11 @@
                 </div>
                 <div class="md:col-span-2">
                     <label class="block font-label text-[12px] text-slate-700">Judul Hero</label>
-                    <input type="text" name="hero_title" value="{{ old('hero_title', $settings['hero_title']) }}" required maxlength="180" placeholder="Contoh: Belajar Nyaman, Tumbuh Berprestasi" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                    <input type="text" name="hero_title" value="{{ old('hero_title', $settings['hero_title']) }}" maxlength="180" placeholder="Contoh: Belajar Nyaman, Tumbuh Berprestasi" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
                 </div>
                 <div class="md:col-span-2">
                     <label class="block font-label text-[12px] text-slate-700">Deskripsi Hero</label>
-                    <textarea name="hero_description" rows="3" required maxlength="1000" placeholder="Tulis deskripsi singkat yang tampil di bagian utama landing page..." class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">{{ old('hero_description', $settings['hero_description']) }}</textarea>
+                    <textarea name="hero_description" rows="3" maxlength="1000" placeholder="Tulis deskripsi singkat yang tampil di bagian utama landing page..." class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">{{ old('hero_description', $settings['hero_description']) }}</textarea>
                 </div>
                 <div>
                     <label class="block font-label text-[12px] text-slate-700">Label Tombol Utama</label>

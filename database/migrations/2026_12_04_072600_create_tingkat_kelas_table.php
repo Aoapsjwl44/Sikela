@@ -14,9 +14,6 @@ return new class extends Migration
         Schema::create('tingkat_kelas', function (Blueprint $table) {
             $table->id();
             $table->string('nama_tingkat');
-            $table->enum('jurusan', ['PPLG', 'TJKT','MPLB','AKL','DKV','OTOMOTIF',]);
-            $table->decimal('nominal_spp',12, 2);
-            
             $table->timestamps();
         });
     }

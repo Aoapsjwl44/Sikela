@@ -1,93 +1,199 @@
-@extends('layouts.admin.admin')
-
-@section('title', 'Jenis Pembayaran & Tarif - SIKELA')
-
-@section('content')
-<div class="space-y-4 pb-4">
-    <div class="flex flex-wrap items-start justify-between gap-4">
-        <div>
-            <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 font-label text-[11px] text-light-outline">
-                <a href="{{ route('admin.dashboard') }}" class="hover:text-light-primary">Dashboard</a>
-                <span>/</span><span>Monitoring Keuangan</span><span>/</span><span class="text-light-primary">Jenis Pembayaran &amp; Tarif</span>
-            </nav>
-            <h2 class="mt-1 font-headline text-[20px] font-semibold leading-7 tracking-tight text-light-on-surface">Jenis Pembayaran &amp; Tarif</h2>
-            <p class="mt-1 font-body text-[12px] text-light-outline">Referensi tarif SPP per tingkat kelas yang digunakan sebagai dasar pemantauan tunggakan dan pembayaran.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-            <a href="{{ route('admin.jenis-pembayaran.export.excel') }}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 shadow-sm transition hover:bg-slate-50">
-                <svg class="h-4 w-4 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M7.5 12L12 16.5m0 0L16.5 12M12 16.5V3"/></svg>
-                <span>Export Excel</span>
-            </a>
-            <a href="{{ route('admin.jenis-pembayaran.export.pdf') }}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 shadow-sm transition hover:bg-slate-50">
-                <svg class="h-4 w-4 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
-                <span>Export PDF</span>
-            </a>
-        </div>
-    </div>
-
-    <section class="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <article class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm shadow-slate-200/40">
-            <p class="font-label text-[12px] text-light-outline">Jenis Pembayaran Aktif</p>
-            <p class="mt-2 font-headline text-[22px] font-semibold leading-7 tracking-tight text-light-on-surface tabular-nums">1</p>
-            <p class="mt-1.5 font-body text-[12px] text-light-outline">SPP bulanan per tingkat (sesuai skema transaksi saat ini).</p>
-        </article>
-        <article class="rounded-lg border border-emerald-200/70 bg-emerald-50/40 p-4 shadow-sm shadow-emerald-100/40">
-            <p class="font-label text-[12px] text-emerald-800/80">Tingkat Kelas Terdaftar</p>
-            <p class="mt-2 font-headline text-[22px] font-semibold leading-7 tracking-tight text-emerald-950 tabular-nums">{{ $tingkatKelas->count() }}</p>
-            <p class="mt-1.5 font-body text-[12px] text-emerald-800/70">Tingkat yang memiliki acuan nominal SPP.</p>
-        </article>
-        <article class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm shadow-slate-200/40">
-            <p class="font-label text-[12px] text-light-outline">Total Siswa (per tingkat)</p>
-            <p class="mt-2 font-headline text-[22px] font-semibold leading-7 tracking-tight text-light-on-surface tabular-nums">{{ $totalSiswaAktif }}</p>
-            <p class="mt-1.5 font-body text-[12px] text-light-outline">Akumulasi relasi siswa pada data tingkat.</p>
-        </article>
-    </section>
-
-    <section class="rounded-lg border border-light-outline-variant bg-white shadow-sm shadow-slate-200/40">
-        <div class="border-b border-light-outline-variant px-4 py-3">
-            <h3 class="font-headline text-[18px] font-semibold text-light-on-surface">Tarif SPP per Tingkat</h3>
-            <p class="mt-0.5 font-body text-[12px] text-light-outline">Nominal ini menjadi acuan perhitungan tunggakan pada modul monitoring.</p>
-        </div>
-        <div class="overflow-x-auto">
-            <table class="w-full min-w-[720px] border-collapse text-left">
-                <thead>
-                    <tr class="border-b border-light-outline-variant bg-slate-50/80 font-label text-[11px] uppercase tracking-[0.06em] text-light-outline">
-                        <th class="px-3 py-2.5">Tingkat</th>
-                        <th class="px-3 py-2.5">Jenis Pembayaran</th>
-                        <th class="px-3 py-2.5 text-right">Nominal SPP</th>
-                        <th class="px-3 py-2.5 text-right">Jumlah Siswa</th>
-                        <th class="px-3 py-2.5">Keterangan</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-light-outline-variant font-body text-[12px]">
-                    @forelse($tingkatKelas as $t)
-                    <tr class="hover:bg-slate-50/70">
-                        <td class="px-4 py-3 font-medium text-light-on-surface">{{ $t->nama_tingkat }}</td>
-                        <td class="px-4 py-3 text-light-on-surface">SPP Bulanan</td>
-                        <td class="px-4 py-3 text-right font-mono text-[12px] tabular-nums text-light-on-surface">Rp {{ number_format((float) $t->nominal_spp, 0, ',', '.') }}</td>
-                        <td class="px-4 py-3 text-right tabular-nums text-light-outline">{{ $t->siswa_count }}</td>
-                        <td class="px-4 py-3 text-light-outline">Tarif dasar per bulan untuk tingkat {{ $t->nama_tingkat }}.</td>
-                    </tr>
-                    @empty
-                    <tr>
-                        <td colspan="5" class="px-4 py-10 text-center">
-                            <p class="font-label text-[13px] text-light-on-surface">Belum ada data tingkat kelas.</p>
-                            <p class="mt-1 font-body text-[12px] text-light-outline">Tambahkan data tingkat kelas agar tarif SPP dapat dipantau.</p>
-                        </td>
-                    </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-    </section>
-
-    <section class="rounded-xl border border-slate-200 bg-slate-50/70 p-5">
-        <h3 class="font-label text-[13px] text-light-on-surface">Catatan cakupan</h3>
-        <ul class="mt-2 space-y-1 font-body text-[12px] text-light-outline">
-            <li>• Modul monitoring saat ini berfokus pada transaksi SPP yang sudah tercatat di sistem.</li>
-            <li>• Status pembayaran yang dipantau: <span class="font-medium text-slate-700">lunas</span>, <span class="font-medium text-slate-700">menunggu_verifikasi</span>, dan <span class="font-medium text-slate-700">ditolak</span> (jika ada).</li>
-            <li>• Untuk menambah jenis pembayaran lain (non-SPP), diperlukan skema kategori/transaksi tambahan.</li>
-        </ul>
-    </section>
-</div>
-@endsection
+@extends('layouts.admin.admin')
+
+@section('title', 'Jenis Pembayaran & Tarif - SIKELA')
+
+@section('content')
+<div class="space-y-4 pb-4">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+            <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 font-label text-[11px] text-light-outline">
+                <a href="{{ route('admin.dashboard') }}" class="hover:text-light-primary">Dashboard</a>
+                <span>/</span><span>Monitoring Keuangan</span><span>/</span><span class="text-light-primary">Jenis Pembayaran &amp; Tarif</span>
+            </nav>
+            <h2 class="mt-1 font-headline text-[20px] font-semibold leading-7 tracking-tight text-light-on-surface">Jenis Pembayaran &amp; Tarif</h2>
+            <p class="mt-1 font-body text-[12px] text-light-outline">Referensi tarif SPP tahunan per kelas. Nominal tarif dikelola per kelas dan menjadi acuan tunggakan/pembayaran.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            @php $taQuery = array_filter(['tahun_ajaran_id' => $selectedTahunAjaranId ?? null], fn($v) => $v !== null && $v !== ''); @endphp
+            <form method="GET" action="{{ route('admin.jenis-pembayaran.index') }}" class="flex items-center gap-2" style="margin:0;">
+                <label class="sr-only" for="jenis-ta">Tahun Ajaran</label>
+                <select id="jenis-ta" name="tahun_ajaran_id" onchange="this.form.submit()" class="rounded-lg border border-slate-300 bg-white py-2 pl-3 pr-8 font-body text-[12px] text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                    @foreach(($tahunAjarans ?? collect()) as $ta)
+                        <option value="{{ $ta->id }}" @selected((string) ($selectedTahunAjaranId ?? '') === (string) $ta->id)>{{ $ta->tahun }}{{ $ta->is_active ? ' (Aktif)' : '' }}</option>
+                    @endforeach
+                </select>
+            </form>
+            <a href="{{ route('admin.jenis-pembayaran.export.excel', $taQuery) }}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 shadow-sm transition hover:bg-slate-50">
+                <svg class="h-4 w-4 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M7.5 12L12 16.5m0 0L16.5 12M12 16.5V3"/></svg>
+                <span>Export Excel</span>
+            </a>
+            <a href="{{ route('admin.jenis-pembayaran.export.pdf', $taQuery) }}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 shadow-sm transition hover:bg-slate-50">
+                <svg class="h-4 w-4 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
+                <span>Export PDF</span>
+            </a>
+        </div>
+    </div>
+
+    <section class="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <article class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm shadow-slate-200/40">
+            <p class="font-label text-[12px] text-light-outline">Jenis Pembayaran Aktif</p>
+            <p class="mt-2 font-headline text-[22px] font-semibold leading-7 tracking-tight text-light-on-surface tabular-nums">{{ $jenisTagihanAktif->count() }}</p>
+            <p class="mt-1.5 font-body text-[12px] text-light-outline">Diambil dari master jenis tagihan yang aktif.</p>
+        </article>
+        <article class="rounded-lg border border-emerald-200/70 bg-emerald-50/40 p-4 shadow-sm shadow-emerald-100/40">
+            <p class="font-label text-[12px] text-emerald-800/80">Kelas Terdaftar</p>
+            <p class="mt-2 font-headline text-[22px] font-semibold leading-7 tracking-tight text-emerald-950 tabular-nums">{{ $kelasRows->count() }}</p>
+            <p class="mt-1.5 font-body text-[12px] text-emerald-800/70">Kelas dengan acuan tarif SPP per tahun ajaran.</p>
+        </article>
+        <article class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm shadow-slate-200/40">
+            <p class="font-label text-[12px] text-light-outline">Total Siswa Aktif</p>
+            <p class="mt-2 font-headline text-[22px] font-semibold leading-7 tracking-tight text-light-on-surface tabular-nums">{{ $totalSiswaAktif }}</p>
+            <p class="mt-1.5 font-body text-[12px] text-light-outline">Akumulasi siswa aktif pada kelas terpilih.</p>
+        </article>
+    </section>
+
+    <section class="rounded-lg border border-light-outline-variant bg-white shadow-sm shadow-slate-200/40">
+        <div class="border-b border-light-outline-variant px-4 py-3">
+            <h3 class="font-headline text-[18px] font-semibold text-light-on-surface">Tarif SPP per Kelas</h3>
+            <p class="mt-0.5 font-body text-[12px] text-light-outline">Nominal SPP tahunan per kelas. Nominal disimpan pada data kelas dan menjadi acuan tunggakan/pembayaran.</p>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[860px] border-collapse text-left">
+                <thead>
+                    <tr class="border-b border-light-outline-variant bg-slate-50/80 font-label text-[11px] uppercase tracking-[0.06em] text-light-outline">
+                        <th class="px-3 py-2.5">Kelas</th>
+                        <th class="px-3 py-2.5">Tingkat</th>
+                        <th class="px-3 py-2.5">Tahun Ajaran</th>
+                        <th class="px-3 py-2.5">Jenis Pembayaran</th>
+                        <th class="px-3 py-2.5 text-right">Nominal SPP (Tahunan)</th>
+                        <th class="px-3 py-2.5 text-right">Siswa Aktif</th>
+                        <th class="px-3 py-2.5 text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant font-body text-[12px]">
+                    @forelse($kelasRows as $k)
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="px-4 py-3 font-medium text-light-on-surface">{{ $k->nama_kelas }}</td>
+                        <td class="px-4 py-3 text-light-outline"><span class="inline-flex rounded-md bg-slate-100 px-2.5 py-1 font-label text-[11px] text-slate-700 ring-1 ring-slate-200">{{ $k->tingkat_kelas }}</span></td>
+                        <td class="px-4 py-3 text-light-outline">{{ $k->tahunAjaran->tahun ?? ($k->tahun_ajaran ?? '-') }}</td>
+                        <td class="px-4 py-3 text-light-on-surface">SPP Tahunan</td>
+                        <td class="px-4 py-3 text-right font-mono text-[12px] tabular-nums text-light-on-surface">Rp {{ number_format((float) ($k->nominal ?? 0), 0, ',', '.') }}</td>
+                        <td class="px-4 py-3 text-right tabular-nums text-light-outline">{{ (int) ($k->siswa_aktif_count ?? 0) }}</td>
+                        <td class="px-4 py-3">
+                            <div class="flex justify-end">
+                                <button type="button" onclick='openTarifModal({!! json_encode(["id"=>$k->id,"nama_kelas"=>$k->nama_kelas,"tingkat_kelas"=>$k->tingkat_kelas,"nominal"=>(float)($k->nominal ?? 0)]) !!})'
+                                    class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700" title="Atur Nominal">
+                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" /></svg>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="7" class="px-4 py-10 text-center">
+                            <p class="font-label text-[13px] text-light-on-surface">Belum ada data kelas.</p>
+                            <p class="mt-1 font-body text-[12px] text-light-outline">Tambahkan data kelas terlebih dahulu agar tarif SPP per kelas dapat dikelola.</p>
+                        </td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="rounded-lg border border-light-outline-variant bg-white shadow-sm shadow-slate-200/40">
+        <div class="border-b border-light-outline-variant px-4 py-3">
+            <h3 class="font-headline text-[18px] font-semibold text-light-on-surface">Daftar Jenis Tagihan Aktif</h3>
+            <p class="mt-0.5 font-body text-[12px] text-light-outline">Jenis pembayaran/tagihan yang aktif di sistem (sesuai master jenis tagihan).</p>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[720px] border-collapse text-left">
+                <thead>
+                    <tr class="border-b border-light-outline-variant bg-slate-50/80 font-label text-[11px] uppercase tracking-[0.06em] text-light-outline">
+                        <th class="px-3 py-2.5">Jenis Pembayaran</th>
+                        <th class="px-3 py-2.5">Periode</th>
+                        <th class="px-3 py-2.5">Target Sasaran</th>
+                        <th class="px-3 py-2.5 text-right">Nominal Acuan</th>
+                        <th class="px-3 py-2.5">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant font-body text-[12px]">
+                    @forelse($jenisTagihanAktif as $j)
+                    @php
+                        $periodeLabel = match($j->periode) {
+                            'bulanan' => 'Bulanan',
+                            'tahunan' => 'Tahunan',
+                            'sekali_bayar' => 'Sekali bayar',
+                            'berulang' => 'Berulang',
+                            default => ucfirst((string) $j->periode),
+                        };
+                    @endphp
+                    <tr class="hover:bg-slate-50/70">
+                        <td class="px-4 py-3 font-medium text-light-on-surface">{{ $j->nama_tagihan }}</td>
+                        <td class="px-4 py-3 text-light-outline">{{ $periodeLabel }}</td>
+                        <td class="px-4 py-3 text-light-outline">{{ $j->target_sasaran ?: 'Semua Kelas' }}</td>
+                        <td class="px-4 py-3 text-right font-mono text-[12px] tabular-nums text-light-on-surface">Rp {{ number_format((float) $j->nominal, 0, ',', '.') }}</td>
+                        <td class="px-4 py-3"><span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 font-label text-[11px] text-emerald-700 ring-1 ring-emerald-200"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Aktif</span></td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="5" class="px-4 py-8 text-center font-body text-[12px] text-light-outline">Belum ada jenis tagihan aktif.</td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<div id="modal-tarif" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]">
+    <div class="w-full max-w-md rounded-lg border border-slate-200 bg-white p-4 shadow-xl shadow-slate-900/10">
+        <div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
+            <div>
+                <p class="font-label text-[11px] uppercase tracking-[0.08em] text-emerald-700">Tarif SPP Per Kelas</p>
+                <h3 id="modal-tarif-title" class="mt-1 font-headline text-[16px] font-semibold text-light-on-surface">Atur Nominal SPP</h3>
+                <p class="mt-1 font-body text-[12px] text-light-outline">Nominal ini disimpan ke data kelas dan dipakai sebagai acuan SPP tahunan.</p>
+            </div>
+            <button type="button" onclick="closeTarifModal()" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-700">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+        </div>
+        <form id="form-tarif" method="POST" action="#" class="mt-4 space-y-4">
+            @csrf
+            @method('PUT')
+            <input type="hidden" name="tahun_ajaran_id" value="{{ $selectedTahunAjaranId }}">
+            <div>
+                <label for="tarif-nominal" class="block font-label text-[12px] text-slate-700">Nominal SPP Tahunan (Rp) <span class="text-red-500">*</span></label>
+                <input type="number" min="0" step="1" name="nominal" id="tarif-nominal" required class="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15" placeholder="Contoh: 3000000">
+            </div>
+            <div class="flex justify-end gap-2 border-t border-slate-200 pt-4">
+                <button type="button" onclick="closeTarifModal()" class="rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 hover:bg-slate-50">Batal</button>
+                <button type="submit" class="rounded-lg bg-emerald-700 px-3 py-2 font-label text-[12px] text-white shadow-sm shadow-emerald-900/10 hover:bg-emerald-800">Simpan Nominal</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openTarifModal(kelas) {
+    const modal = document.getElementById('modal-tarif');
+    const form = document.getElementById('form-tarif');
+    const title = document.getElementById('modal-tarif-title');
+    const nominal = document.getElementById('tarif-nominal');
+    form.action = "{{ url('/admin/jenis-pembayaran/kelas') }}/" + kelas.id + "/nominal";
+    title.textContent = 'Atur Nominal - ' + (kelas.nama_kelas || '-') + ' (' + (kelas.tingkat_kelas || '-') + ')';
+    nominal.value = Number(kelas.nominal || 0);
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+}
+function closeTarifModal() {
+    const modal = document.getElementById('modal-tarif');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+}
+document.addEventListener('DOMContentLoaded', function () {
+    const modal = document.getElementById('modal-tarif');
+    if (modal) modal.addEventListener('click', function (e) { if (e.target === modal) closeTarifModal(); });
+});
+</script>
+@endsection

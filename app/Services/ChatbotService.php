@@ -204,7 +204,7 @@ class ChatbotService
                 $tgl = optional($t->tanggal_bayar)->format('d M Y') ?? '-';
                 $nominal = 'Rp ' . number_format((float) $t->nominal_bayar, 0, ',', '.');
                 $status = $t->status ?? 'lunas';
-                $bulan = $t->bulan_saat_bayar ?? '-';
+                $bulan = $t->tahunAjaran?->tahun ?? '-';
                 return "- {$bulan} ({$tgl}): {$nominal} [{$status}]";
             })->implode("\n");
             return ['reply' => "Riwayat pembayaran terakhir Anda:\n{$lines}", 'status' => 'answered', 'handoff' => false];
@@ -218,41 +218,25 @@ class ChatbotService
             $tgl = optional($last->tanggal_bayar)->format('d M Y H:i') ?? '-';
             $nominal = 'Rp ' . number_format((float) $last->nominal_bayar, 0, ',', '.');
             $status = $last->status ?? 'lunas';
-            $bulan = $last->bulan_saat_bayar ?? '-';
+            $bulan = $last->tahunAjaran?->tahun ?? '-';
             return ['reply' => "Status pembayaran terakhir Anda: {$status} untuk bulan {$bulan}, nominal {$nominal}, tanggal {$tgl}.", 'status' => 'answered', 'handoff' => false];
         }
 
-        // Tagihan / tunggakan
-        $bulanList = ['januari','februari','maret','april','mei','juni','juli','agustus','september','oktober','november','desember'];
-        $currentMonth = $bulanList[now()->month - 1] ?? null;
-        $nominalSpp = (float) ($siswa->tingkat->nominal_spp ?? 0);
-        $paidMonths = TransaksiSpp::where('siswa_id', $siswa->id)
-            ->whereIn('status', ['lunas', 'menunggu_verifikasi'])
-            ->pluck('bulan_saat_bayar')
-            ->map(fn ($b) => strtolower((string) $b))
-            ->unique()
-            ->values()
-            ->all();
-        $unpaid = array_values(array_filter($bulanList, fn ($b) => !in_array($b, $paidMonths, true)));
-
-        if ($currentMonth) {
-            $currentPaid = in_array($currentMonth, $paidMonths, true);
-            $currentText = $currentPaid
-                ? "Untuk bulan ini ({$currentMonth}), sudah ada transaksi tercatat (lunas/menunggu verifikasi)."
-                : "Untuk bulan ini ({$currentMonth}), belum ada transaksi lunas/menunggu verifikasi yang tercatat.";
-        } else {
-            $currentText = 'Bulan berjalan tidak dapat ditentukan.';
+        // Tagihan / tunggakan (SPP tahunan)
+        $tahunAjaranAktif = \App\Models\TahunAjaran::where('is_active', true)->first();
+        $nominalSpp = (float) ($siswa->kelas?->nominal ?? 0);
+        $paidQuery = TransaksiSpp::where('siswa_id', $siswa->id)->whereIn('status', ['lunas', 'menunggu_verifikasi']);
+        if ($tahunAjaranAktif) {
+            $paidQuery->where('tahun_ajaran_id', $tahunAjaranAktif->id);
         }
-
-        if (count($unpaid) === 0) {
-            return ['reply' => $currentText . ' Tidak ada indikasi tunggakan bulanan berdasarkan data transaksi yang tercatat.', 'status' => 'answered', 'handoff' => false];
+        $sudahBayar = $paidQuery->exists();
+        $tahunLabel = $tahunAjaranAktif?->tahun ?? '-';
+        if ($sudahBayar) {
+            return ['reply' => "SPP tahunan untuk tahun ajaran {$tahunLabel} sudah tercatat lunas/menunggu verifikasi.", 'status' => 'answered', 'handoff' => false];
         }
-
-        $show = array_slice($unpaid, 0, 6);
-        $lebih = count($unpaid) > 6 ? ' (dan ' . (count($unpaid) - 6) . ' bulan lainnya)' : '';
-        $nominalText = $nominalSpp > 0 ? ' Nominal acuan SPP: Rp ' . number_format($nominalSpp, 0, ',', '.') . ' per bulan.' : ' Nominal acuan SPP belum tersedia pada data tingkat kelas.';
+        $nominalText = $nominalSpp > 0 ? ' Nominal SPP tahunan: Rp ' . number_format($nominalSpp, 0, ',', '.') . '.' : ' Nominal SPP kelas belum diatur.';
         return [
-            'reply' => $currentText . " Indikasi bulan belum tercatat lunas: " . implode(', ', $show) . $lebih . '.' . $nominalText,
+            'reply' => "Untuk tahun ajaran {$tahunLabel}, belum ada transaksi SPP tahunan yang tercatat lunas/menunggu verifikasi." . $nominalText,
             'status' => 'answered',
             'handoff' => false,
         ];

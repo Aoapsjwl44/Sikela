@@ -20,7 +20,7 @@ class LaporanController extends Controller
 
     public function keuangan(Request $request)
     {
-        $filters = $request->only(['q']);
+        $filters = $request->only(['q', 'tahun_ajaran_id']);
         $isPrint = $request->boolean('print');
 
         // Normalisasi dipakai untuk menampilkan filter aktif di halaman laporan.
@@ -29,17 +29,18 @@ class LaporanController extends Controller
         $rows = $this->service->keuanganQuery($filters)->paginate(20)->withQueryString();
         $allRows = $isPrint ? $this->service->keuanganQuery($filters)->get() : collect();
         $tahunAjarans = TahunAjaran::orderByDesc('is_active')->orderByDesc('tahun')->get();
+        $activeTahunAjaran = $tahunAjarans->firstWhere('is_active', true);
 
         $view = $isPrint
             ? 'pages.admin.laporan.keuangan.print'
             : 'pages.admin.laporan.keuangan.index';
 
-        return view($view, compact('rows', 'allRows', 'summary', 'normalized', 'tahunAjarans'));
+        return view($view, compact('rows', 'allRows', 'summary', 'normalized', 'tahunAjarans', 'activeTahunAjaran'));
     }
 
     public function exportKeuangan(Request $request): StreamedResponse
     {
-        $filters = $request->only(['q']);
+        $filters = $request->only(['q', 'tahun_ajaran_id']);
         $filename = 'laporan-keuangan-'.now()->format('Ymd-His').'.csv';
 
         return response()->streamDownload(function () use ($filters) {
@@ -51,7 +52,6 @@ class LaporanController extends Controller
                 'Siswa',
                 'NIS',
                 'Kelas',
-                'Bulan',
                 'Tahun Ajaran',
                 'Nominal',
                 'Metode',
@@ -68,7 +68,6 @@ class LaporanController extends Controller
                         $transaksi->siswa->nama_lengkap ?? '-',
                         $transaksi->siswa->NIS ?? '-',
                         $transaksi->siswa->kelas->nama_kelas ?? '-',
-                        $transaksi->bulan_saat_bayar ?? '-',
                         $transaksi->tahunAjaran->tahun ?? '-',
                         (float) $transaksi->nominal_bayar,
                         $transaksi->metode_pembayaran ?? '-',
@@ -85,26 +84,16 @@ class LaporanController extends Controller
 
     public function tunggakan(Request $request)
     {
-        $filters = $request->only(['q']);
+        $filters = $request->only(['q', 'tahun_ajaran_id', 'kelas_id', 'status']);
         $data = $this->service->tunggakanData($filters);
+        $filters = $data['filters'] ?? $filters;
         $isPrint = $request->boolean('print');
 
         $tahunAjarans = TahunAjaran::orderByDesc('is_active')->orderByDesc('tahun')->get();
-        $kelasList = Kelas::orderBy('tingkat_kelas')->orderBy('nama_kelas')->get();
-        $bulanList = [
-            'januari',
-            'februari',
-            'maret',
-            'april',
-            'mei',
-            'juni',
-            'juli',
-            'agustus',
-            'september',
-            'oktober',
-            'november',
-            'desember',
-        ];
+        $activeTahunAjaran = $tahunAjarans->firstWhere('is_active', true);
+        $selectedTahunAjaranId = $filters['tahun_ajaran_id'] ?? $activeTahunAjaran?->id;
+        $kelasList = Kelas::when($selectedTahunAjaranId, fn ($q) => $q->where('tahun_ajaran_id', $selectedTahunAjaranId))
+            ->orderBy('tingkat_kelas')->orderBy('nama_kelas')->get();
 
         $rows = collect($data['rows']);
         $perKelas = $data['per_kelas'];
@@ -117,7 +106,7 @@ class LaporanController extends Controller
         if ($isPrint) {
             return view(
                 'pages.admin.laporan.tunggakan.print',
-                compact('rows', 'summary', 'perKelas', 'tahunAjarans', 'kelasList', 'bulanList', 'filters')
+                compact('rows', 'summary', 'perKelas', 'tahunAjarans', 'kelasList', 'filters', 'activeTahunAjaran')
             );
         }
 
@@ -136,19 +125,19 @@ class LaporanController extends Controller
                 'perKelas',
                 'tahunAjarans',
                 'kelasList',
-                'bulanList',
                 'filters',
                 'page',
                 'lastPage',
                 'total',
-                'perPage'
+                'perPage',
+                'activeTahunAjaran'
             )
         );
     }
 
     public function exportTunggakan(Request $request): StreamedResponse
     {
-        $filters = $request->only(['q']);
+        $filters = $request->only(['q', 'tahun_ajaran_id', 'kelas_id', 'status']);
         $data = $this->service->tunggakanData($filters);
         $filename = 'laporan-tunggakan-'.now()->format('Ymd-His').'.csv';
 
@@ -161,21 +150,21 @@ class LaporanController extends Controller
                 'Kelas',
                 'Tingkat',
                 'Tahun Ajaran',
-                'Bulan',
+                'Periode',
                 'Nominal Acuan',
                 'Status',
             ]);
 
             foreach ($data['rows'] as $row) {
                 fputcsv($handle, [
-                    $row['nama'],
-                    $row['nis'],
-                    $row['kelas'],
-                    $row['tingkat'],
-                    $row['tahun_ajaran'],
-                    $row['bulan'],
-                    $row['nominal'],
-                    $row['status'],
+                    $row['nama'] ?? '-',
+                    $row['nis'] ?? '-',
+                    $row['kelas'] ?? '-',
+                    $row['tingkat'] ?? '-',
+                    $row['tahun_ajaran'] ?? '-',
+                    $row['periode'] ?? 'Tahunan',
+                    $row['nominal'] ?? 0,
+                    $row['status'] ?? '-',
                 ]);
             }
 
@@ -185,25 +174,30 @@ class LaporanController extends Controller
 
     public function siswa(Request $request)
     {
-        $filters = $request->only(['q']);
+        $filters = $request->only(['q', 'tahun_ajaran_id']);
         $isPrint = $request->boolean('print');
+
+        $tahunAjarans = TahunAjaran::orderByDesc('is_active')->orderByDesc('tahun')->get();
+        $activeTahunAjaran = $tahunAjarans->firstWhere('is_active', true);
+        $filters['tahun_ajaran_id'] = $filters['tahun_ajaran_id'] ?? $activeTahunAjaran?->id;
 
         $summary = $this->service->siswaSummary($filters);
         $rows = $this->service->siswaQuery($filters)->paginate(20)->withQueryString();
         $allRows = $isPrint ? $this->service->siswaQuery($filters)->get() : collect();
-        $tahunAjarans = TahunAjaran::orderByDesc('is_active')->orderByDesc('tahun')->get();
-        $kelasList = Kelas::orderBy('tingkat_kelas')->orderBy('nama_kelas')->get();
+        $selectedTahunAjaranId = $filters['tahun_ajaran_id'] ?? $activeTahunAjaran?->id;
+        $kelasList = Kelas::when($selectedTahunAjaranId, fn ($q) => $q->where('tahun_ajaran_id', $selectedTahunAjaranId))
+            ->orderBy('tingkat_kelas')->orderBy('nama_kelas')->get();
 
         $view = $isPrint
             ? 'pages.admin.laporan.siswa.print'
             : 'pages.admin.laporan.siswa.index';
 
-        return view($view, compact('rows', 'allRows', 'summary', 'tahunAjarans', 'kelasList', 'filters'));
+        return view($view, compact('rows', 'allRows', 'summary', 'tahunAjarans', 'kelasList', 'filters', 'activeTahunAjaran'));
     }
 
     public function exportSiswa(Request $request): StreamedResponse
     {
-        $filters = $request->only(['q']);
+        $filters = $request->only(['q', 'tahun_ajaran_id']);
         $filename = 'laporan-data-siswa-'.now()->format('Ymd-His').'.csv';
 
         return response()->streamDownload(function () use ($filters) {
@@ -247,7 +241,7 @@ class LaporanController extends Controller
 
     public function exportKeuanganExcel(Request $request)
     {
-        $filters = $request->only(['q']);
+        $filters = $request->only(['q', 'tahun_ajaran_id']);
         $filename = 'laporan-keuangan-' . now()->format('Ymd-His') . '.xlsx';
 
         return Excel::download(new LaporanKeuanganExport($this->service->keuanganQuery($filters)), $filename);
@@ -255,7 +249,7 @@ class LaporanController extends Controller
 
     public function exportKeuanganPdf(Request $request)
     {
-        $filters = $request->only(['q']);
+        $filters = $request->only(['q', 'tahun_ajaran_id']);
         $normalized = $this->service->keuanganFilters($filters);
         $summary = $this->service->keuanganSummary($filters);
         $rows = $this->service->keuanganQuery($filters)->get();
@@ -272,15 +266,16 @@ class LaporanController extends Controller
 
     public function exportTunggakanExcel(Request $request)
     {
-        $data = $this->service->tunggakanData($request->only(['q']));
+        $data = $this->service->tunggakanData($request->only(['q', 'tahun_ajaran_id', 'kelas_id', 'status']));
 
         return Excel::download(new TunggakanExport(collect($data['rows'])), 'laporan-tunggakan-' . now()->format('Ymd-His') . '.xlsx');
     }
 
     public function exportTunggakanPdf(Request $request)
     {
-        $filters = $request->only(['q']);
+        $filters = $request->only(['q', 'tahun_ajaran_id', 'kelas_id', 'status']);
         $data = $this->service->tunggakanData($filters);
+        $filters = $data['filters'] ?? $filters;
 
         $pdf = Pdf::loadView('pages.admin.laporan.tunggakan.export-pdf', [
             'rows' => $data['rows'],
@@ -299,14 +294,14 @@ class LaporanController extends Controller
 
     public function exportSiswaExcel(Request $request)
     {
-        $filters = $request->only(['q']);
+        $filters = $request->only(['q', 'tahun_ajaran_id']);
 
         return Excel::download(new LaporanSiswaExport($this->service->siswaQuery($filters)), 'laporan-data-siswa-' . now()->format('Ymd-His') . '.xlsx');
     }
 
     public function exportSiswaPdf(Request $request)
     {
-        $filters = $request->only(['q']);
+        $filters = $request->only(['q', 'tahun_ajaran_id']);
         $summary = $this->service->siswaSummary($filters);
         $rows = $this->service->siswaQuery($filters)->get();
 

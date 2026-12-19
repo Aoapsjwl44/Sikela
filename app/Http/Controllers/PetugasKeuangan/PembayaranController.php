@@ -18,18 +18,20 @@ class PembayaranController extends Controller
 
     public function create()
     {
-       $user = auth()->user();
+        $user = auth()->user();
 
         if (!$user) {
-        return redirect()->route('login')
-        ->with('error', 'Silakan login terlebih dahulu.');
+            return redirect()->route('login')
+                ->with('error', 'Silakan login terlebih dahulu.');
         }
 
         if (!$user->tingkat_id) {
-        abort(403, 'Akun Petugas Keuangan belum memiliki tingkat yang ditugaskan.');
+            abort(403, 'Akun Petugas Keuangan belum memiliki tingkat yang ditugaskan.');
         }
 
-$tingkatId = $user->tingkat_id;
+        $tingkatId = $user->tingkat_id;
+        $tingkat = DB::table('tingkat_kelas')->where('id', $tingkatId)->first();
+        $siswas = collect();
 
         if ($tingkat) {
             $siswas = DB::table('siswa')
@@ -82,58 +84,40 @@ $tingkatId = $user->tingkat_id;
                 'integer',
                 Rule::exists('tahun_ajaran', 'id')->where('is_active', true),
             ],
-            'bulan' => [
-                'required',
-                Rule::in([
-                    'Januari', 'Februari', 'Maret', 'April',
-                    'Mei', 'Juni', 'Juli', 'Agustus',
-                    'September', 'Oktober', 'November', 'Desember',
-                ]),
-            ],
             'tanggal' => ['required', 'date'],
             'jumlah' => ['required', 'numeric', 'min:1', 'max:9999999999.99'],
             'metode_pembayaran' => ['required', Rule::in(['tunai', 'transfer'])],
             'keterangan' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $bulan = strtolower($data['bulan']);
         $transaksiSudahAda = DB::table('transaksi_spp')
             ->where('siswa_id', $data['siswa_id'])
             ->where('tahun_ajaran_id', $data['tahun_ajaran_id'])
-            ->where('bulan_saat_bayar', $bulan)
             ->exists();
 
         if ($transaksiSudahAda) {
             throw ValidationException::withMessages([
-                'bulan' => 'Pembayaran untuk siswa ini pada bulan dan tahun ajaran tersebut sudah tercatat.',
+                'siswa_id' => 'Pembayaran SPP untuk siswa ini pada tahun ajaran tersebut sudah tercatat.',
             ]);
         }
 
-        TransaksiSpp::create([
+        $transaksi = TransaksiSpp::create([
             'siswa_id' => $data['siswa_id'],
             'petugas_id' => auth()->id(),
             'tahun_ajaran_id' => $data['tahun_ajaran_id'],
             'tingkat_saat_bayar' => $tingkat->nama_tingkat,
-            'bulan_saat_bayar' => $bulan,
             'nominal_bayar' => $data['jumlah'],
             'metode_pembayaran' => $data['metode_pembayaran'],
             'catatan' => $data['keterangan'] ?? null,
             'tanggal_bayar' => $data['tanggal'],
+            'status' => 'lunas',
         ]);
-        // Setelah transaksi berhasil dibuat
-        $transaksi = TransaksiSpp::latest()->first();
-        $transaksi->nomor_kuitansi = 'KWT/'
-        . date('Y') . '/'
-        . str_pad($transaksi->id, 5, '0', STR_PAD_LEFT);
 
+        $transaksi->nomor_kuitansi = 'KWT/' . date('Y') . '/' . str_pad((string) $transaksi->id, 5, '0', STR_PAD_LEFT);
         $transaksi->save();
 
-        
         return redirect()
-        ->route(
-            'petugas-keuangan.kuitansi.show', $transaksi->id)
-            ->with('success', 'Pembayaran berhasil disimpan dan kuitansi dibuat.');
-
+            ->route('petugas-keuangan.kuitansi.show', $transaksi->id)
+            ->with('success', 'Pembayaran SPP tahunan berhasil disimpan dan kuitansi dibuat.');
     }
 }
-

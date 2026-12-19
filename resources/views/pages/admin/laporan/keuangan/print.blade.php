@@ -30,7 +30,7 @@
     <div><div class="muted">Jumlah Transaksi</div><strong>{{ number_format($summary['count']) }}</strong></div>
   </div>
   <table>
-    <thead><tr><th>Tanggal</th><th>Kode</th><th>Siswa</th><th>NIS</th><th>Kelas</th><th>Bulan</th><th>Metode</th><th>Status</th><th class="right">Nominal</th></tr></thead>
+    <thead><tr><th>Tanggal</th><th>Kode</th><th>Siswa</th><th>NIS</th><th>Kelas</th><th>Tahun Ajaran</th><th>Metode</th><th>Status</th><th class="right">Nominal</th></tr></thead>
     <tbody>
       @forelse($allRows as $t)
       <tr>
@@ -39,7 +39,7 @@
         <td>{{ $t->siswa->nama_lengkap ?? '-' }}</td>
         <td>{{ $t->siswa->NIS ?? '-' }}</td>
         <td>{{ $t->siswa->kelas->nama_kelas ?? '-' }}</td>
-        <td>{{ $t->bulan_saat_bayar ?? '-' }}</td>
+        <td>{{ $t->tahunAjaran->tahun ?? '-' }}</td>
         <td>{{ $t->metode_pembayaran ?? '-' }}</td>
         <td>{{ $t->status ?? 'lunas' }}</td>
         <td class="right">Rp {{ number_format((float)$t->nominal_bayar,0,',','.') }}</td>
@@ -51,3 +51,5 @@
   </table>
 </body>
 </html>
+
+

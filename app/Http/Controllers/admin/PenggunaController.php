@@ -10,6 +10,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -177,6 +178,75 @@ class PenggunaController extends Controller
         );
 
         return redirect()->route('admin.pengguna.index')->with('success', 'Status akun pengguna berhasil diperbarui.');
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        $this->ensureAdmin($request);
+
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'distinct'],
+        ]);
+
+        $ids = collect($validated['ids'])
+            ->map(fn ($id) => (int) $id)
+            ->filter(fn ($id) => $id !== (int) $request->user()->id)
+            ->unique()
+            ->values();
+
+        if ($ids->isEmpty()) {
+            return back()->with('error', 'Pilih minimal satu akun lain (akun sendiri tidak dapat dihapus).');
+        }
+
+        $users = User::whereIn('id', $ids)->get();
+        $adminRemaining = User::where('role', 'admin')->whereNotIn('id', $ids)->count();
+        $hasAdminInSelection = $users->contains(fn ($u) => $u->role === 'admin');
+
+        if ($hasAdminInSelection && $adminRemaining < 1) {
+            return back()->with('error', 'Aksi dibatalkan: minimal harus ada satu akun administrator.');
+        }
+
+        $deleted = 0;
+        DB::transaction(function () use ($users, $request, &$deleted) {
+            foreach ($users as $user) {
+                if ((int) $user->id === (int) $request->user()->id) {
+                    continue;
+                }
+                if ($user->role === 'admin' && User::where('role', 'admin')->where('id', '!=', $user->id)->count() < 1) {
+                    continue;
+                }
+
+                $deletedName = $user->name;
+                $deletedMetadata = ['role' => $user->role, 'email' => $user->email];
+
+                if ($user->role === 'siswa') {
+                    $siswa = Siswa::where('user_id', $user->id)->first();
+                    if ($siswa) {
+                        $siswa->user_id = null;
+                        $siswa->save();
+                    }
+                }
+
+                $user->delete();
+                $deleted++;
+
+                app(ActivityLogService::class)->record(
+                    'pengguna',
+                    'delete',
+                    'Menghapus akun pengguna (massal) '.$deletedName.'.',
+                    null,
+                    $deletedMetadata,
+                    $request
+                );
+            }
+        });
+
+        if ($deleted === 0) {
+            return back()->with('error', 'Tidak ada akun yang dapat dihapus.');
+        }
+
+        return back()->with('success', $deleted.' akun pengguna berhasil dihapus.');
     }
 
     public function destroy(User $user)

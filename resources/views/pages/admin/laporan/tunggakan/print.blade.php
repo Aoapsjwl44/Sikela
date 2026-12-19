@@ -24,12 +24,12 @@
     <div><div class="muted">Siswa Menunggak</div><strong>{{ number_format($summary['jumlah_siswa_menunggak']) }}</strong></div>
   </div>
   <table>
-    <thead><tr><th>Siswa</th><th>NIS</th><th>Kelas</th><th>Tahun Ajaran</th><th>Bulan</th><th class="right">Nominal Acuan</th><th>Status</th></tr></thead>
+    <thead><tr><th>Siswa</th><th>NIS</th><th>Kelas</th><th>Tingkat</th><th>Tahun Ajaran</th><th>Periode</th><th class="right">Nominal Acuan</th><th>Status</th></tr></thead>
     <tbody>
       @forelse($rows as $r)
-      <tr><td>{{ $r['nama'] }}</td><td>{{ $r['nis'] }}</td><td>{{ $r['kelas'] }}</td><td>{{ $r['tahun_ajaran'] }}</td><td>{{ $r['bulan'] }}</td><td class="right">Rp {{ number_format((float)$r['nominal'],0,',','.') }}</td><td>{{ $r['status'] }}</td></tr>
+      <tr><td>{{ $r['nama'] ?? '-' }}</td><td>{{ $r['nis'] ?? '-' }}</td><td>{{ $r['kelas'] ?? '-' }}</td><td>{{ $r['tingkat'] ?? '-' }}</td><td>{{ $r['tahun_ajaran'] ?? '-' }}</td><td>{{ $r['periode'] ?? 'Tahunan' }}</td><td class="right">Rp {{ number_format((float) ($r['nominal'] ?? 0),0,',','.') }}</td><td>{{ $r['status'] ?? '-' }}</td></tr>
       @empty
-      <tr><td colspan="7">Tidak ada data.</td></tr>
+      <tr><td colspan="8">Tidak ada data.</td></tr>
       @endforelse
     </tbody>
   </table>

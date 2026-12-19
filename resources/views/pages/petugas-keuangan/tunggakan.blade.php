@@ -7,82 +7,33 @@
 @section('content')
 
 @php
-    // Tingkat otomatis mengikuti akun petugas
-    $tingkatPetugas = auth()->user()->tingkat?->nama_tingkat;
+    // Tingkat otomatis mengikuti akun petugas (jika tersedia)
+    $tingkatPetugas = auth()->user()->tingkat?->nama_tingkat ?? null;
 
-    // Data sementara untuk tampilan
-    $semuaTunggakan = [
-        [
-            'id' => 1,
-            'nis' => '2026001',
-            'nama' => 'Andi Saputra',
-            'kelas' => 'X RPL 1',
-            'jurusan' => 'RPL',
-            'tingkat' => 'X',
-            'bulan' => 'Oktober, November',
-            'jumlah' => 500000,
-            'status' => 'Belum Lunas',
-        ],
-        [
-            'id' => 2,
-            'nis' => '2026002',
-            'nama' => 'Dewi Anggraini',
-            'kelas' => 'X RPL 2',
-            'jurusan' => 'RPL',
-            'tingkat' => 'X',
-            'bulan' => 'November',
-            'jumlah' => 250000,
-            'status' => 'Belum Lunas',
-        ],
-        [
-            'id' => 3,
-            'nis' => '2026003',
-            'nama' => 'Rizal Maulana',
-            'kelas' => 'X TKJ 1',
-            'jurusan' => 'TKJ',
-            'tingkat' => 'X',
-            'bulan' => 'September, Oktober',
-            'jumlah' => 500000,
-            'status' => 'Belum Lunas',
-        ],
-        [
-            'id' => 4,
-            'nis' => '2026004',
-            'nama' => 'Siti Rahma',
-            'kelas' => 'X TKJ 2',
-            'jurusan' => 'TKJ',
-            'tingkat' => 'X',
-            'bulan' => 'November',
-            'jumlah' => 250000,
-            'status' => 'Sebagian',
-        ],
-        [
-            'id' => 5,
-            'nis' => '2026101',
-            'nama' => 'Muhammad Fajar',
-            'kelas' => 'XI RPL 1',
-            'jurusan' => 'RPL',
-            'tingkat' => 'XI',
-            'bulan' => 'November',
-            'jumlah' => 250000,
-            'status' => 'Belum Lunas',
-        ],
-        [
-            'id' => 6,
-            'nis' => '2026201',
-            'nama' => 'Putri Amelia',
-            'kelas' => 'XII TKJ 1',
-            'jurusan' => 'TKJ',
-            'tingkat' => 'XII',
-            'bulan' => 'Oktober, November',
-            'jumlah' => 500000,
-            'status' => 'Belum Lunas',
-        ],
-    ];
+    // Data nyata dari tabel tunggakan siswa
+    $semuaTunggakan = \App\Models\TunggakanSiswa::with('jenisTagihan')
+        ->when($tingkatPetugas, fn($q) => $q->where('tingkat', $tingkatPetugas))
+        ->latest()
+        ->get()
+        ->map(function ($item) {
+            $status = $item->status_lunas === 'Lunas' ? 'Lunas' : 'Belum Lunas';
+            return [
+                'id' => $item->id,
+                'nis' => $item->nisn_siswa ?? '-',
+                'nama' => $item->nama_siswa ?? '-',
+                'kelas' => 'Kelas ' . ($item->tingkat ?? '-'),
+                'jurusan' => $item->jurusan ?? '-',
+                'tingkat' => (string) ($item->tingkat ?? '-'),
+                'bulan' => $item->jenisTagihan->nama_tagihan ?? '-',
+                'jumlah' => (float) ($item->sisa_tunggakan ?? 0),
+                'status' => $status,
+            ];
+        });
 
-    // Batasi data berdasarkan tingkat petugas
-    $dataTingkat = collect($semuaTunggakan)
-        ->where('tingkat', $tingkatPetugas);
+    // Batasi data berdasarkan tingkat petugas (jika ada)
+    $dataTingkat = $tingkatPetugas
+        ? collect($semuaTunggakan)->where('tingkat', (string) $tingkatPetugas)
+        : collect($semuaTunggakan);
 
     // Ringkasan berdasarkan seluruh data tingkat petugas
     $jumlahSiswa = $dataTingkat->count();
@@ -91,6 +42,7 @@
     // Pilihan jurusan otomatis dari data tingkat petugas
     $daftarJurusan = $dataTingkat
         ->pluck('jurusan')
+        ->filter(fn($v) => $v !== '-' && $v !== null && $v !== '')
         ->unique()
         ->sort()
         ->values();
@@ -107,7 +59,7 @@
     ) {
         $sesuaiPencarian =
             str_contains(strtolower($item['nama']), strtolower($cari)) ||
-            str_contains($item['nis'], $cari);
+            str_contains((string) $item['nis'], $cari);
 
         $sesuaiJurusan = $jurusanDipilih === '' ||
             $item['jurusan'] === $jurusanDipilih;
@@ -118,7 +70,7 @@
         return $sesuaiPencarian &&
                $sesuaiJurusan &&
                $sesuaiStatus;
-    });
+    })->values();
 @endphp
 
 
@@ -243,6 +195,8 @@
                 <input type="text"
                        name="cari"
                        value="{{ $cari }}"
+                       data-live-search="1"
+                       autocomplete="off"
                        placeholder="Cari nama siswa atau NIS..."
                        class="w-full border border-gray-200
                               rounded-lg px-4 py-2.5 text-sm
@@ -259,7 +213,7 @@
                     Jurusan
                 </label>
 
-                <select name="jurusan"
+                <select name="jurusan" data-live-filter="1"
                         class="w-full border border-gray-200
                                rounded-lg px-4 py-2.5 text-sm
                                outline-none focus:ring-2
@@ -288,7 +242,7 @@
                     Status Pembayaran
                 </label>
 
-                <select name="status"
+                <select name="status" data-live-filter="1"
                         class="w-full border border-gray-200
                                rounded-lg px-4 py-2.5 text-sm
                                outline-none focus:ring-2
@@ -314,21 +268,14 @@
 
 
             <div class="md:col-span-4 flex flex-wrap gap-2">
-
-                <button type="submit"
-                        class="bg-green-700 hover:bg-green-800
-                               text-white px-5 py-2.5 rounded-lg
-                               text-sm font-semibold transition">
-                    Terapkan Filter
-                </button>
-
+                @if($cari !== '' || $jurusanDipilih !== '' || $statusDipilih !== '')
                 <a href="{{ route('petugas-keuangan.tunggakan') }}"
                    class="border border-gray-200 hover:bg-gray-50
                           text-gray-600 px-5 py-2.5 rounded-lg
                           text-sm font-semibold transition">
                     Reset
                 </a>
-
+                @endif
             </div>
 
         </form>
@@ -414,6 +361,12 @@
                                                  text-xs font-semibold
                                                  bg-red-100 text-red-700">
                                         Belum Lunas
+                                    </span>
+                                @elseif ($item['status'] === 'Lunas')
+                                    <span class="px-3 py-1 rounded-full
+                                                 text-xs font-semibold
+                                                 bg-green-100 text-green-700">
+                                        Lunas
                                     </span>
                                 @else
                                     <span class="px-3 py-1 rounded-full
