@@ -151,15 +151,15 @@
 
                         <td class="px-5 py-4">
                             <p class="font-semibold text-gray-800">
-                                {{ $item->siswa->nama ?? '-' }}
+                                {{ $item->siswa->nama_lengkap ?? '-' }}
                             </p>
                             <p class="text-xs text-gray-500 mt-1">
-                                NIS: {{ $item->siswa->nis ?? '-' }}
+                                NIS: {{ $item->siswa->NIS ?? '-' }}
                             </p>
                         </td>
 
                         <td class="px-5 py-4 text-gray-600">
-                            {{ $item->created_at->format('d/m/Y') }}
+                            {{ \Illuminate\Support\Carbon::parse($item->tanggal_bayar)->format('d/m/Y') }}
                         </td>
 
                         <td class="px-5 py-4 font-semibold text-gray-800">

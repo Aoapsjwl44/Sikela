@@ -8,58 +8,65 @@ use Illuminate\Http\Request;
 
 class KuitansiController extends Controller
 {
+    public function show(int $id)
+    {
+        $query = TransaksiSpp::with(['siswa.kelas', 'petugas', 'tahunAjaran']);
+        $user = auth()->user();
+
+        if ($user->tingkat_id !== null) {
+            $query->whereHas('siswa', function ($builder) use ($user) {
+                $builder->where('tingkat_id', $user->tingkat_id);
+            });
+        }
+
+        $transaksi = $query->findOrFail($id);
+
+        return view('pages.petugas-keuangan.kuitansi.detail', compact('transaksi'));
+    }
+
     public function index(Request $request)
     {
-    $user = auth()->user();
+        $user = auth()->user();
 
-    if (!$user) {
-        abort(403, 'Silakan login terlebih dahulu.');
-    }
+        if ($user === null) {
+            abort(403, 'Silakan login terlebih dahulu.');
+        }
 
-    $query = TransaksiSpp::with(['siswa', 'petugas'])
-        ->whereNotNull('nomor_kuitansi');
+        $query = TransaksiSpp::with(['siswa', 'petugas'])
+            ->whereNotNull('nomor_kuitansi');
 
-    // Filter berdasarkan tingkat petugas
-    if ($user->tingkat_id !== null) {
-        $query->whereHas('siswa', function ($q) use ($user) {
-            $q->where('tingkat_id', $user->tingkat_id);
-        });
-    }
+        if ($user->tingkat_id !== null) {
+            $query->whereHas('siswa', function ($builder) use ($user) {
+                $builder->where('tingkat_id', $user->tingkat_id);
+            });
+        }
 
-    // Pencarian
-    if ($request->filled('cari')) {
-        $cari = $request->cari;
+        if ($request->filled('cari')) {
+            $search = $request->input('cari');
+            $query->where(function ($builder) use ($search) {
+                $builder->where('nomor_kuitansi', 'like', "%{$search}%")
+                    ->orWhereHas('siswa', function ($siswa) use ($search) {
+                        $siswa->where('nama_lengkap', 'like', "%{$search}%")
+                            ->orWhere('NIS', 'like', "%{$search}%");
+                    });
+            });
+        }
 
-        $query->where(function ($q) use ($cari) {
-            $q->where('nomor_kuitansi', 'like', "%{$cari}%")
-                ->orWhereHas('siswa', function ($siswa) use ($cari) {
-                    $siswa->where('nama', 'like', "%{$cari}%")
-                        ->orWhere('nis', 'like', "%{$cari}%");
-                });
-        });
-    }
+        if ($request->filled('tanggal_mulai')) {
+            $query->whereDate('tanggal_bayar', '>=', $request->input('tanggal_mulai'));
+        }
 
-    // Filter tanggal
-    if ($request->filled('tanggal_mulai')) {
-        $query->whereDate('tanggal_bayar', '>=', $request->tanggal_mulai);
-    }
+        if ($request->filled('tanggal_selesai')) {
+            $query->whereDate('tanggal_bayar', '<=', $request->input('tanggal_selesai'));
+        }
 
-    if ($request->filled('tanggal_selesai')) {
-        $query->whereDate('tanggal_bayar', '<=', $request->tanggal_selesai);
-    }
+        $totalKuitansi = (clone $query)->count();
+        $totalPembayaran = (clone $query)->sum('nominal_bayar');
+        $kuitansi = $query->latest('tanggal_bayar')->paginate(10)->withQueryString();
 
-    $totalKuitansi = (clone $query)->count();
-
-    $totalPembayaran = (clone $query)->sum('nominal_bayar');
-
-    $kuitansi = $query
-        ->latest('tanggal_bayar')
-        ->paginate(10)
-        ->withQueryString();
-
-    return view(
-        'pages.petugas-keuangan.kuitansi.index',
-        compact('kuitansi', 'totalKuitansi', 'totalPembayaran')
-    );
+        return view(
+            'pages.petugas-keuangan.kuitansi.index',
+            compact('kuitansi', 'totalKuitansi', 'totalPembayaran')
+        );
     }
 }

@@ -17,10 +17,12 @@
             </p>
         </div>
 
-        <button onclick="window.print()"
-            class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-xl flex items-center gap-2">
-            <span>Cetak Kuitansi</span>
-        </button>
+        @if (strtolower((string) $transaksi->status) === 'lunas')
+            <button onclick="window.print()"
+                class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-xl flex items-center gap-2">
+                <span>Cetak Kuitansi</span>
+            </button>
+        @endif
     </div>
 
     <div id="area-kuitansi" class="bg-white border border-gray-200 rounded-2xl p-8 shadow-sm">
@@ -38,7 +40,7 @@
 
             <div class="text-right">
                 <span class="bg-emerald-100 text-emerald-700 px-4 py-2 rounded-full text-xs font-bold">
-                    LUNAS
+                    {{ strtoupper($transaksi->status ?? 'lunas') }}
                 </span>
             </div>
         </div>
@@ -49,7 +51,7 @@
                 KUITANSI PEMBAYARAN
             </h2>
             <p class="text-sm text-gray-500 mt-1">
-                Bukti Pembayaran SPP Siswa
+                {{ strtolower((string) $transaksi->status) === 'lunas' ? 'Bukti Pembayaran SPP Siswa' : 'Detail transaksi SPP siswa' }}
             </p>
         </div>
 
@@ -58,14 +60,14 @@
             <div class="flex justify-between mb-2">
                 <span class="text-gray-500 text-sm">Nomor Kuitansi</span>
                 <span class="font-semibold text-gray-800">
-                    {{ $transaksi->nomor_kuitansi }}
+                    {{ $transaksi->nomor_kuitansi ?? $transaksi->kode_transaksi ?? 'TRX-' . str_pad((string) $transaksi->id, 6, '0', STR_PAD_LEFT) }}
                 </span>
             </div>
 
             <div class="flex justify-between">
                 <span class="text-gray-500 text-sm">Tanggal Pembayaran</span>
                 <span class="font-semibold text-gray-800">
-                    {{ \Carbon\Carbon::parse($transaksi->created_at)->format('d-m-Y') }}
+                    {{ \Carbon\Carbon::parse($transaksi->tanggal_bayar)->format('d-m-Y') }}
                 </span>
             </div>
         </div>
@@ -80,21 +82,21 @@
             <div class="flex justify-between border-b pb-2">
                 <span class="text-gray-500">NIS</span>
                 <span class="font-medium">
-                    {{ $transaksi->siswa->nis }}
+                    {{ $transaksi->siswa->NIS ?? '—' }}
                 </span>
             </div>
 
             <div class="flex justify-between border-b pb-2">
                 <span class="text-gray-500">Nama Siswa</span>
                 <span class="font-medium">
-                    {{ $transaksi->siswa->nama }}
+                    {{ $transaksi->siswa->nama_lengkap ?? '—' }}
                 </span>
             </div>
 
             <div class="flex justify-between border-b pb-2">
                 <span class="text-gray-500">Kelas</span>
                 <span class="font-medium">
-                    {{ $transaksi->siswa->kelas }}
+                    {{ $transaksi->siswa->kelas->nama_kelas ?? '—' }}
                 </span>
             </div>
 
@@ -121,7 +123,7 @@
                         </td>
 
                         <td class="p-3 text-right font-medium">
-                            Rp {{ number_format($transaksi->jumlah_bayar, 0, ',', '.') }}
+                            Rp {{ number_format((float) $transaksi->nominal_bayar, 0, ',', '.') }}
                         </td>
                     </tr>
                 </tbody>
@@ -135,7 +137,7 @@
             </p>
 
             <h2 class="text-3xl font-bold text-emerald-700 mt-1">
-                Rp {{ number_format($transaksi->jumlah_bayar, 0, ',', '.') }}
+                Rp {{ number_format((float) $transaksi->nominal_bayar, 0, ',', '.') }}
             </h2>
         </div>
 
@@ -161,7 +163,7 @@
 
         <div class="border-t mt-8 pt-4 text-center">
             <p class="text-xs text-gray-500">
-                Simpan kuitansi ini sebagai bukti pembayaran SPP yang sah.
+                {{ strtolower((string) $transaksi->status) === 'lunas' ? 'Simpan kuitansi ini sebagai bukti pembayaran SPP yang sah.' : 'Kuitansi tersedia setelah pembayaran berstatus lunas.' }}
             </p>
             <p class="text-xs text-gray-400 mt-1">
                 SMK NURUL ISLAM

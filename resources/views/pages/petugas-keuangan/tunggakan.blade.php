@@ -6,74 +6,6 @@
 
 @section('content')
 
-@php
-    // Tingkat otomatis mengikuti akun petugas (jika tersedia)
-    $tingkatPetugas = auth()->user()->tingkat?->nama_tingkat ?? null;
-
-    // Data nyata dari tabel tunggakan siswa
-    $semuaTunggakan = \App\Models\TunggakanSiswa::with('jenisTagihan')
-        ->when($tingkatPetugas, fn($q) => $q->where('tingkat', $tingkatPetugas))
-        ->latest()
-        ->get()
-        ->map(function ($item) {
-            $status = $item->status_lunas === 'Lunas' ? 'Lunas' : 'Belum Lunas';
-            return [
-                'id' => $item->id,
-                'nis' => $item->nisn_siswa ?? '-',
-                'nama' => $item->nama_siswa ?? '-',
-                'kelas' => 'Kelas ' . ($item->tingkat ?? '-'),
-                'jurusan' => $item->jurusan ?? '-',
-                'tingkat' => (string) ($item->tingkat ?? '-'),
-                'bulan' => $item->jenisTagihan->nama_tagihan ?? '-',
-                'jumlah' => (float) ($item->sisa_tunggakan ?? 0),
-                'status' => $status,
-            ];
-        });
-
-    // Batasi data berdasarkan tingkat petugas (jika ada)
-    $dataTingkat = $tingkatPetugas
-        ? collect($semuaTunggakan)->where('tingkat', (string) $tingkatPetugas)
-        : collect($semuaTunggakan);
-
-    // Ringkasan berdasarkan seluruh data tingkat petugas
-    $jumlahSiswa = $dataTingkat->count();
-    $totalTunggakan = $dataTingkat->sum('jumlah');
-
-    // Pilihan jurusan otomatis dari data tingkat petugas
-    $daftarJurusan = $dataTingkat
-        ->pluck('jurusan')
-        ->filter(fn($v) => $v !== '-' && $v !== null && $v !== '')
-        ->unique()
-        ->sort()
-        ->values();
-
-    // Filter pencarian
-    $cari = request('cari', '');
-    $jurusanDipilih = request('jurusan', '');
-    $statusDipilih = request('status', '');
-
-    $hasilTunggakan = $dataTingkat->filter(function ($item) use (
-        $cari,
-        $jurusanDipilih,
-        $statusDipilih
-    ) {
-        $sesuaiPencarian =
-            str_contains(strtolower($item['nama']), strtolower($cari)) ||
-            str_contains((string) $item['nis'], $cari);
-
-        $sesuaiJurusan = $jurusanDipilih === '' ||
-            $item['jurusan'] === $jurusanDipilih;
-
-        $sesuaiStatus = $statusDipilih === '' ||
-            $item['status'] === $statusDipilih;
-
-        return $sesuaiPencarian &&
-               $sesuaiJurusan &&
-               $sesuaiStatus;
-    })->values();
-@endphp
-
-
 <div class="space-y-6">
 
     {{-- HEADER HALAMAN --}}
@@ -92,7 +24,7 @@
 
         <div class="bg-green-100 text-green-800
                     px-4 py-2 rounded-lg text-sm font-semibold">
-            Tingkat {{ $tingkatPetugas ?? '-' }}
+            Tingkat {{ $tingkatPetugas }} · Tahun Ajaran {{ $tahunAjaran->tahun ?? 'Belum ditetapkan' }}
         </div>
 
     </div>
@@ -116,7 +48,7 @@
                     </h2>
 
                     <p class="text-xs text-gray-400 mt-2">
-                        Siswa pada tingkat {{ $tingkatPetugas ?? '-' }}
+                        Siswa belum lunas pada tingkat {{ $tingkatPetugas }}
                     </p>
                 </div>
 
@@ -174,7 +106,7 @@
             </h2>
 
             <p class="text-sm text-gray-500 mt-1">
-                Daftar siswa yang memiliki tunggakan pembayaran SPP.
+                Daftar siswa aktif yang belum memenuhi nominal SPP tahun ajaran aktif.
             </p>
 
         </div>
@@ -183,7 +115,7 @@
         {{-- FILTER DAN PENCARIAN --}}
         <form action="{{ route('petugas-keuangan.tunggakan') }}"
               method="GET"
-              class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-5">
+            class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5">
 
             <div class="md:col-span-2">
 
@@ -223,10 +155,10 @@
                         Semua Jurusan
                     </option>
 
-                    @foreach ($daftarJurusan as $jurusan)
-                        <option value="{{ $jurusan }}"
-                            {{ $jurusanDipilih === $jurusan ? 'selected' : '' }}>
-                            {{ $jurusan }}
+                    @foreach ($jurusanOptions as $jurusan)
+                        <option value="{{ $jurusan->id }}"
+                            @selected((string) $jurusanDipilih === (string) $jurusan->id)>
+                            {{ $jurusan->nama_jurusan }}
                         </option>
                     @endforeach
 
@@ -235,40 +167,8 @@
             </div>
 
 
-            <div>
-
-                <label class="block text-sm font-medium
-                              text-gray-700 mb-2">
-                    Status Pembayaran
-                </label>
-
-                <select name="status" data-live-filter="1"
-                        class="w-full border border-gray-200
-                               rounded-lg px-4 py-2.5 text-sm
-                               outline-none focus:ring-2
-                               focus:ring-green-500">
-
-                    <option value="">
-                        Semua Status
-                    </option>
-
-                    <option value="Belum Lunas"
-                        {{ $statusDipilih === 'Belum Lunas' ? 'selected' : '' }}>
-                        Belum Lunas
-                    </option>
-
-                    <option value="Sebagian"
-                        {{ $statusDipilih === 'Sebagian' ? 'selected' : '' }}>
-                        Sebagian
-                    </option>
-
-                </select>
-
-            </div>
-
-
-            <div class="md:col-span-4 flex flex-wrap gap-2">
-                @if($cari !== '' || $jurusanDipilih !== '' || $statusDipilih !== '')
+            <div class="md:col-span-3 flex flex-wrap gap-2">
+                @if($cari !== '' || $jurusanDipilih !== '')
                 <a href="{{ route('petugas-keuangan.tunggakan') }}"
                    class="border border-gray-200 hover:bg-gray-50
                           text-gray-600 px-5 py-2.5 rounded-lg
@@ -288,7 +188,7 @@
             <p class="text-sm text-gray-500">
                 Menampilkan
                 <span class="font-semibold text-gray-800">
-                    {{ $hasilTunggakan->count() }}
+                    {{ $tunggakan->total() }}
                 </span>
                 data tunggakan
             </p>
@@ -305,11 +205,11 @@
 
                     <tr>
                         <th class="px-4 py-4 font-semibold">No.</th>
-                        <th class="px-4 py-4 font-semibold">NIS</th>
+                        <th class="px-4 py-4 font-semibold">NIS / NISN</th>
                         <th class="px-4 py-4 font-semibold">Nama Siswa</th>
                         <th class="px-4 py-4 font-semibold">Kelas</th>
                         <th class="px-4 py-4 font-semibold">Jurusan</th>
-                        <th class="px-4 py-4 font-semibold">Bulan Tertunggak</th>
+                        <th class="px-4 py-4 font-semibold">Tahun Ajaran</th>
                         <th class="px-4 py-4 font-semibold">Total Tunggakan</th>
                         <th class="px-4 py-4 font-semibold">Status</th>
                         <th class="px-4 py-4 font-semibold text-center">Aksi</th>
@@ -320,61 +220,45 @@
 
                 <tbody class="divide-y divide-gray-100">
 
-                    @forelse ($hasilTunggakan as $index => $item)
+                    @forelse ($tunggakan as $index => $item)
 
                         <tr class="hover:bg-green-50/50 transition">
 
                             <td class="px-4 py-4 text-gray-600">
-                                {{ $index + 1 }}
+                                {{ ($tunggakan->firstItem() ?? 1) + $index }}
                             </td>
 
                             <td class="px-4 py-4 text-gray-600">
-                                {{ $item['nis'] }}
+                                {{ $item->NIS }} <span class="text-xs text-gray-400">/ {{ $item->NISN }}</span>
                             </td>
 
                             <td class="px-4 py-4">
                                 <span class="font-semibold text-gray-800">
-                                    {{ $item['nama'] }}
+                                    {{ $item->nama_lengkap }}
                                 </span>
                             </td>
 
                             <td class="px-4 py-4 text-gray-600">
-                                {{ $item['kelas'] }}
+                                {{ $item->nama_kelas }}
                             </td>
 
                             <td class="px-4 py-4 text-gray-600">
-                                {{ $item['jurusan'] }}
+                                {{ $item->nama_jurusan ?? '—' }}
                             </td>
 
                             <td class="px-4 py-4 text-gray-600">
-                                {{ $item['bulan'] }}
+                                {{ $tahunAjaran->tahun ?? '—' }}
                             </td>
 
                             <td class="px-4 py-4 font-semibold text-gray-800">
-                                Rp {{ number_format($item['jumlah'], 0, ',', '.') }}
+                                Rp {{ number_format((float) $item->sisa_tunggakan, 0, ',', '.') }}
                             </td>
 
                             <td class="px-4 py-4">
 
-                                @if ($item['status'] === 'Belum Lunas')
-                                    <span class="px-3 py-1 rounded-full
-                                                 text-xs font-semibold
-                                                 bg-red-100 text-red-700">
-                                        Belum Lunas
-                                    </span>
-                                @elseif ($item['status'] === 'Lunas')
-                                    <span class="px-3 py-1 rounded-full
-                                                 text-xs font-semibold
-                                                 bg-green-100 text-green-700">
-                                        Lunas
-                                    </span>
-                                @else
-                                    <span class="px-3 py-1 rounded-full
-                                                 text-xs font-semibold
-                                                 bg-yellow-100 text-yellow-700">
-                                        Sebagian
-                                    </span>
-                                @endif
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700">
+                                    Belum Lunas
+                                </span>
 
                             </td>
 
@@ -405,32 +289,32 @@
                                             <div class="flex justify-between gap-2">
                                                 <span class="text-gray-500">NIS</span>
                                                 <span class="font-medium">
-                                                    {{ $item['nis'] }}
+                                                    {{ $item->NIS }}
                                                 </span>
                                             </div>
 
                                             <div class="flex justify-between gap-2">
                                                 <span class="text-gray-500">Nama</span>
                                                 <span class="font-medium">
-                                                    {{ $item['nama'] }}
+                                                    {{ $item->nama_lengkap }}
                                                 </span>
                                             </div>
 
                                             <div class="flex justify-between gap-2">
                                                 <span class="text-gray-500">Kelas</span>
                                                 <span class="font-medium">
-                                                    {{ $item['kelas'] }}
+                                                    {{ $item->nama_kelas }}
                                                 </span>
                                             </div>
 
                                             <div class="border-t pt-2">
 
                                                 <p class="text-gray-500 mb-1">
-                                                    Bulan tertunggak
+                                                    Tahun ajaran
                                                 </p>
 
                                                 <p class="font-medium text-gray-800">
-                                                    {{ $item['bulan'] }}
+                                                    {{ $tahunAjaran->tahun ?? '—' }}
                                                 </p>
 
                                             </div>
@@ -442,7 +326,7 @@
                                                 </p>
 
                                                 <p class="font-bold text-red-600">
-                                                    Rp {{ number_format($item['jumlah'], 0, ',', '.') }}
+                                                    Rp {{ number_format((float) $item->sisa_tunggakan, 0, ',', '.') }}
                                                 </p>
 
                                             </div>
@@ -486,6 +370,10 @@
 
             </table>
 
+        </div>
+
+        <div class="mt-5 border-t border-gray-100 pt-4">
+            {{ $tunggakan->links() }}
         </div>
 
     </div>

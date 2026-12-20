@@ -6,53 +6,6 @@
 
 @section('content')
 
-@php
-    $cards = [
-        [
-            'judul' => 'Pemasukan SPP Hari Ini',
-            'nilai' => '—',
-            'keterangan' => 'Total pembayaran hari ini',
-            'ikon' => 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
-            'warna' => 'green',
-        ],
-        [
-            'judul' => 'Pemasukan Bulan Ini',
-            'nilai' => '—',
-            'keterangan' => 'Total pembayaran bulan ini',
-            'ikon' => 'M8 7V3m8 4V3M4 11h16 M5 5h14v16H5z',
-            'warna' => 'blue',
-        ],
-        [
-            'judul' => 'Total Transaksi',
-            'nilai' => '—',
-            'keterangan' => 'Transaksi SPP bulan ini',
-            'ikon' => 'M3 5h18v14H3z M3 10h18 M7 15h4 M16 14l2 2 3-4',
-            'warna' => 'purple',
-        ],
-        [
-            'judul' => 'Siswa Sudah Membayar',
-            'nilai' => '—',
-            'keterangan' => 'Siswa telah melunasi SPP',
-            'ikon' => 'M9 12l2 2 4-4 M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
-            'warna' => 'green',
-        ],
-        [
-            'judul' => 'Siswa Belum Membayar',
-            'nilai' => '—',
-            'keterangan' => 'Siswa memiliki tunggakan',
-            'ikon' => 'M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m6-10a4 4 0 100-8 4 4 0 000 8zm9-5v4m0 3h.01',
-            'warna' => 'red',
-        ],
-        [
-            'judul' => 'Total Tunggakan',
-            'nilai' => '—',
-            'keterangan' => 'Akumulasi SPP belum dibayar',
-            'ikon' => 'M12 8v4m0 4h.01 M10 3h4l8 15H2z',
-            'warna' => 'yellow',
-        ],
-    ];
-@endphp
-
 <div class="space-y-6">
 
     {{-- HEADER DASHBOARD --}}
@@ -72,7 +25,7 @@
 
         <div class="bg-yellow-100 text-yellow-800
                     px-4 py-2 rounded-lg text-sm font-medium">
-            Tahun Ajaran —
+            Tahun Ajaran {{ $tahunAjaranLabel }}
         </div>
 
     </div>
@@ -348,26 +301,81 @@
 
 
     {{-- GRAFIK PEMASUKAN SPP --}}
-    <div class="bg-white rounded-2xl border border-gray-100
-                shadow-sm p-5 md:p-6">
+    <div class="overflow-hidden rounded-2xl border border-slate-800
+                bg-slate-950 text-white shadow-xl">
 
-        <div class="flex flex-col md:flex-row
-                    justify-between gap-4 mb-6">
+        <div class="flex flex-col gap-5 p-5 md:flex-row md:items-start
+                    md:justify-between md:p-7">
 
             <div>
-                <h2 class="text-lg font-bold text-gray-800">
-                    Grafik Pemasukan SPP
-                </h2>
-
-                <p class="text-sm text-gray-500 mt-1">
-                    Perkembangan pemasukan SPP siswa.
+                <p class="text-sm font-medium text-slate-400">
+                    Performa Pemasukan SPP
+                </p>
+                <div class="mt-3 flex flex-wrap items-end gap-x-4 gap-y-2">
+                    <h2 class="text-3xl font-bold tracking-tight md:text-4xl">
+                        Rp {{ number_format($pemasukanTahunIni, 0, ',', '.') }}
+                    </h2>
+                    <span class="mb-1 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold
+                        {{ $trenBulanan >= 0 ? 'bg-emerald-400/10 text-emerald-300' : 'bg-rose-400/10 text-rose-300' }}">
+                        <span aria-hidden="true">{{ $trenBulanan >= 0 ? '↗' : '↘' }}</span>
+                        {{ number_format(abs($trenBulanan), 1, ',', '.') }}% bulan ini
+                    </span>
+                </div>
+                <p class="mt-2 text-sm text-slate-400">
+                    Total pemasukan tahun {{ now()->year }} · Dibandingkan bulan sebelumnya
                 </p>
             </div>
 
+            <div class="inline-flex w-fit items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-medium text-slate-300">
+                <span class="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_10px_2px_rgba(52,211,153,0.65)]"></span>
+                SPP · {{ $tahunAjaranLabel }}
+            </div>
         </div>
 
-        <div class="flex h-80 items-center justify-center text-sm text-gray-500">
-            Data grafik belum tersedia.
+        <div class="px-3 pb-5 md:px-7 md:pb-7">
+            <div class="h-64 w-full md:h-80">
+                <svg class="h-full w-full overflow-visible" viewBox="0 0 980 310"
+                     preserveAspectRatio="none" role="img"
+                     aria-label="Grafik garis pemasukan SPP per bulan tahun {{ now()->year }}">
+                    <defs>
+                        <linearGradient id="income-area-gradient" x1="0" x2="0" y1="0" y2="1">
+                            <stop offset="0%" stop-color="#34d399" stop-opacity="0.34" />
+                            <stop offset="100%" stop-color="#34d399" stop-opacity="0" />
+                        </linearGradient>
+                        <filter id="income-line-glow" x="-30%" y="-30%" width="160%" height="160%">
+                            <feGaussianBlur stdDeviation="4" result="blur" />
+                            <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+                        </filter>
+                    </defs>
+
+                    @foreach ([65, 125, 185, 245] as $gridY)
+                        <line x1="28" y1="{{ $gridY }}" x2="952" y2="{{ $gridY }}"
+                              stroke="#334155" stroke-width="1" stroke-dasharray="4 8" />
+                    @endforeach
+
+                    <path d="{{ $grafikAreaPath }}" fill="url(#income-area-gradient)" />
+                    <path d="{{ $grafikPath }}" fill="none" stroke="#34d399"
+                          stroke-width="4" stroke-linecap="round" stroke-linejoin="round"
+                          vector-effect="non-scaling-stroke" filter="url(#income-line-glow)" />
+
+                    @foreach ($grafikPoints as $point)
+                        <circle cx="{{ $point['x'] }}" cy="{{ $point['y'] }}" r="5"
+                                fill="#0f172a" stroke="#6ee7b7" stroke-width="3"
+                                vector-effect="non-scaling-stroke">
+                            <title>{{ $point['label'] }}: Rp {{ number_format($point['nilai'], 0, ',', '.') }}</title>
+                        </circle>
+                    @endforeach
+
+                    @foreach ($grafikPoints as $point)
+                        <text x="{{ $point['x'] }}" y="300" text-anchor="middle"
+                              fill="#94a3b8" font-size="12">{{ $point['label'] }}</text>
+                    @endforeach
+                </svg>
+            </div>
+            <div class="mt-4 flex items-center justify-between border-t border-slate-800 pt-4 text-xs text-slate-400">
+                <span>Pemasukan tercatat</span>
+                <span class="font-medium text-slate-300">Bulan berjalan: Rp {{ number_format($pemasukanBulanBerjalan, 0, ',', '.') }}</span>
+            </div>
         </div>
 
     </div>
@@ -434,16 +442,15 @@
                             </td>
 
                             <td class="px-4 py-4">
-                                <span class="px-3 py-1 rounded-full
-                                             text-xs bg-green-100
-                                             text-green-700">
-                                    Berhasil
+                                <span class="px-3 py-1 rounded-full text-xs
+                                    {{ strtolower($item['status']) === 'lunas' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700' }}">
+                                    {{ $item['status'] }}
                                 </span>
                             </td>
 
                             <td class="px-4 py-4">
-                                <span class="text-green-700 font-semibold">
-                                    Terkirim
+                                <span class="font-semibold {{ $item['kuitansi'] === 'Tersedia' ? 'text-green-700' : 'text-gray-500' }}">
+                                    {{ $item['kuitansi'] }}
                                 </span>
                             </td>
 
@@ -498,7 +505,7 @@
                     <tr>
                         <th class="px-4 py-3">Nama Siswa</th>
                         <th class="px-4 py-3">Kelas</th>
-                        <th class="px-4 py-3">Bulan Tertunggak</th>
+                        <th class="px-4 py-3">Tahun Ajaran</th>
                         <th class="px-4 py-3">Total Tunggakan</th>
                         <th class="px-4 py-3">Status</th>
                     </tr>

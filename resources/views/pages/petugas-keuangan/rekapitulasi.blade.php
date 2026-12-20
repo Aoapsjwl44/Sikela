@@ -7,112 +7,9 @@
 @section('content')
 
 @php
-    use Carbon\Carbon;
-
-    $tingkatPetugas = auth()->user()->tingkat?->nama_tingkat ?? 'Belum ditentukan';
-
-    $jenis = request('jenis', 'bulanan');
-
-    if (!in_array($jenis, ['harian', 'bulanan', 'tahunan'])) {
-        $jenis = 'bulanan';
-    }
-
-    $tahun = request('tahun', '2026');
-    $tanggalMulai = request('tanggal_mulai', '2026-03-01');
-    $tanggalSelesai = request('tanggal_selesai', '2026-03-31');
-    $tahunMulai = request('tahun_mulai', '2024');
-    $tahunSelesai = request('tahun_selesai', '2026');
-
-    $namaBulan = [
-        1 => 'Januari', 2 => 'Februari', 3 => 'Maret',
-        4 => 'April', 5 => 'Mei', 6 => 'Juni',
-        7 => 'Juli', 8 => 'Agustus', 9 => 'September',
-        10 => 'Oktober', 11 => 'November', 12 => 'Desember'
-    ];
-
-    // ==========================================
-    // DATA CONTOH
-    // Ganti dengan data dari database nantinya.
-    // ==========================================
-
-    $dataHarian = [
-        ['tanggal' => '2026-03-01', 'transaksi' => 5, 'pemasukan' => 1500000],
-        ['tanggal' => '2026-03-02', 'transaksi' => 3, 'pemasukan' => 900000],
-        ['tanggal' => '2026-03-03', 'transaksi' => 4, 'pemasukan' => 1200000],
-        ['tanggal' => '2026-03-04', 'transaksi' => 2, 'pemasukan' => 600000],
-        ['tanggal' => '2026-03-05', 'transaksi' => 6, 'pemasukan' => 1800000],
-        ['tanggal' => '2026-03-06', 'transaksi' => 3, 'pemasukan' => 900000],
-        ['tanggal' => '2026-03-07', 'transaksi' => 4, 'pemasukan' => 1200000],
-        ['tanggal' => '2026-03-08', 'transaksi' => 0, 'pemasukan' => 0],
-        ['tanggal' => '2026-03-09', 'transaksi' => 5, 'pemasukan' => 1500000],
-        ['tanggal' => '2026-03-10', 'transaksi' => 4, 'pemasukan' => 1200000],
-    ];
-
-    $dataBulanan = [
-        ['bulan' => 1, 'tahun' => 2026, 'transaksi' => 30, 'pemasukan' => 9000000],
-        ['bulan' => 2, 'tahun' => 2026, 'transaksi' => 25, 'pemasukan' => 7500000],
-        ['bulan' => 3, 'tahun' => 2026, 'transaksi' => 30, 'pemasukan' => 9000000],
-        ['bulan' => 4, 'tahun' => 2026, 'transaksi' => 0, 'pemasukan' => 0],
-        ['bulan' => 5, 'tahun' => 2026, 'transaksi' => 0, 'pemasukan' => 0],
-        ['bulan' => 6, 'tahun' => 2026, 'transaksi' => 0, 'pemasukan' => 0],
-        ['bulan' => 7, 'tahun' => 2026, 'transaksi' => 0, 'pemasukan' => 0],
-        ['bulan' => 8, 'tahun' => 2026, 'transaksi' => 0, 'pemasukan' => 0],
-        ['bulan' => 9, 'tahun' => 2026, 'transaksi' => 0, 'pemasukan' => 0],
-        ['bulan' => 10, 'tahun' => 2026, 'transaksi' => 0, 'pemasukan' => 0],
-        ['bulan' => 11, 'tahun' => 2026, 'transaksi' => 0, 'pemasukan' => 0],
-        ['bulan' => 12, 'tahun' => 2026, 'transaksi' => 0, 'pemasukan' => 0],
-    ];
-
-    $dataTahunan = [
-        ['tahun' => 2022, 'transaksi' => 180, 'pemasukan' => 54000000],
-        ['tahun' => 2023, 'transaksi' => 210, 'pemasukan' => 63000000],
-        ['tahun' => 2024, 'transaksi' => 230, 'pemasukan' => 69000000],
-        ['tahun' => 2025, 'transaksi' => 250, 'pemasukan' => 75000000],
-        ['tahun' => 2026, 'transaksi' => 85, 'pemasukan' => 25500000],
-    ];
-
-    // ==========================================
-    // PILIH DATA BERDASARKAN JENIS REKAP
-    // ==========================================
-
-    if ($jenis === 'harian') {
-        $rekap = array_values(array_filter($dataHarian, function ($item) use ($tanggalMulai, $tanggalSelesai) {
-            return $item['tanggal'] >= $tanggalMulai
-                && $item['tanggal'] <= $tanggalSelesai;
-        }));
-
-        $judulTabel = 'Rekap Pemasukan Harian';
-        $labelKolom = 'Tanggal';
-
-    } elseif ($jenis === 'bulanan') {
-        $rekap = array_values(array_filter($dataBulanan, function ($item) use ($tahun) {
-            return (string) $item['tahun'] === (string) $tahun;
-        }));
-
-        $judulTabel = 'Rekap Pemasukan Bulanan';
-        $labelKolom = 'Bulan';
-
-    } else {
-        $rekap = array_values(array_filter($dataTahunan, function ($item) use ($tahunMulai, $tahunSelesai) {
-            return $item['tahun'] >= (int) $tahunMulai
-                && $item['tahun'] <= (int) $tahunSelesai;
-        }));
-
-        $judulTabel = 'Rekap Pemasukan Tahunan';
-        $labelKolom = 'Tahun';
-    }
-
-    $totalTransaksi = array_sum(array_column($rekap, 'transaksi'));
-    $totalPemasukan = array_sum(array_column($rekap, 'pemasukan'));
-
-    $jumlahPeriode = count(array_filter($rekap, function ($item) {
-        return $item['transaksi'] > 0;
-    }));
-
     $formatTanggal = function ($tanggal) {
-        return Carbon::parse($tanggal)->translatedFormat('d F Y');
+        return \Illuminate\Support\Carbon::parse($tanggal)->translatedFormat('d F Y');
     };
-
 @endphp
 
 
@@ -138,7 +35,7 @@
                 <path d="M19 21V11l-6-4"/>
             </svg>
             <span class="text-sm font-semibold">
-                Tingkat {{ $tingkatPetugas }}
+                Tingkat {{ $tingkatPetugas ?? 'Belum ditentukan' }}
             </span>
         </div>
     </div>
@@ -332,11 +229,11 @@
                     </label>
                     <select name="tahun"
                             class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
-                        @for ($i = 2022; $i <= 2030; $i++)
-                            <option value="{{ $i }}" {{ (string) $tahun === (string) $i ? 'selected' : '' }}>
-                                {{ $i }}
+                        @foreach ($tahunTersedia as $tahunPilihan)
+                            <option value="{{ $tahunPilihan }}" @selected((int) $tahun === (int) $tahunPilihan)>
+                                {{ $tahunPilihan }}
                             </option>
-                        @endfor
+                        @endforeach
                     </select>
                 </div>
 
@@ -348,11 +245,11 @@
                     </label>
                     <select name="tahun_mulai"
                             class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
-                        @for ($i = 2022; $i <= 2030; $i++)
-                            <option value="{{ $i }}" {{ (string) $tahunMulai === (string) $i ? 'selected' : '' }}>
-                                {{ $i }}
+                        @foreach ($tahunTersedia as $tahunPilihan)
+                            <option value="{{ $tahunPilihan }}" @selected((int) $tahunMulai === (int) $tahunPilihan)>
+                                {{ $tahunPilihan }}
                             </option>
-                        @endfor
+                        @endforeach
                     </select>
                 </div>
 
@@ -362,11 +259,11 @@
                     </label>
                     <select name="tahun_selesai"
                             class="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
-                        @for ($i = 2022; $i <= 2030; $i++)
-                            <option value="{{ $i }}" {{ (string) $tahunSelesai === (string) $i ? 'selected' : '' }}>
-                                {{ $i }}
+                        @foreach ($tahunTersedia as $tahunPilihan)
+                            <option value="{{ $tahunPilihan }}" @selected((int) $tahunSelesai === (int) $tahunPilihan)>
+                                {{ $tahunPilihan }}
                             </option>
-                        @endfor
+                        @endforeach
                     </select>
                 </div>
 

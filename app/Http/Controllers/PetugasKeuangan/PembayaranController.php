@@ -5,27 +5,134 @@ namespace App\Http\Controllers\PetugasKeuangan;
 use App\Http\Controllers\Controller;
 use App\Models\TransaksiSpp;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class PembayaranController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        return view('pages.petugas-keuangan.pembayaran.index');
+        $user = auth()->user();
+        $tingkat = $user->tingkat_id
+            ? DB::table('tingkat_kelas')->where('id', $user->tingkat_id)->value('nama_tingkat')
+            : null;
+
+        $query = DB::table('transaksi_spp')
+            ->join('siswa', 'siswa.id', '=', 'transaksi_spp.siswa_id')
+            ->leftJoin('kelas', 'kelas.id', '=', 'siswa.kelas_id')
+            ->leftJoin('jurusans', 'jurusans.id', '=', 'kelas.jurusan_id')
+            ->whereNull('siswa.deleted_at');
+
+        if ($user->tingkat_id) {
+            $query->where('siswa.tingkat_id', $user->tingkat_id);
+        }
+
+        if ($request->filled('cari')) {
+            $search = trim($request->string('cari')->toString());
+            $query->where(function ($builder) use ($search) {
+                $builder->where('siswa.nama_lengkap', 'like', "%{$search}%")
+                    ->orWhere('siswa.NIS', 'like', "%{$search}%")
+                    ->orWhere('transaksi_spp.kode_transaksi', 'like', "%{$search}%")
+                    ->orWhere('transaksi_spp.nomor_kuitansi', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('bulan') && ctype_digit((string) $request->input('bulan'))) {
+            $query->whereMonth('transaksi_spp.tanggal_bayar', (int) $request->input('bulan'));
+        }
+
+        if ($request->filled('jurusan')) {
+            $query->where('jurusans.id', $request->input('jurusan'));
+        }
+
+        $statusFilter = [
+            'Berhasil' => 'lunas',
+            'Menunggu' => 'menunggu',
+            'Ditolak' => 'ditolak',
+        ];
+        if (isset($statusFilter[$request->input('status')])) {
+            $query->where('transaksi_spp.status', $statusFilter[$request->input('status')]);
+        }
+
+        $summary = (clone $query)->selectRaw(
+            "COUNT(*) as total_transaksi,
+            SUM(CASE WHEN LOWER(transaksi_spp.status) = 'lunas' THEN transaksi_spp.nominal_bayar ELSE 0 END) as total_pemasukan,
+            SUM(CASE WHEN DATE(transaksi_spp.tanggal_bayar) = ? THEN 1 ELSE 0 END) as transaksi_hari_ini",
+            [today()->toDateString()]
+        )->first();
+
+        $transaksi = $query
+            ->select([
+                'transaksi_spp.id',
+                'transaksi_spp.kode_transaksi',
+                'transaksi_spp.nomor_kuitansi',
+                'transaksi_spp.tahun_ajaran_id',
+                'transaksi_spp.nominal_bayar',
+                'transaksi_spp.metode_pembayaran',
+                'transaksi_spp.status',
+                'transaksi_spp.tanggal_bayar',
+                'siswa.nama_lengkap',
+                'siswa.NIS',
+                'kelas.nama_kelas',
+                'jurusans.nama_jurusan',
+                'tahun_ajaran.tahun as tahun_ajaran',
+            ])
+            ->leftJoin('tahun_ajaran', 'tahun_ajaran.id', '=', 'transaksi_spp.tahun_ajaran_id')
+            ->orderByDesc('transaksi_spp.tanggal_bayar')
+            ->orderByDesc('transaksi_spp.id')
+            ->paginate(10)
+            ->withQueryString()
+            ->through(fn ($item) => [
+                'id' => $item->id,
+                'kode' => $item->nomor_kuitansi ?: ($item->kode_transaksi ?: 'TRX-'.str_pad((string) $item->id, 6, '0', STR_PAD_LEFT)),
+                'nama' => $item->nama_lengkap,
+                'nis' => $item->NIS,
+                'kelas' => $item->nama_kelas ?? '—',
+                'jurusan' => $item->nama_jurusan ?? '—',
+                'bulan' => $item->tahun_ajaran ?? '—',
+                'tanggal' => $item->tanggal_bayar ? Carbon::parse($item->tanggal_bayar)->translatedFormat('d M Y') : '—',
+                'jumlah' => (float) $item->nominal_bayar,
+                'metode' => ucfirst($item->metode_pembayaran ?? '—'),
+                'status' => match (strtolower((string) $item->status)) {
+                    'lunas' => 'Berhasil',
+                    'ditolak', 'gagal' => 'Ditolak',
+                    default => 'Menunggu',
+                },
+                'kuitansi_id' => $item->id,
+            ]);
+
+        $jurusanOptions = DB::table('jurusans')
+            ->join('kelas', 'kelas.jurusan_id', '=', 'jurusans.id')
+            ->join('siswa', 'siswa.kelas_id', '=', 'kelas.id')
+            ->whereNull('siswa.deleted_at')
+            ->when($user->tingkat_id, fn ($builder) => $builder->where('siswa.tingkat_id', $user->tingkat_id))
+            ->select('jurusans.id', 'jurusans.nama_jurusan')
+            ->distinct()
+            ->orderBy('jurusans.nama_jurusan')
+            ->get();
+
+        return view('pages.petugas-keuangan.pembayaran.index', [
+            'tingkat' => $tingkat ?? 'Belum ditentukan',
+            'transaksi' => $transaksi,
+            'totalTransaksi' => (int) ($summary->total_transaksi ?? 0),
+            'totalPemasukan' => (float) ($summary->total_pemasukan ?? 0),
+            'transaksiHariIni' => (int) ($summary->transaksi_hari_ini ?? 0),
+            'jurusanOptions' => $jurusanOptions,
+        ]);
     }
 
     public function create()
     {
         $user = auth()->user();
 
-        if (!$user) {
+        if ($user === null) {
             return redirect()->route('login')
                 ->with('error', 'Silakan login terlebih dahulu.');
         }
 
-        if (!$user->tingkat_id) {
+        if (empty($user->tingkat_id)) {
             abort(403, 'Akun Petugas Keuangan belum memiliki tingkat yang ditugaskan.');
         }
 
@@ -65,7 +172,7 @@ class PembayaranController extends Controller
             ? DB::table('tingkat_kelas')->where('id', $tingkatId)->first()
             : null;
 
-        if (! $tingkat) {
+        if ($tingkat === null) {
             throw ValidationException::withMessages([
                 'tingkat_id' => 'Tingkat kelas belum ditetapkan untuk akun petugas ini.',
             ]);
@@ -113,7 +220,7 @@ class PembayaranController extends Controller
             'status' => 'lunas',
         ]);
 
-        $transaksi->nomor_kuitansi = 'KWT/' . date('Y') . '/' . str_pad((string) $transaksi->id, 5, '0', STR_PAD_LEFT);
+        $transaksi->nomor_kuitansi = 'KWT/'.date('Y').'/'.str_pad((string) $transaksi->id, 5, '0', STR_PAD_LEFT);
         $transaksi->save();
 
         return redirect()

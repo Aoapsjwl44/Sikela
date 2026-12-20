@@ -6,77 +6,6 @@
 
 @section('content')
 
-@php
-    // Data contoh untuk tampilan
-    $tingkat = auth()->user()->tingkat ?? 'X';
-
-    $transaksi = [
-        [
-            'kode' => 'SPP-202612-001',
-            'nama' => 'Ahmad Fauzi',
-            'nis' => '2026001',
-            'kelas' => 'X PPLG 1',
-            'jurusan' => 'PPLG',
-            'bulan' => 'Desember',
-            'tanggal' => '06 Des 2026',
-            'jumlah' => 250000,
-            'metode' => 'Tunai',
-            'status' => 'Berhasil',
-        ],
-        [
-            'kode' => 'SPP-202612-002',
-            'nama' => 'Siti Rahma',
-            'nis' => '2026002',
-            'kelas' => 'X PPLG 1',
-            'jurusan' => 'PPLG',
-            'bulan' => 'Desember',
-            'tanggal' => '06 Des 2026',
-            'jumlah' => 250000,
-            'metode' => 'Transfer',
-            'status' => 'Berhasil',
-        ],
-        [
-            'kode' => 'SPP-202612-003',
-            'nama' => 'Muhammad Rizki',
-            'nis' => '2026003',
-            'kelas' => 'X TJKT 2',
-            'jurusan' => 'TJKT',
-            'bulan' => 'Desember',
-            'tanggal' => '05 Des 2026',
-            'jumlah' => 250000,
-            'metode' => 'Tunai',
-            'status' => 'Berhasil',
-        ],
-        [
-            'kode' => 'SPP-202612-004',
-            'nama' => 'Dewi Anggraini',
-            'nis' => '2026004',
-            'kelas' => 'X TJKT 2',
-            'jurusan' => 'TJKT',
-            'bulan' => 'Desember',
-            'tanggal' => '04 Des 2026',
-            'jumlah' => 250000,
-            'metode' => 'Transfer',
-            'status' => 'Menunggu',
-        ],
-    ];
-
-    $transaksi = collect($transaksi);
-
-    if (request('jurusan')) {
-        $transaksi = $transaksi
-            ->where('jurusan', request('jurusan'))
-            ->values();
-    }
-
-    $totalTransaksi = count($transaksi);
-    $totalPemasukan = collect($transaksi)
-        ->where('status', 'Berhasil')
-        ->sum('jumlah');
-    $transaksiHariIni = collect($transaksi)
-        ->where('tanggal', date('d M Y'))
-        ->count();
-@endphp
 
 <div class="space-y-6">
 
@@ -298,8 +227,8 @@
                             'Oktober', 'November', 'Desember'
                         ] as $bulan)
 
-                            <option value="{{ $bulan }}"
-                                @selected(request('bulan') == $bulan)>
+                            <option value="{{ $loop->iteration }}"
+                                @selected((string) request('bulan') === (string) $loop->iteration)>
                                 {{ $bulan }}
                             </option>
 
@@ -320,10 +249,10 @@
                                    focus:ring-2 focus:ring-green-500">
 
                         <option value="">Semua Jurusan</option>
-                        @foreach(['PPLG', 'TJKT', 'MPLB', 'AKL', 'DKV', 'OTOMOTIF'] as $jurusan)
-                            <option value="{{ $jurusan }}"
-                                @selected(request('jurusan') === $jurusan)>
-                                {{ $jurusan }}
+                        @foreach($jurusanOptions as $jurusan)
+                            <option value="{{ $jurusan->id }}"
+                                @selected((string) request('jurusan') === (string) $jurusan->id)>
+                                {{ $jurusan->nama_jurusan }}
                             </option>
                         @endforeach
 
@@ -392,7 +321,7 @@
                         <th class="px-5 py-4">Kode Transaksi</th>
                         <th class="px-5 py-4">Siswa</th>
                         <th class="px-5 py-4">Kelas</th>
-                        <th class="px-5 py-4">Bulan</th>
+                        <th class="px-5 py-4">Tahun Ajaran</th>
                         <th class="px-5 py-4">Tanggal</th>
                         <th class="px-5 py-4">Jumlah</th>
                         <th class="px-5 py-4">Metode</th>
@@ -408,7 +337,7 @@
                         <tr class="hover:bg-gray-50 transition">
 
                             <td class="px-5 py-4 text-gray-500">
-                                {{ $index + 1 }}
+                                {{ ($transaksi->firstItem() ?? 1) + $index }}
                             </td>
 
                             <td class="px-5 py-4">
@@ -480,9 +409,8 @@
                             <td class="px-5 py-4">
                                 <div class="flex items-center justify-center gap-2">
 
-                                    <button type="button"
-                                            onclick="alert('Detail transaksi {{ $item['kode'] }}')"
-                                            title="Detail"
+                                        <a href="{{ route('petugas-keuangan.kuitansi.show', $item['kuitansi_id']) }}"
+                                            title="Lihat detail dan kuitansi"
                                             class="w-9 h-9 rounded-lg bg-blue-50
                                                    text-blue-600 hover:bg-blue-100
                                                    flex items-center justify-center">
@@ -495,11 +423,10 @@
                                             <path d="m21 21-4.35-4.35"/>
                                             <path d="M11 8v6m-3-3h6"/>
                                         </svg>
-                                    </button>
+                                    </a>
 
                                     @if($item['status'] === 'Berhasil')
-                                        <button type="button"
-                                                onclick="window.print()"
+                                        <a href="{{ route('petugas-keuangan.kuitansi.show', $item['kuitansi_id']) }}"
                                                 title="Cetak Kuitansi"
                                                 class="w-9 h-9 rounded-lg bg-green-50
                                                        text-green-700 hover:bg-green-100
@@ -516,7 +443,7 @@
                                                          a2 2 0 0 1-2 2h-2"/>
                                                 <path d="M6 14h12v8H6z"/>
                                             </svg>
-                                        </button>
+                                        </a>
                                     @endif
 
                                 </div>
@@ -565,13 +492,11 @@
                     justify-between items-center gap-3">
 
             <p class="text-xs text-gray-500">
-                Menampilkan {{ count($transaksi) }} transaksi contoh
-                untuk kelas {{ $tingkat }}.
+                Menampilkan {{ $transaksi->firstItem() ?? 0 }}–{{ $transaksi->lastItem() ?? 0 }} dari {{ $transaksi->total() }} transaksi
+                untuk tingkat {{ $tingkat }}.
             </p>
 
-            <span class="text-xs text-gray-400">
-                Data sementara untuk desain tampilan
-            </span>
+            {{ $transaksi->links() }}
 
         </div>
 
