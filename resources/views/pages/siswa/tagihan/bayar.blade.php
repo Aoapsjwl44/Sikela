@@ -143,6 +143,21 @@
         <div class="flex min-w-0 flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-6 lg:col-span-5">
             <form action="{{ url('/siswa/tagihan/store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
                 @csrf
+
+                @if ($errors->any())
+                    <div class="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+                        <ul class="list-disc space-y-1 pl-4">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                <input type="hidden" name="tahun_ajaran_id" value="{{ old('tahun_ajaran_id', $tahunAjaranId ?? '') }}">
+                <input type="hidden" name="tingkat_saat_bayar" value="{{ old('tingkat_saat_bayar', $tingkatSaatBayar ?? (Auth::user()?->siswa?->kelas ?? 'X')) }}">
+                <input type="hidden" name="nominal_bayar" value="{{ old('nominal_bayar', $nominalBayar ?? 350000) }}">
+
                 <div>
                     <h3 class="text-base font-bold text-slate-800">Konfirmasi Pembayaran</h3>
                     <p class="mt-0.5 text-xs text-slate-500">Unggah foto/screenshot bukti transfer agar segera diverifikasi.</p>
@@ -152,16 +167,15 @@
                 <div>
                     <label class="mb-1.5 block text-xs font-bold text-slate-700">Metode yang Digunakan</label>
                     <select name="metode_pembayaran" class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-xs text-slate-700 focus:border-emerald-600 focus:outline-none">
-                        <option value="QRIS">QRIS Sekolah</option>
-                        <option value="Transfer Bank BRI">Transfer Bank BRI</option>
-                        <option value="Transfer Bank BSI">Transfer Bank BSI</option>
+                        <option value="transfer" {{ old('metode_pembayaran') === 'transfer' ? 'selected' : '' }}>QRIS / Transfer Bank (BRI / BSI)</option>
+                        <option value="tunai" {{ old('metode_pembayaran') === 'tunai' ? 'selected' : '' }}>Tunai</option>
                     </select>
                 </div>
 
                 <!-- Input Tanggal Bayar -->
                 <div>
                     <label class="mb-1.5 block text-xs font-bold text-slate-700">Tanggal Transfer</label>
-                    <input type="date" name="tanggal_bayar" value="{{ date('Y-m-d') }}" required
+                    <input type="date" name="tanggal_bayar" value="{{ old('tanggal_bayar', date('Y-m-d')) }}" required
                            class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs text-slate-700 focus:border-emerald-600 focus:outline-none">
                 </div>
 
@@ -183,7 +197,7 @@
                 <!-- Catatan Opsional -->
                 <div>
                     <label class="mb-1.5 block text-xs font-bold text-slate-700">Catatan (Opsional)</label>
-                    <input type="text" name="catatan" placeholder="Misal: Bayar atas nama Budi XI RPL 1"
+                    <input type="text" name="catatan" value="{{ old('catatan') }}" placeholder="Misal: Bayar atas nama Budi XI RPL 1"
                            class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs text-slate-700 focus:border-emerald-600 focus:outline-none">
                 </div>
 

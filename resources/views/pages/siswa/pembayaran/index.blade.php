@@ -32,7 +32,7 @@
                         {{ $item->tahunAjaran->tahun ?? ('Tingkat '.($item->tingkat_saat_bayar ?? '-')) }}
                     </td>
                     <td class="px-6 py-4 font-semibold text-green-600">
-                        Rp {{ number_format($item->nominal_bayar, 0, ',', '.') }}
+                        Rp {{ number_format($item->nominal_bayar ?? $item->nominal ?? 0, 0, ',', '.') }}
                     </td>
                     <td class="px-6 py-4 uppercase">
                         {{ $item->metode_pembayaran }}
@@ -51,7 +51,7 @@
                     </td>
                     <td class="px-6 py-4 text-center">
                         @if($item->status == 'lunas' || $item->status == 'terverifikasi')
-                            <a href="{{ route('siswa.pembayaran.index', $item->id) }}" target="_blank" class="inline-flex items-center gap-1 rounded bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-600 hover:bg-blue-100">
+                            <a href="{{ route('siswa.pembayaran.kuitansi.pdf', $item->id) }}" class="inline-flex items-center gap-1 rounded bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-600 hover:bg-blue-100">
                                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
                                 Kuitansi PDF
                             </a>
