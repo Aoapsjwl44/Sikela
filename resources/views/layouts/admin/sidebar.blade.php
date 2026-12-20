@@ -89,7 +89,7 @@
             <!-- Monitoring Keuangan -->
             <div>
                 @php
-                    $isFinanceActive = request()->routeIs('admin.keuangan.*') || request()->routeIs('admin.jenis-pembayaran.*') || request()->routeIs('admin.tunggakan.*') || request()->routeIs('admin.transaksi.*');
+                    $isFinanceActive = request()->routeIs('admin.keuangan.*') || request()->routeIs('admin.jenis-pembayaran.*') || request()->routeIs('admin.tunggakan.*') || request()->routeIs('admin.transaksi.*') || request()->routeIs('admin.anggaran.*');
                 @endphp
                 <button type="button" aria-expanded="{{ $isFinanceActive ? 'true' : 'false' }}" data-sidebar-menu="menu-finance" class="sidebar-menu-toggle group flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[13px] font-medium text-emerald-100/90 transition-all hover:bg-emerald-800/60 hover:text-white">
                     <span class="flex items-center gap-3 truncate">
@@ -106,6 +106,7 @@
                     <a href="{{ route('admin.jenis-pembayaran.index') }}" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition {{ request()->routeIs('admin.jenis-pembayaran.*') ? 'bg-emerald-800/80 text-white font-semibold' : 'text-emerald-200/85 hover:bg-emerald-800/50 hover:text-white' }}">Jenis Pembayaran &amp; Tarif</a>
                     <a href="{{ route('admin.tunggakan.index') }}" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition {{ request()->routeIs('admin.tunggakan.*') ? 'bg-emerald-800/80 text-white font-semibold' : 'text-emerald-200/85 hover:bg-emerald-800/50 hover:text-white' }}">Data Tunggakan</a>
                     <a href="{{ route('admin.transaksi.index') }}" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition {{ request()->routeIs('admin.transaksi.*') ? 'bg-emerald-800/80 text-white font-semibold' : 'text-emerald-200/85 hover:bg-emerald-800/50 hover:text-white' }}">Riwayat Transaksi</a>
+                    <a href="{{ route('admin.anggaran.index') }}" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition {{ request()->routeIs('admin.anggaran.*') ? 'bg-emerald-800/80 text-white font-semibold' : 'text-emerald-200/85 hover:bg-emerald-800/50 hover:text-white' }}">Persetujuan Anggaran</a>
                 </div>
             </div>
         </div>

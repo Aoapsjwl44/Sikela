@@ -30,21 +30,18 @@
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Tingkatan Kelas</label>
                     <select name="tingkatan" class="w-full text-sm border-slate-300 rounded-xl focus:ring-emerald-500">
                         <option value="semua">Semua Tingkatan (X, XI, XII)</option>
-                        <option value="X">Kelas X</option>
-                        <option value="XI">Kelas XI</option>
-                        <option value="XII">Kelas XII</option>
+                        @foreach($tingkatOptions as $tingkat)
+                            <option value="{{ $tingkat->nama_tingkat }}">{{ $tingkat->nama_tingkat }}</option>
+                        @endforeach
                     </select>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Jurusan</label>
                     <select name="jurusan" class="w-full text-sm border-slate-300 rounded-xl focus:ring-emerald-500">
                         <option value="semua">Semua Jurusan</option>
-                        <option value="pplg">PPLG (Pengembangan Perangkat Lunak & GIM)</option>
-                        <option value="akuntansi">Akuntansi</option>
-                        <option value="dkv">DKV (Desain Komunikasi Visual)</option>
-                        <option value="mplb">MPLB (Manajemen Perkantoran & Layanan Bisnis)</option>
-                        <option value="tjkt">TJKT (Teknik Jaringan Komputer & Telekomunikasi)</option>
-                        <option value="otomotif">Otomotif</option>
+                        @foreach($jurusanOptions as $jurusan)
+                            <option value="{{ $jurusan->id }}">{{ $jurusan->kode_jurusan }} - {{ $jurusan->nama_jurusan }}</option>
+                        @endforeach
                     </select>
                 </div>
             </div>
@@ -65,8 +62,11 @@
 
                 <!-- Input Cari Siswa Tertentu (Hidden secara default) -->
                 <div id="wrapperSiswaTertentu" class="hidden p-4 bg-slate-50 rounded-xl border border-slate-200">
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Cari Nama / NIS Siswa</label>
-                    <input type="text" name="siswa_tertentu" class="w-full text-sm border-slate-300 rounded-xl focus:ring-emerald-500" placeholder="Ketik nama atau NIS siswa yang ingin diingatkan...">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Pilih Siswa</label>
+                    <select id="siswa_id" name="siswa_id" class="w-full text-sm border-slate-300 rounded-xl focus:ring-emerald-500">
+                        <option value="">Pilih tingkat dan jurusan terlebih dahulu</option>
+                    </select>
+                    <p id="siswaFilterInfo" class="mt-1 text-[11px] text-slate-500">Daftar siswa akan mengikuti tingkat dan jurusan yang dipilih.</p>
                 </div>
             </div>
 
@@ -91,9 +91,74 @@
         const wrapper = document.getElementById('wrapperSiswaTertentu');
         if (show) {
             wrapper.classList.remove('hidden');
+            loadSiswaOptions();
         } else {
             wrapper.classList.add('hidden');
         }
     }
+
+    function loadSiswaOptions() {
+        const tingkat = document.querySelector('[name="tingkatan"]').value;
+        const jurusan = document.querySelector('[name="jurusan"]').value;
+        const siswaSelect = document.getElementById('siswa_id');
+        const info = document.getElementById('siswaFilterInfo');
+
+        siswaSelect.innerHTML = '<option value="">Memuat data siswa...</option>';
+        siswaSelect.disabled = true;
+
+        if (tingkat === 'semua' || jurusan === 'semua') {
+            siswaSelect.innerHTML = '<option value="">Pilih tingkat dan jurusan yang spesifik</option>';
+            siswaSelect.disabled = false;
+            info.textContent = 'Untuk daftar siswa tertentu, pilih tingkat dan jurusan yang spesifik.';
+            info.className = 'mt-1 text-[11px] text-rose-600';
+            return;
+        }
+
+        const params = new URLSearchParams({
+            tingkatan: tingkat,
+            jurusan: jurusan,
+        });
+
+        fetch(`{{ route('bendahara.tagihan.distribusi.siswa') }}?${params.toString()}`, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        })
+            .then(response => {
+                if (!response.ok) throw new Error('Gagal memuat data siswa.');
+                return response.json();
+            })
+            .then(data => {
+                siswaSelect.innerHTML = '<option value="">Pilih siswa</option>';
+                (data.siswas || []).forEach(siswa => {
+                    const option = document.createElement('option');
+                    option.value = siswa.id;
+                    option.textContent = `${siswa.nama_lengkap} (NIS: ${siswa.NIS})`;
+                    siswaSelect.appendChild(option);
+                });
+
+                siswaSelect.disabled = false;
+                if (!data.siswas || data.siswas.length === 0) {
+                    siswaSelect.innerHTML = '<option value="">Tidak ada siswa pada tingkat dan jurusan ini</option>';
+                }
+                info.textContent = `${data.siswas?.length || 0} siswa ditemukan sesuai tingkat dan jurusan.`;
+                info.className = 'mt-1 text-[11px] text-emerald-700';
+            })
+            .catch(() => {
+                siswaSelect.innerHTML = '<option value="">Gagal memuat data siswa</option>';
+                siswaSelect.disabled = false;
+                info.textContent = 'Data siswa tidak dapat dimuat.';
+                info.className = 'mt-1 text-[11px] text-rose-600';
+            });
+    }
+
+    document.querySelector('[name="tingkatan"]')?.addEventListener('change', function () {
+        if (document.querySelector('[name="metode_target"]:checked')?.value === 'tertentu') {
+            loadSiswaOptions();
+        }
+    });
+    document.querySelector('[name="jurusan"]')?.addEventListener('change', function () {
+        if (document.querySelector('[name="metode_target"]:checked')?.value === 'tertentu') {
+            loadSiswaOptions();
+        }
+    });
 </script>
 @endsection

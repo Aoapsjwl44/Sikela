@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\PetugasKeuangan;
 
 use App\Http\Controllers\Controller;
+use App\Models\Siswa;
 use App\Models\TransaksiSpp;
+use App\Models\TunggakanSiswa;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -253,8 +255,46 @@ class PembayaranController extends Controller
             'status' => 'lunas',
         ]);
 
+        $transaksi->nomor_kuitansi = 'KWT/'.date('Y').'/'.str_pad((string) $transaksi->id, 5, '0', STR_PAD_LEFT);
+        $transaksi->save();
+
+        $this->syncSppTunggakan(
+            (int) $data['siswa_id'],
+            (int) $data['tahun_ajaran_id'],
+        );
+
         return redirect()
             ->route('petugas-keuangan.kuitansi.show', $transaksi->id)
             ->with('success', 'Pembayaran SPP tahunan berhasil disimpan dan kuitansi dibuat.');
+    }
+
+    private function syncSppTunggakan(int $siswaId, int $tahunAjaranId): void
+    {
+        $siswa = Siswa::find($siswaId);
+        if (! $siswa || ! $siswa->NISN) {
+            return;
+        }
+
+        $totalDibayar = (float) TransaksiSpp::where('siswa_id', $siswaId)
+            ->where('tahun_ajaran_id', $tahunAjaranId)
+            ->where('status', 'lunas')
+            ->sum('nominal_bayar');
+
+        TunggakanSiswa::where('nisn_siswa', $siswa->NISN)
+            ->whereHas('jenisTagihan', function ($query) {
+                $query->whereRaw('LOWER(nama_tagihan) LIKE ?', ['%spp%']);
+            })
+            ->get()
+            ->each(function (TunggakanSiswa $tunggakan) use ($totalDibayar) {
+                $totalTagihan = (float) $tunggakan->total_tagihan;
+                $sudahDibayar = min($totalTagihan, $totalDibayar);
+                $sisa = max(0, $totalTagihan - $sudahDibayar);
+
+                $tunggakan->update([
+                    'sudah_dibayar' => $sudahDibayar,
+                    'sisa_tunggakan' => $sisa,
+                    'status_lunas' => $sisa <= 0 ? 'Lunas' : 'Belum Lunas',
+                ]);
+            });
     }
 }

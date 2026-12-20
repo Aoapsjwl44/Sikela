@@ -35,34 +35,7 @@ class AnggaranController extends Controller
             'tanggal_pengajuan' => now(),
         ]);
 
-        return redirect()->route('bendahara.anggaran')->with('success', 'Pengajuan anggaran berhasil dibuat!');
+        return redirect()->route('bendahara.anggaran.index')->with('success', 'Pengajuan anggaran berhasil dibuat dan dikirim ke Admin.');
     }
 
-    // Aksi Bendahara: Teruskan / Setujui (Sesuaikan dengan enum migrasi)
-    public function teruskan($id)
-    {
-        $anggaran = PengajuanDana::findOrFail($id);
-        
-        // Karena enum migrasi hanya ada 'pending', 'disetujui', 'ditolak', 
-        // kita ubah status menjadi 'disetujui' atau tambahkan 'diteruskan' di migrasi jika butuh.
-        $anggaran->update([
-            'status_pengajuan' => 'disetujui',
-            'disetujui_oleh'   => Auth::id() ?? 1,
-        ]);
-
-        return back()->with('success', 'Pengajuan berhasil diproses.');
-    }
-
-    // Aksi Bendahara: Kembalikan untuk Revisi / Tolak
-    public function revisi(Request $request, $id)
-    {
-        $anggaran = PengajuanDana::findOrFail($id);
-        
-        $anggaran->update([
-            'status_pengajuan'  => 'ditolak', // Atau sesuaikan dengan status di migrasi
-            'catatan_pengajuan' => $request->catatan,
-        ]);
-
-        return back()->with('success', 'Pengajuan dikembalikan/ditolak.');
-    }
 }

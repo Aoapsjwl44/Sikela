@@ -32,7 +32,13 @@
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-5-5.917V4a1 1 0 10-2 0v1.083A6.002 6.002 0 006 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                 </svg>
-                <span class="absolute -right-1 -top-1 z-10 h-4 min-w-4 rounded-full bg-amber-500 px-1 text-center text-[10px] font-bold leading-4 text-white ring-2 ring-white">2</span>
+                @php
+                    $unreadNotifications = Auth::user()->unreadNotifications()->latest()->take(5)->get();
+                    $unreadNotificationCount = Auth::user()->unreadNotifications()->count();
+                @endphp
+                @if($unreadNotificationCount > 0)
+                    <span class="absolute -right-1 -top-1 z-10 h-4 min-w-4 rounded-full bg-amber-500 px-1 text-center text-[10px] font-bold leading-4 text-white ring-2 ring-white">{{ $unreadNotificationCount > 99 ? '99+' : $unreadNotificationCount }}</span>
+                @endif
             </button>
 
             <div
@@ -45,23 +51,22 @@
             >
                 <div class="flex items-center justify-between border-b border-stone-100 px-4 py-3">
                     <h3 class="text-sm font-bold text-stone-800">Notifikasi</h3>
-                    <span class="rounded-full bg-amber-50 px-2 py-1 text-[10px] font-semibold text-amber-700">2 baru</span>
+                    @if($unreadNotificationCount > 0)
+                        <span class="rounded-full bg-amber-50 px-2 py-1 text-[10px] font-semibold text-amber-700">{{ $unreadNotificationCount }} baru</span>
+                    @endif
                 </div>
                 <div class="divide-y divide-stone-100">
-                    <a href="{{ route('siswa.tagihan.index') }}" @click="open = false" class="flex gap-3 p-4 transition-colors hover:bg-emerald-50/60">
-                        <span class="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-amber-500"></span>
-                        <span>
-                            <span class="block text-sm font-semibold text-stone-800">Tagihan SPP Desember</span>
-                            <span class="mt-1 block text-xs leading-relaxed text-stone-500">Batas pembayaran 10 Desember 2026. Cek rincian tagihanmu.</span>
-                        </span>
-                    </a>
-                    <a href="{{ route('siswa.kontak.index') }}" @click="open = false" class="flex gap-3 p-4 transition-colors hover:bg-emerald-50/60">
-                        <span class="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-600"></span>
-                        <span>
-                            <span class="block text-sm font-semibold text-stone-800">Pengajuan layanan TU</span>
-                            <span class="mt-1 block text-xs leading-relaxed text-stone-500">Lihat perkembangan pengajuan layanan administrasimu.</span>
-                        </span>
-                    </a>
+                    @forelse($unreadNotifications as $notification)
+                        <a href="{{ route('siswa.tagihan.index') }}" @click="open = false" class="flex gap-3 p-4 transition-colors hover:bg-emerald-50/60">
+                            <span class="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-amber-500"></span>
+                            <span>
+                                <span class="block text-sm font-semibold text-stone-800">{{ $notification->data['judul'] ?? 'Notifikasi Keuangan' }}</span>
+                                <span class="mt-1 block text-xs leading-relaxed text-stone-500">{{ $notification->data['pesan'] ?? '' }}</span>
+                            </span>
+                        </a>
+                    @empty
+                        <div class="p-4 text-xs text-stone-500">Belum ada notifikasi baru.</div>
+                    @endforelse
                 </div>
             </div>
         </div>

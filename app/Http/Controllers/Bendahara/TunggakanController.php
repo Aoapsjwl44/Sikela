@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Bendahara;
 
 use App\Http\Controllers\Controller;
+use App\Models\TingkatKelas;
 use App\Models\TunggakanSiswa;
 use Illuminate\Http\Request;
 
@@ -32,6 +33,7 @@ class TunggakanController extends Controller
 
         return view('pages.bendahara.tunggakan.index', [
             'tunggakans' => $tunggakans,
+            'tingkatOptions' => TingkatKelas::orderByRaw("CASE nama_tingkat WHEN 'X' THEN 1 WHEN 'XI' THEN 2 WHEN 'XII' THEN 3 ELSE 99 END")->get(),
             'filters' => [
                 'q' => $q,
                 'tingkat' => (string) $request->query('tingkat', ''),

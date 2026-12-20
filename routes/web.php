@@ -7,6 +7,7 @@ use App\Http\Controllers\ChatbotLandingController;
 
 // Admin Controllers
 use App\Http\Controllers\admin\ActivityLogController;
+use App\Http\Controllers\admin\AnggaranController as AdminAnggaranController;
 use App\Http\Controllers\admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\admin\GuruController;
 use App\Http\Controllers\admin\KelasController;
@@ -185,6 +186,10 @@ Route::prefix('admin')
         Route::get('/tunggakan/export/excel', [MonitoringKeuanganController::class, 'exportTunggakanExcel'])->name('tunggakan.export.excel');
         Route::get('/tunggakan/export/pdf', [MonitoringKeuanganController::class, 'exportTunggakanPdf'])->name('tunggakan.export.pdf');
 
+        Route::get('/anggaran', [AdminAnggaranController::class, 'index'])->name('anggaran.index');
+        Route::patch('/anggaran/{id}/setujui', [AdminAnggaranController::class, 'setujui'])->name('anggaran.setujui');
+        Route::patch('/anggaran/{id}/tolak', [AdminAnggaranController::class, 'tolak'])->name('anggaran.tolak');
+
         Route::get('/transaksi', [MonitoringKeuanganController::class, 'transaksi'])->name('transaksi.index');
         Route::get('/transaksi/export', [MonitoringKeuanganController::class, 'exportTransaksi'])->name('transaksi.export');
         Route::get('/transaksi/export/excel', [MonitoringKeuanganController::class, 'exportTransaksiExcel'])->name('transaksi.export.excel');
@@ -267,6 +272,7 @@ Route::prefix('bendahara')
 
         Route::get('/tagihan/distribusi', [DistribusiTagihanController::class, 'index'])->name('tagihan.distribusi');
         Route::post('/tagihan/distribusi/store', [DistribusiTagihanController::class, 'store'])->name('tagihan.distribusi.store');
+        Route::get('/tagihan/distribusi/siswa', [DistribusiTagihanController::class, 'siswaOptions'])->name('tagihan.distribusi.siswa');
 
         // Transaksi Pemasukan & Pengeluaran
         Route::prefix('transaksi')->name('transaksi.')->group(function () {
@@ -281,6 +287,7 @@ Route::prefix('bendahara')
             Route::delete('/pengeluaran/bulk-destroy', [KasUmumController::class, 'bulkDeletePengeluaran'])->name('pengeluaran.bulk-destroy');
             Route::put('/pengeluaran/{transaksi}', [KasUmumController::class, 'updatePengeluaran'])->name('pengeluaran.update');
             Route::delete('/pengeluaran/{transaksi}', [KasUmumController::class, 'deletePengeluaran'])->name('pengeluaran.delete');
+            Route::get('/bukti/{path}', [KasUmumController::class, 'bukti'])->where('path', '.+')->name('bukti');
         });
 
         // Laporan Kas Umum
@@ -292,8 +299,6 @@ Route::prefix('bendahara')
         Route::prefix('anggaran')->name('anggaran.')->group(function () {
             Route::get('/', [AnggaranController::class, 'index'])->name('index');
             Route::post('/', [AnggaranController::class, 'store'])->name('store');
-            Route::patch('/{id}/teruskan', [AnggaranController::class, 'teruskan'])->name('teruskan');
-            Route::patch('/{id}/revisi', [AnggaranController::class, 'revisi'])->name('revisi');
         });
 
         // Diskon & Beasiswa
@@ -306,9 +311,6 @@ Route::prefix('bendahara')
         // Tunggakan
         Route::prefix('tunggakan')->name('tunggakan.')->group(function () {
             Route::get('/', [TunggakanController::class, 'index'])->name('index');
-            Route::delete('/bulk-destroy', [TunggakanController::class, 'bulkDestroy'])->name('bulk-destroy');
-            Route::put('/{id}', [TunggakanController::class, 'update'])->name('update');
-            Route::delete('/{id}', [TunggakanController::class, 'destroy'])->name('destroy');
         });
     });
 

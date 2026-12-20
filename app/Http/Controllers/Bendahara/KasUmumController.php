@@ -6,6 +6,7 @@ use App\Exports\KasUmumLaporanExport;
 use App\Http\Controllers\Controller;
 use App\Models\KasUmum;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Database\Query\Builder as QueryBuilder;
@@ -75,7 +76,7 @@ class KasUmumController extends Controller
     // Simpan Pemasukan
     public function storePemasukan(Request $request)
     {
-        return $this->storeTransaksi($request, 'pemasukan_non_spp', 'TRX-IN-', 'bendahara.transaksi.pemasukan');
+        return $this->storeTransaksi($request, 'pemasukan_non_spp', '', 'bendahara.transaksi.pemasukan');
     }
 
     // Halaman Pengeluaran
@@ -108,6 +109,15 @@ class KasUmumController extends Controller
         ));
     }
 
+    public function bukti(string $path)
+    {
+        if (! Storage::disk('public')->exists($path)) {
+            abort(404);
+        }
+
+        return Storage::disk('public')->response($path);
+    }
+
     public function updatePemasukan(Request $request, KasUmum $transaksi)
     {
         return $this->updateTransaksi($request, $transaksi, 'pemasukan_non_spp', 'bendahara.transaksi.pemasukan');
@@ -131,7 +141,7 @@ class KasUmumController extends Controller
     // Simpan Pengeluaran
     public function storePengeluaran(Request $request)
     {
-        return $this->storeTransaksi($request, 'pengeluaran', 'TRX-OUT-', 'bendahara.transaksi.pengeluaran');
+        return $this->storeTransaksi($request, 'pengeluaran', '', 'bendahara.transaksi.pengeluaran');
     }
 
     // Halaman Laporan Kas Umum
@@ -147,7 +157,8 @@ class KasUmumController extends Controller
             ->orderByDesc('tanggal_transaksi')
             ->orderBy('sumber')
             ->orderBy('sumber_id')
-            ->get();
+            ->paginate(25)
+            ->withQueryString();
 
         $totalPemasukan = (clone $query)
             ->whereIn('tipe_transaksi', ['pemasukan_non_spp', 'pemasukan_spp'])
@@ -298,8 +309,24 @@ class KasUmumController extends Controller
             $buktiPath = $request->file('bukti_transaksi')->store($folder, 'public');
         }
 
+        $tahunAjaran = DB::table('tahun_ajaran')->where('is_active', true)->first();
+        $tahunAjaranId = $tahunAjaran?->id ?? 1;
+        $tanggalKode = Carbon::parse($request->tanggal_transaksi)->format('Ymd');
+        $kodePrefix = 'TRX-TA' . $tahunAjaranId . '-' . $tanggalKode . '-';
+
+        $lastSequence = KasUmum::where('kode_transaksi', 'like', $kodePrefix . '%')
+            ->pluck('kode_transaksi')
+            ->map(function ($kode) use ($kodePrefix) {
+                $suffix = substr((string) $kode, strlen($kodePrefix));
+                return ctype_digit($suffix) ? (int) $suffix : 0;
+            })
+            ->max();
+
+        $sequence = ((int) $lastSequence) + 1;
+        $kodeTransaksi = $kodePrefix . str_pad((string) $sequence, 4, '0', STR_PAD_LEFT);
+
         KasUmum::create([
-            'kode_transaksi' => $prefixKode . date('Ymd') . '-' . rand(100, 999),
+            'kode_transaksi' => $kodeTransaksi,
             'bendahara_id' => Auth::id() ?? 1,
             'tipe_transaksi' => $tipe,
             'nominal' => $request->nominal,

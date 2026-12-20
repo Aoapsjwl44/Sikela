@@ -48,22 +48,11 @@
                     @endif
                 </div>
 
-                <div class="flex flex-wrap gap-2">
-                    @if($item->status_pengajuan == 'pending')
-                        <form action="{{ route('bendahara.anggaran.teruskan', $item->id) }}" method="POST">
-                            @csrf
-                            @method('PATCH')
-                            <button type="submit" class="bg-emerald-900 hover:bg-emerald-800 text-amber-400 text-xs font-bold px-4 py-2 rounded-xl transition">
-                                Setujui / Teruskan
-                            </button>
-                        </form>
-                        <button onclick="openRevisiModal('{{ $item->id }}')" class="bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 text-xs font-bold px-4 py-2 rounded-xl transition">
-                            Tolak / Revisi
-                        </button>
-                    @else
-                        <span class="text-xs text-slate-400 italic">Sudah diproses</span>
-                    @endif
-                </div>
+                @if($item->status_pengajuan == 'pending')
+                    <span class="text-xs text-amber-700 italic">Menunggu persetujuan Admin</span>
+                @else
+                    <span class="text-xs text-slate-400 italic">Sudah diproses Admin</span>
+                @endif
             </div>
             @empty
             <div class="text-center py-8 text-xs text-slate-400">

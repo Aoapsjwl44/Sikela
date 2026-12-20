@@ -61,10 +61,10 @@
             </form>
         </div>
         @endif
-        <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-sm">
+        <div class="overflow-x-auto pb-3">
+            <table class="w-full min-w-[1100px] text-left border-collapse text-sm">
                 <thead>
-                    <tr class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
+                    <tr class="border-b border-slate-200 bg-green-50 text-green-900 text-xs uppercase">
                         @if($jenis !== 'spp')
                             <th class="py-3 px-4 w-10"><input type="checkbox" id="select-all-pemasukan" class="h-4 w-4 rounded border-slate-300 text-emerald-700"></th>
                         @endif
@@ -83,7 +83,7 @@
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse($pemasukans as $item)
-                        <tr class="hover:bg-slate-50">
+                        <tr class="h-16 border-b border-slate-200 hover:bg-green-50/50 transition">
                             @if($jenis === 'spp')
                                 <td class="py-3 px-4 font-mono text-xs font-bold text-emerald-900">SPP-{{ str_pad($item->id, 5, '0', STR_PAD_LEFT) }}</td>
                                 <td class="py-3 px-4 text-xs text-slate-600">{{ \Carbon\Carbon::parse($item->tanggal_bayar)->format('d M Y') }}</td>
@@ -99,13 +99,13 @@
                                 <td class="py-3 px-4 text-center text-xs capitalize text-slate-600">{{ $item->metode_pembayaran }}</td>
                             @else
                                 <td class="py-3 px-4"><input type="checkbox" name="ids[]" value="{{ $item->id }}" class="row-check-pemasukan h-4 w-4 rounded border-slate-300 text-emerald-700"></td>
-                                <td class="py-3 px-4 font-mono text-xs font-bold text-emerald-900">{{ $item->kode_transaki }}</td>
+                                <td class="py-3 px-4 font-mono text-xs font-bold text-emerald-900">{{ $item->kode_transaksi ?: '-' }}</td>
                                 <td class="py-3 px-4 text-xs text-slate-600">{{ \Carbon\Carbon::parse($item->tanggal_transaksi)->format('d M Y') }}</td>
                                 <td class="py-3 px-4 text-xs text-slate-600">{{ $item->keterangan ?: '' }}</td>
                                 <td class="py-3 px-4 font-bold text-emerald-700">+ Rp {{ number_format($item->nominal, 0, ',', '.') }}</td>
                                 <td class="py-3 px-4 text-center">
                                     @if($item->bukti_transaksi)
-                                        <a href="{{ asset('storage/' . $item->bukti_transaksi) }}" target="_blank" rel="noopener" class="text-xs text-emerald-700 font-semibold underline">Lihat</a>
+                                        <a href="{{ route('bendahara.transaksi.bukti', ['path' => $item->bukti_transaksi]) }}" target="_blank" rel="noopener" class="text-xs text-emerald-700 font-semibold underline">Lihat</a>
                                     @endif
                                 </td>
                                 <td class="py-3 px-4 text-center whitespace-nowrap">

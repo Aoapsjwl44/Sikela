@@ -2,59 +2,100 @@
 namespace App\Http\Controllers\Bendahara;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
+use App\Models\Jurusan;
+use App\Models\Siswa;
+use App\Models\TingkatKelas;
+use App\Notifications\BendaharaNotification;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class DistribusiTagihanController extends Controller
 {
-    // Menampilkan halaman form kirim pengumuman
     public function index()
     {
-        return view('pages.bendahara.tagihan.distribusi');
+        $tingkatOptions = TingkatKelas::orderByRaw("CASE nama_tingkat WHEN 'X' THEN 1 WHEN 'XI' THEN 2 WHEN 'XII' THEN 3 ELSE 99 END")->get();
+        $jurusanOptions = Jurusan::orderBy('kode_jurusan')->get();
+        return view('pages.bendahara.tagihan.distribusi', compact(
+            'tingkatOptions',
+            'jurusanOptions',
+        ));
     }
 
-    // Memproses pengiriman pengumuman / notifikasi ke siswa
+    public function siswaOptions(Request $request)
+    {
+        $tingkatan = $request->string('tingkatan')->toString();
+        $jurusan = (int) $request->input('jurusan');
+
+        $siswas = Siswa::with(['tingkat', 'kelas.jurusan'])
+            ->whereNull('deleted_at')
+            ->whereHas('tingkat', function ($query) use ($tingkatan) {
+                $query->where('nama_tingkat', $tingkatan);
+            })
+            ->whereHas('kelas.jurusan', function ($query) use ($jurusan) {
+                $query->whereKey($jurusan);
+            })
+            ->whereHas('user')
+            ->orderBy('nama_lengkap')
+            ->get(['id', 'nama_lengkap', 'NIS']);
+
+        return response()->json(['siswas' => $siswas]);
+    }
+
     public function store(Request $request)
     {
         $request->validate([
             'juduls' => 'required|string|max:255',
             'pesan' => 'required|string',
-            'tingkatan' => 'required',
-            'jurusan' => 'required',
+            'tingkatan' => 'required|string',
+            'jurusan' => 'required|string',
             'metode_target' => 'required|in:semua,tertentu',
+            'siswa_id' => 'nullable|integer|exists:siswa,id',
         ]);
 
-        // 1. Query mencari data siswa berdasarkan filter tingkatan & jurusan
-        $querySiswa = User::where('role', 'siswa'); // Sesuaikan dengan kolom role di tabel user Anda
+        $querySiswa = Siswa::with(['user', 'tingkat', 'kelas.jurusan'])
+            ->whereNull('deleted_at')
+            ->whereHas('user');
 
-        if ($request->tingkatan !== 'semua') {
-            $querySiswa->where('tingkatan', $request->tingkatan);
-        }
-        if ($request->jurusan !== 'semua') {
-            $querySiswa->where('jurusan', $request->jurusan);
-        }
-
-        // Jika memilih siswa tertentu (berdasarkan nama atau NIS)
-        if ($request->metode_target === 'tertentu' && $request->filled('siswa_tertentu')) {
-            $querySiswa->where(function($q) use ($request) {
-                $q->where('name', 'like', '%' . $request->siswa_tertentu . '%')
-                  ->orWhere('nis', 'like', '%' . $request->siswa_tertentu . '%');
+        if ($request->metode_target === 'semua' && $request->string('tingkatan')->toString() !== 'semua') {
+            $querySiswa->whereHas('tingkat', function ($query) use ($request) {
+                $query->where('nama_tingkat', $request->tingkatan);
             });
+        }
+        if ($request->metode_target === 'semua' && $request->string('jurusan')->toString() !== 'semua') {
+            $querySiswa->whereHas('kelas.jurusan', function ($query) use ($request) {
+                $query->whereKey((int) $request->jurusan);
+            });
+        }
+
+        if ($request->metode_target === 'tertentu') {
+            $request->validate(['siswa_id' => 'required|integer|exists:siswa,id']);
+
+            $tingkatan = $request->string('tingkatan')->toString();
+            $jurusan = (int) $request->input('jurusan');
+            $selectedSiswaMatchesFilter = Siswa::whereKey((int) $request->siswa_id)
+                ->whereNull('deleted_at')
+                ->whereHas('tingkat', fn ($query) => $query->where('nama_tingkat', $tingkatan))
+                ->whereHas('kelas.jurusan', fn ($query) => $query->whereKey($jurusan))
+                ->exists();
+
+            if ($tingkatan === 'semua' || $jurusan === 0 || ! $selectedSiswaMatchesFilter) {
+                throw ValidationException::withMessages([
+                    'siswa_id' => 'Siswa yang dipilih harus sesuai dengan tingkat dan jurusan yang dipilih.',
+                ]);
+            }
+
+            $querySiswa->whereKey((int) $request->siswa_id);
         }
 
         $siswas = $querySiswa->get();
 
-        // 2. Looping untuk mengirimkan notifikasi ke masing-masing siswa
         foreach ($siswas as $siswa) {
-            // Contoh jika Anda punya tabel 'notifications' / 'notifikasis' di database:
-            /*
-            \App\Models\Notifikasi::create([
-                'user_id' => $siswa->id,
-                'judul' => $request->juduls,
-                'pesan' => $request->pesan,
-                'dibaca' => false,
-            ]);
-            */
+            if ($siswa->user) {
+                $siswa->user->notify(new BendaharaNotification(
+                    $request->juduls,
+                    $request->pesan,
+                ));
+            }
         }
 
         return redirect()->route('bendahara.tagihan.distribusi')

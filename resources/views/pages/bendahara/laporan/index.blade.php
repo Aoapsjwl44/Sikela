@@ -165,10 +165,10 @@
 
     {{-- Tabel Laporan --}}
     <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
-        <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-slate-200 text-sm">
-                <thead class="bg-slate-50/90 text-xs font-semibold tracking-wider text-slate-600 uppercase">
-                    <tr>
+        <div id="laporanTableViewport" class="overflow-x-auto" style="scrollbar-width:none;-ms-overflow-style:none;">
+            <table id="laporanTable" class="w-full min-w-[1100px] border-collapse divide-y divide-slate-200 text-left text-sm">
+                <thead class="border-b border-slate-200 bg-green-50 text-xs font-semibold uppercase text-green-900">
+                    <tr class="h-14">
                         <th class="px-4 py-3.5 text-center">No</th>
                         <th class="px-4 py-3.5 text-left">Tanggal</th>
                         <th class="px-4 py-3.5 text-left">Kode Transaksi</th>
@@ -190,7 +190,7 @@
                                 ? 'SPP' . (!empty($item->bulan_spp) ? ' ' . ucfirst((string) $item->bulan_spp) : '') . ' - ' . ($item->nama_siswa ?: 'Siswa') . ($item->nis_siswa ? ' (NIS: ' . $item->nis_siswa . ')' : '') . ($item->keterangan ? ' - ' . $item->keterangan : '')
                                 : ($item->keterangan ?? '-');
                         @endphp
-                        <tr class="transition hover:bg-slate-50/70">
+                        <tr class="h-16 border-b border-slate-200 transition hover:bg-green-50/50">
                             <td class="px-4 py-3.5 text-center font-medium text-slate-500">
                                 {{ $index + 1 }}
                             </td>
@@ -251,7 +251,88 @@
                 @endif
             </table>
         </div>
-    </div>
+        <div id="laporanScrollBottom" class="overflow-x-auto px-4 pb-1">
+            <div id="laporanScrollBottomContent" class="h-2"></div>
+        </div>
 
+        @if ($laporans->total() > 0)
+            <div class="flex flex-col gap-3 border-t border-slate-200 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <p class="text-sm text-slate-600">
+                    Showing {{ $laporans->firstItem() }} to {{ $laporans->lastItem() }} of {{ $laporans->total() }} results
+                </p>
+                <nav class="flex items-center gap-1">
+                    @php
+                        $currentPage = $laporans->currentPage();
+                        $lastPage = $laporans->lastPage();
+                        $pages = [];
+
+                        if ($lastPage <= 10) {
+                            $pages = range(1, $lastPage);
+                        } elseif ($currentPage <= 10) {
+                            $pages = range(1, 10);
+                            $pages[] = 'ellipsis';
+                            $pages[] = $lastPage;
+                        } elseif ($currentPage >= $lastPage - 3) {
+                            $pages = [1, 2, 'ellipsis'];
+                            $pages = array_merge($pages, range(max(3, $lastPage - 3), $lastPage));
+                        } else {
+                            $pages = [1, 'ellipsis', $currentPage - 1, $currentPage, $currentPage + 1, 'ellipsis', $lastPage];
+                        }
+                    @endphp
+
+                    <a href="{{ $laporans->previousPageUrl() ?: '#' }}"
+                        class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-600 {{ $laporans->onFirstPage() ? 'pointer-events-none opacity-50' : 'hover:bg-slate-50' }}">
+                        &lsaquo;
+                    </a>
+                    @foreach ($pages as $page)
+                        @if ($page === 'ellipsis')
+                            <span class="inline-flex h-9 min-w-9 items-center justify-center px-2 text-sm text-slate-500">&hellip;</span>
+                        @else
+                            <a href="{{ $laporans->url($page) }}"
+                                class="inline-flex h-9 min-w-9 items-center justify-center rounded-lg border px-2 text-sm {{ $page == $currentPage ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50' }}">
+                                {{ $page }}
+                            </a>
+                        @endif
+                    @endforeach
+                    <a href="{{ $laporans->nextPageUrl() ?: '#' }}"
+                        class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-600 {{ !$laporans->hasMorePages() ? 'pointer-events-none opacity-50' : 'hover:bg-slate-50' }}">
+                        &rsaquo;
+                    </a>
+                </nav>
+            </div>
+        @endif
+    </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const viewport = document.getElementById('laporanTableViewport');
+        const bottomScroll = document.getElementById('laporanScrollBottom');
+        const bottomContent = document.getElementById('laporanScrollBottomContent');
+        const table = document.getElementById('laporanTable');
+
+        if (!viewport || !bottomScroll || !table) return;
+
+        const syncWidth = () => {
+            const width = table.scrollWidth + 'px';
+            bottomContent.style.width = width;
+        };
+
+        let syncing = false;
+        const syncScroll = (source) => {
+            if (syncing) return;
+            syncing = true;
+            [viewport, bottomScroll].forEach(target => {
+                if (target !== source) target.scrollLeft = source.scrollLeft;
+            });
+            requestAnimationFrame(() => syncing = false);
+        };
+
+        viewport.addEventListener('scroll', () => syncScroll(viewport));
+        bottomScroll.addEventListener('scroll', () => syncScroll(bottomScroll));
+
+        syncWidth();
+        window.addEventListener('resize', syncWidth);
+    });
+</script>
 @endsection
