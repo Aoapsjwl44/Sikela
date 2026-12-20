@@ -287,7 +287,9 @@ Route::prefix('bendahara')
             Route::delete('/pengeluaran/bulk-destroy', [KasUmumController::class, 'bulkDeletePengeluaran'])->name('pengeluaran.bulk-destroy');
             Route::put('/pengeluaran/{transaksi}', [KasUmumController::class, 'updatePengeluaran'])->name('pengeluaran.update');
             Route::delete('/pengeluaran/{transaksi}', [KasUmumController::class, 'deletePengeluaran'])->name('pengeluaran.delete');
-            Route::get('/bukti/{path}', [KasUmumController::class, 'bukti'])->where('path', '.+')->name('bukti');
+            Route::get('/bukti/{proof}', [KasUmumController::class, 'bukti'])
+                ->where('proof', '.+')
+                ->name('bukti');
         });
 
         // Laporan Kas Umum

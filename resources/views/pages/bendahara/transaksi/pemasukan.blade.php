@@ -105,7 +105,7 @@
                                 <td class="py-3 px-4 font-bold text-emerald-700">+ Rp {{ number_format($item->nominal, 0, ',', '.') }}</td>
                                 <td class="py-3 px-4 text-center">
                                     @if($item->bukti_transaksi)
-                                        <a href="{{ route('bendahara.transaksi.bukti', ['path' => $item->bukti_transaksi]) }}" target="_blank" rel="noopener" class="text-xs text-emerald-700 font-semibold underline">Lihat</a>
+                                        <a href="{{ asset('storage/' . ltrim($item->bukti_transaksi, '/')) }}" target="_blank" rel="noopener" class="text-xs text-emerald-700 font-semibold underline">Lihat</a>
                                     @endif
                                 </td>
                                 <td class="py-3 px-4 text-center whitespace-nowrap">

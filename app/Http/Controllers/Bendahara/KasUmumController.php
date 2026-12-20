@@ -109,13 +109,28 @@ class KasUmumController extends Controller
         ));
     }
 
-    public function bukti(string $path)
+    public function bukti(string $proof)
     {
-        if (! Storage::disk('public')->exists($path)) {
-            abort(404);
-        }
+        $transaksi = ctype_digit($proof)
+            ? KasUmum::find($proof)
+            : KasUmum::where('bukti_transaksi', $proof)->first();
 
-        return Storage::disk('public')->response($path);
+        abort_unless($transaksi, 404);
+        abort_unless($transaksi->bukti_transaksi, 404);
+
+        $disk = Storage::disk('public');
+        $path = $transaksi->bukti_transaksi;
+
+        abort_unless($disk->exists($path), 404);
+
+        $mimeType = $disk->mimeType($path) ?: 'application/octet-stream';
+        $fileName = basename($path);
+
+        return response()->file($disk->path($path), [
+            'Content-Type' => $mimeType,
+            'Content-Disposition' => 'inline; filename="' . addcslashes($fileName, '"\\') . '"',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     public function updatePemasukan(Request $request, KasUmum $transaksi)
