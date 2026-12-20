@@ -57,6 +57,26 @@
                                     <i class="fas {{ $item->is_aktif ? 'fa-ban' : 'fa-check-circle' }}"></i>
                                 </button>
                             </form>
+                            <button type="button"
+                                onclick="openEditTagihan(this)"
+                                data-id="{{ $item->id }}"
+                                data-nama="{{ e($item->nama_tagihan) }}"
+                                data-deskripsi="{{ e($item->deskripsi) }}"
+                                data-nominal="{{ $item->nominal }}"
+                                data-periode="{{ $item->periode }}"
+                                data-tanggal-mulai="{{ $item->tanggal_mulai }}"
+                                data-batas-waktu="{{ $item->batas_waktu }}"
+                                data-target="{{ e($item->target_sasaran) }}"
+                                class="text-emerald-700 hover:text-emerald-900" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <form action="{{ route('bendahara.tagihan.jenis.destroy', $item->id) }}" method="POST" class="inline" onsubmit="return confirm('Hapus jenis tagihan ini?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="text-rose-600 hover:text-rose-800" title="Hapus">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
                         </td>
                     </tr>
                     @empty
@@ -92,7 +112,8 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal (Rp)</label>
-                        <input type="number" name="nominal" class="w-full text-sm border-slate-300 rounded-xl focus:ring-emerald-500" placeholder="Contoh: 350000" required>
+                        <input type="number" id="tagihanNominal" name="nominal" min="0" class="w-full text-sm border-slate-300 rounded-xl focus:ring-emerald-500" placeholder="Contoh: 350000" required>
+                        <p id="nominalTargetInfo" class="mt-1 text-[11px] text-slate-500">Nominal Bendahara akan diterapkan ke kelas target.</p>
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Periode Pembayaran</label>
@@ -113,10 +134,27 @@
                         <input type="date" name="batas_waktu" class="w-full text-sm border-slate-300 rounded-xl focus:ring-emerald-500" required>
                     </div>
                 </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Target Siswa / Kelas</label>
-                    <input type="text" name="target_sasaran" class="w-full text-sm border-slate-300 rounded-xl focus:ring-emerald-500" placeholder="Contoh: Semua Kelas X, XI, XII" required>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tingkat Kelas</label>
+                        <select id="targetTingkat" class="w-full text-sm border-slate-300 rounded-xl focus:ring-emerald-500" required>
+                            <option value="">Pilih tingkat kelas</option>
+                            @foreach($tingkatOptions as $tingkat)
+                                <option value="{{ $tingkat->nama_tingkat }}">{{ $tingkat->nama_tingkat }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Jurusan</label>
+                        <select id="targetJurusan" class="w-full text-sm border-slate-300 rounded-xl focus:ring-emerald-500" required>
+                            <option value="">Pilih jurusan</option>
+                            @foreach($jurusans as $jurusan)
+                                <option value="{{ $jurusan->id }}">{{ $jurusan->kode_jurusan ?: $jurusan->nama_jurusan }}</option>
+                            @endforeach
+                        </select>
+                    </div>
                 </div>
+                <input type="hidden" id="targetKey" name="target_key" value="">
                 
                 <div class="flex justify-end gap-3 pt-4 border-t">
                     <button type="button" onclick="toggleModal('modalTambahTagihan')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Batal</button>
@@ -125,12 +163,154 @@
             </form>
         </div>
     </div>
+
+    <div id="modalEditTagihan" class="fixed inset-0 z-50 hidden flex bg-slate-900/50 backdrop-blur-xs items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex justify-between items-center mb-4 border-b pb-3">
+                <h4 class="font-bold text-emerald-950 text-base">Edit Jenis Tagihan</h4>
+                <button type="button" onclick="toggleModal('modalEditTagihan')" class="text-slate-400 hover:text-slate-600">
+                    <i class="fas fa-times text-lg"></i>
+                </button>
+            </div>
+            <form id="formEditTagihan" method="POST" class="space-y-4">
+                @csrf
+                @method('PUT')
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Tagihan</label>
+                    <input id="editNamaTagihan" type="text" name="nama_tagihan" class="w-full text-sm border-slate-300 rounded-xl" required>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi Tagihan</label>
+                    <textarea id="editDeskripsiTagihan" name="deskripsi" rows="2" class="w-full text-sm border-slate-300 rounded-xl"></textarea>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal (Rp)</label>
+                        <input id="editNominalTagihan" type="number" name="nominal" min="0" class="w-full text-sm border-slate-300 rounded-xl" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Periode Pembayaran</label>
+                        <select id="editPeriodeTagihan" name="periode" class="w-full text-sm border-slate-300 rounded-xl" required>
+                            <option value="bulanan">Bulanan</option>
+                            <option value="sekali_bayar">Sekali Bayar (One Time)</option>
+                            <option value="berulang">Berulang (Recurring)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Mulai</label>
+                        <input id="editTanggalMulai" type="date" name="tanggal_mulai" class="w-full text-sm border-slate-300 rounded-xl" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Batas Waktu</label>
+                        <input id="editBatasWaktu" type="date" name="batas_waktu" class="w-full text-sm border-slate-300 rounded-xl" required>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tingkat Kelas</label>
+                        <select id="editTargetTingkat" class="w-full text-sm border-slate-300 rounded-xl" required>
+                            <option value="">Pilih tingkat</option>
+                            @foreach($tingkatOptions as $tingkat)
+                                <option value="{{ $tingkat->nama_tingkat }}">{{ $tingkat->nama_tingkat }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Jurusan</label>
+                        <select id="editTargetJurusan" class="w-full text-sm border-slate-300 rounded-xl" required>
+                            <option value="">Pilih jurusan</option>
+                            @foreach($jurusans as $jurusan)
+                                <option value="{{ $jurusan->id }}">{{ $jurusan->kode_jurusan ?: $jurusan->nama_jurusan }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                <input type="hidden" id="editTargetKey" name="target_key">
+                <div class="flex justify-end gap-3 pt-4 border-t">
+                    <button type="button" onclick="toggleModal('modalEditTagihan')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold bg-amber-500 text-emerald-950">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 
 <script>
+    const targetCombinations = @json($targetCombinations);
+
     function toggleModal(modalId) {
         const modal = document.getElementById(modalId);
         modal.classList.toggle('hidden');
     }
+
+    function updateTarget() {
+        const tingkat = document.getElementById('targetTingkat').value;
+        const jurusanId = document.getElementById('targetJurusan').value;
+        const targetKey = tingkat && jurusanId ? `tingkat:${tingkat}|jurusan:${jurusanId}` : '';
+        document.getElementById('targetKey').value = targetKey;
+
+        const combinationExists = targetCombinations.some(item =>
+            item.tingkat === tingkat && String(item.jurusan_id) === jurusanId
+        );
+        const nominalInfo = document.getElementById('nominalTargetInfo');
+
+        if (!targetKey || !combinationExists) {
+            nominalInfo.textContent = targetKey
+                ? 'Kombinasi tingkat kelas dan jurusan tidak ditemukan.'
+                : 'Pilih tingkat kelas dan jurusan target.';
+            nominalInfo.className = 'mt-1 text-[11px] text-rose-600';
+            return;
+        }
+
+        nominalInfo.textContent = 'Nominal ini akan disimpan pada jenis tagihan dan diterapkan ke kelas target.';
+        nominalInfo.className = 'mt-1 text-[11px] text-emerald-700';
+    }
+
+    document.getElementById('targetTingkat')?.addEventListener('change', updateTarget);
+    document.getElementById('targetJurusan')?.addEventListener('change', updateTarget);
+
+    function updateEditTarget() {
+        const tingkat = document.getElementById('editTargetTingkat').value;
+        const jurusanId = document.getElementById('editTargetJurusan').value;
+        document.getElementById('editTargetKey').value =
+            tingkat && jurusanId ? `tingkat:${tingkat}|jurusan:${jurusanId}` : '';
+    }
+
+    function openEditTagihan(button) {
+        document.getElementById('formEditTagihan').action =
+            @json(route('bendahara.tagihan.jenis.update', ['id' => '__ID__'])).replace('__ID__', button.dataset.id);
+        document.getElementById('editNamaTagihan').value = button.dataset.nama;
+        document.getElementById('editDeskripsiTagihan').value = button.dataset.deskripsi || '';
+        document.getElementById('editNominalTagihan').value = button.dataset.nominal;
+        document.getElementById('editPeriodeTagihan').value = button.dataset.periode;
+        document.getElementById('editTanggalMulai').value = button.dataset.tanggalMulai?.substring(0, 10) || '';
+        document.getElementById('editBatasWaktu').value = button.dataset.batasWaktu?.substring(0, 10) || '';
+
+        const targetMatch = (button.dataset.target || '').match(/^Tingkat\s+(.+?)\s+-\s+Jurusan\s+(.+)$/);
+        const tingkatSelect = document.getElementById('editTargetTingkat');
+        const jurusanSelect = document.getElementById('editTargetJurusan');
+
+        if (targetMatch) {
+            tingkatSelect.value = targetMatch[1];
+            Array.from(jurusanSelect.options).some(option => {
+                if (option.text.trim() === targetMatch[2]) {
+                    jurusanSelect.value = option.value;
+                    return true;
+                }
+                return false;
+            });
+        } else {
+            tingkatSelect.value = '';
+            jurusanSelect.value = '';
+        }
+
+        updateEditTarget();
+        toggleModal('modalEditTagihan');
+    }
+
+    document.getElementById('editTargetTingkat')?.addEventListener('change', updateEditTarget);
+    document.getElementById('editTargetJurusan')?.addEventListener('change', updateEditTarget);
 </script>
 @endsection

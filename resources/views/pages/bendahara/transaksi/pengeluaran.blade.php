@@ -69,13 +69,11 @@
                             <td class="py-3 px-4"><input type="checkbox" name="ids[]" value="{{ $item->id }}" class="row-check-pengeluaran h-4 w-4 rounded border-slate-300 text-emerald-700"></td>
                             <td class="py-3 px-4 font-mono text-xs font-bold text-rose-800">{{ $item->kode_transaki }}</td>
                             <td class="py-3 px-4 text-xs text-slate-600">{{ \Carbon\Carbon::parse($item->tanggal_transaksi)->format('d M Y') }}</td>
-                            <td class="py-3 px-4 text-xs text-slate-600">{{ $item->keterangan ?: '-' }}</td>
+                            <td class="py-3 px-4 text-xs text-slate-600">{{ $item->keterangan ?: '' }}</td>
                             <td class="py-3 px-4 font-bold text-rose-600">- Rp {{ number_format($item->nominal, 0, ',', '.') }}</td>
                             <td class="py-3 px-4 text-center">
                                 @if($item->bukti_transaksi)
                                     <a href="{{ asset('storage/' . $item->bukti_transaksi) }}" target="_blank" rel="noopener" class="text-xs text-emerald-700 font-semibold underline">Lihat</a>
-                                @else
-                                    <span class="text-xs text-slate-400">Tidak ada</span>
                                 @endif
                             </td>
                             <td class="py-3 px-4 text-center whitespace-nowrap">

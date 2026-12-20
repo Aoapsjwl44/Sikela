@@ -260,6 +260,8 @@ Route::prefix('bendahara')
         // Jenis & Distribusi Tagihan
         Route::get('/tagihan/jenis', [JenisTagihanController::class, 'index'])->name('tagihan.jenis');
         Route::post('/tagihan/jenis', [JenisTagihanController::class, 'store'])->name('tagihan.jenis.store');
+        Route::put('/tagihan/jenis/{id}', [JenisTagihanController::class, 'update'])->name('tagihan.jenis.update');
+        Route::delete('/tagihan/jenis/{id}', [JenisTagihanController::class, 'destroy'])->name('tagihan.jenis.destroy');
         Route::post('/tagihan/jenis/{id}/toggle', [JenisTagihanController::class, 'toggleStatus'])->name('tagihan.jenis.toggle');
 
         Route::get('/tagihan/distribusi', [DistribusiTagihanController::class, 'index'])->name('tagihan.distribusi');

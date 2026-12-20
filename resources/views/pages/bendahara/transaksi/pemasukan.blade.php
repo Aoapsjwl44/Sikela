@@ -71,7 +71,9 @@
                         <th class="py-3 px-4">Kode Transaksi</th>
                         <th class="py-3 px-4">Tanggal</th>
                         <th class="py-3 px-4">{{ $jenis === 'spp' ? 'Siswa' : 'Keterangan / Sumber' }}</th>
-                        <th class="py-3 px-4">{{ $jenis === 'spp' ? 'Periode / Catatan' : 'Keterangan' }}</th>
+                        @if($jenis === 'spp')
+                            <th class="py-3 px-4">Periode / Catatan</th>
+                        @endif
                         <th class="py-3 px-4">Nominal</th>
                         <th class="py-3 px-4 text-center">{{ $jenis === 'spp' ? 'Metode' : 'Bukti' }}</th>
                         @if($jenis !== 'spp')
@@ -99,13 +101,11 @@
                                 <td class="py-3 px-4"><input type="checkbox" name="ids[]" value="{{ $item->id }}" class="row-check-pemasukan h-4 w-4 rounded border-slate-300 text-emerald-700"></td>
                                 <td class="py-3 px-4 font-mono text-xs font-bold text-emerald-900">{{ $item->kode_transaki }}</td>
                                 <td class="py-3 px-4 text-xs text-slate-600">{{ \Carbon\Carbon::parse($item->tanggal_transaksi)->format('d M Y') }}</td>
-                                <td class="py-3 px-4 text-xs text-slate-600">{{ $item->keterangan ?: '-' }}</td>
+                                <td class="py-3 px-4 text-xs text-slate-600">{{ $item->keterangan ?: '' }}</td>
                                 <td class="py-3 px-4 font-bold text-emerald-700">+ Rp {{ number_format($item->nominal, 0, ',', '.') }}</td>
                                 <td class="py-3 px-4 text-center">
                                     @if($item->bukti_transaksi)
                                         <a href="{{ asset('storage/' . $item->bukti_transaksi) }}" target="_blank" rel="noopener" class="text-xs text-emerald-700 font-semibold underline">Lihat</a>
-                                    @else
-                                        <span class="text-xs text-slate-400">Tidak ada</span>
                                     @endif
                                 </td>
                                 <td class="py-3 px-4 text-center whitespace-nowrap">
@@ -120,7 +120,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ $jenis === 'spp' ? 6 : 8 }}" class="py-8 text-center text-xs text-slate-400">Tidak ada data pemasukan untuk filter ini.</td>
+                            <td colspan="{{ $jenis === 'spp' ? 6 : 7 }}" class="py-8 text-center text-xs text-slate-400">Tidak ada data pemasukan untuk filter ini.</td>
                         </tr>
                     @endforelse
                 </tbody>
