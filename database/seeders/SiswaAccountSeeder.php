@@ -15,12 +15,14 @@ class SiswaAccountSeeder extends Seeder
      */
     public static function studentRecords(): array
     {
-        // 6 jurusan per tingkat (X, XI, XII) = 18 kelas. 200 siswa didistribusikan merata.
+        // 6 jurusan x 3 tingkat x 2 rombel = 36 kelas. 200 siswa didistribusikan merata.
         $jurusan = ['PPLG', 'TJKT', 'DKV', 'AKL', 'MPLB', 'BDP'];
         $classes = [];
         foreach (['X', 'XI', 'XII'] as $tingkat) {
             foreach ($jurusan as $namaJurusan) {
-                $classes[] = ['tingkat' => $tingkat, 'kelas' => $namaJurusan];
+                foreach ([1, 2] as $rombel) {
+                    $classes[] = ['tingkat' => $tingkat, 'kelas' => $namaJurusan . ' ' . $rombel];
+                }
             }
         }
 
@@ -97,16 +99,8 @@ class SiswaAccountSeeder extends Seeder
 
                 $name = self::uniqueName($name, $students);
 
-                $levelCode = match ($class['tingkat']) {
-                    'X' => '1',
-                    'XI' => '2',
-                    'XII' => '3',
-                    default => '9',
-                };
-                $classCode = (string) ($classIndex + 1);
-                $seq = str_pad((string) $global, 3, '0', STR_PAD_LEFT);
                 // NISN: 10 digit unik, deterministik (tanpa makna sensitif)
-                $nisn = '008' . $levelCode . $classCode . str_pad((string) $global, 4, '0', STR_PAD_LEFT); // 10 digit
+                $nisn = '008' . str_pad((string) $global, 7, '0', STR_PAD_LEFT); // 10 digit
                 // NIS: 8 digit unik
                 $nis = '2026' . str_pad((string) $global, 4, '0', STR_PAD_LEFT); // 8 digit
 

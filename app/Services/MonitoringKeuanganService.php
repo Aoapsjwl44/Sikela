@@ -12,18 +12,33 @@ class MonitoringKeuanganService
     public function normalizeFilters(array $filters): array
     {
         $now = Carbon::now();
+        $periode = trim((string) ($filters['periode'] ?? 'bulan_ini'));
         $start = $now->copy()->startOfMonth();
         $end = $now->copy()->endOfMonth();
+        if ($periode === 'semua') {
+            $start = null;
+            $end = null;
+        } elseif ($periode === 'hari_ini') {
+            $start = $now->copy()->startOfDay();
+            $end = $now->copy()->endOfDay();
+        } elseif ($periode === 'tahun_ini') {
+            $start = $now->copy()->startOfYear();
+            $end = $now->copy()->endOfYear();
+        }
         $activeTahunAjaranId = \App\Models\TahunAjaran::activeId();
+        $tahunAjaranId = $filters['tahun_ajaran_id'] ?? $activeTahunAjaranId;
+        if (is_string($tahunAjaranId) && trim($tahunAjaranId) === '') {
+            $tahunAjaranId = $activeTahunAjaranId;
+        }
 
         return [
-            'periode' => 'bulan_ini',
+            'periode' => $periode,
             'start' => $start,
             'end' => $end,
             'status' => '',
             'metode' => '',
             'q' => trim((string) ($filters['q'] ?? '')),
-            'tahun_ajaran_id' => $filters['tahun_ajaran_id'] ?? $activeTahunAjaranId,
+            'tahun_ajaran_id' => $tahunAjaranId,
             'bulan' => '',
             'sort' => 'terbaru',
             'kelas_id' => '',
@@ -35,7 +50,9 @@ class MonitoringKeuanganService
         $f = $this->normalizeFilters($filters);
         $q = TransaksiSpp::query()->with(['siswa.kelas', 'petugas', 'tahunAjaran']);
 
-        $q->whereBetween('tanggal_bayar', [$f['start'], $f['end']]);
+        if (! empty($f['start']) && ! empty($f['end'])) {
+            $q->whereBetween('tanggal_bayar', [$f['start'], $f['end']]);
+        }
 
         if (! empty($f['tahun_ajaran_id'])) {
             $q->where('tahun_ajaran_id', $f['tahun_ajaran_id']);
@@ -64,7 +81,10 @@ class MonitoringKeuanganService
     public function summary(array $filters): array
     {
         $f = $this->normalizeFilters($filters);
-        $base = TransaksiSpp::query()->whereBetween('tanggal_bayar', [$f['start'], $f['end']]);
+        $base = TransaksiSpp::query();
+        if (! empty($f['start']) && ! empty($f['end'])) {
+            $base->whereBetween('tanggal_bayar', [$f['start'], $f['end']]);
+        }
         if (! empty($f['tahun_ajaran_id'])) {
             $base->where('tahun_ajaran_id', $f['tahun_ajaran_id']);
         }
@@ -75,17 +95,21 @@ class MonitoringKeuanganService
         $jumlahTransaksi = (clone $base)->count();
         $jumlahLunas = (clone $base)->where('status', 'lunas')->count();
 
-        $days = max(1, $f['start']->diffInDays($f['end']) + 1);
-        $prevEnd = $f['start']->copy()->subDay()->endOfDay();
-        $prevStart = $prevEnd->copy()->subDays($days - 1)->startOfDay();
-        $prevMasukQuery = TransaksiSpp::whereBetween('tanggal_bayar', [$prevStart, $prevEnd])->where('status', 'lunas');
-        if (! empty($f['tahun_ajaran_id'])) {
-            $prevMasukQuery->where('tahun_ajaran_id', $f['tahun_ajaran_id']);
+        $prevMasuk = 0.0;
+        $delta = (float) $totalMasuk;
+        $deltaPct = null;
+        if (! empty($f['start']) && ! empty($f['end'])) {
+            $days = max(1, $f['start']->diffInDays($f['end']) + 1);
+            $prevEnd = $f['start']->copy()->subDay()->endOfDay();
+            $prevStart = $prevEnd->copy()->subDays($days - 1)->startOfDay();
+            $prevMasukQuery = TransaksiSpp::whereBetween('tanggal_bayar', [$prevStart, $prevEnd])->where('status', 'lunas');
+            if (! empty($f['tahun_ajaran_id'])) {
+                $prevMasukQuery->where('tahun_ajaran_id', $f['tahun_ajaran_id']);
+            }
+            $prevMasuk = (float) $prevMasukQuery->sum('nominal_bayar');
+            $delta = (float) $totalMasuk - $prevMasuk;
+            $deltaPct = $prevMasuk > 0 ? round(($delta / $prevMasuk) * 100, 1) : null;
         }
-        $prevMasuk = $prevMasukQuery->sum('nominal_bayar');
-
-        $delta = (float) $totalMasuk - (float) $prevMasuk;
-        $deltaPct = ((float) $prevMasuk) > 0 ? round(($delta / ((float) $prevMasuk)) * 100, 1) : null;
 
         return [
             'total_masuk' => (float) $totalMasuk,
@@ -106,13 +130,38 @@ class MonitoringKeuanganService
     public function trend(array $filters): array
     {
         $f = $this->normalizeFilters($filters);
-        $start = $f['start']->copy();
-        $end = $f['end']->copy();
-        $diffDays = $start->diffInDays($end);
-
         $labels = [];
         $masuk = [];
         $menunggu = [];
+
+        if (empty($f['start']) || empty($f['end'])) {
+            $baseTrend = TransaksiSpp::query();
+            if (! empty($f['tahun_ajaran_id'])) {
+                $baseTrend->where('tahun_ajaran_id', $f['tahun_ajaran_id']);
+            }
+            $minDate = (clone $baseTrend)->min('tanggal_bayar');
+            $maxDate = (clone $baseTrend)->max('tanggal_bayar');
+            if ($minDate && $maxDate) {
+                $cursor = Carbon::parse($minDate)->startOfMonth();
+                $last = Carbon::parse($maxDate)->startOfMonth();
+                while ($cursor <= $last) {
+                    $labels[] = $cursor->format('M Y');
+                    $mStart = $cursor->copy()->startOfMonth();
+                    $mEnd = $cursor->copy()->endOfMonth();
+                    $masukQ = TransaksiSpp::whereBetween('tanggal_bayar', [$mStart, $mEnd])->where('status', 'lunas');
+                    $menungguQ = TransaksiSpp::whereBetween('tanggal_bayar', [$mStart, $mEnd])->where('status', 'menunggu_verifikasi');
+                    if (! empty($f['tahun_ajaran_id'])) { $masukQ->where('tahun_ajaran_id', $f['tahun_ajaran_id']); $menungguQ->where('tahun_ajaran_id', $f['tahun_ajaran_id']); }
+                    $masuk[] = (float) $masukQ->sum('nominal_bayar');
+                    $menunggu[] = (float) $menungguQ->sum('nominal_bayar');
+                    $cursor->addMonth();
+                }
+            }
+            return compact('labels', 'masuk', 'menunggu');
+        }
+
+        $start = $f['start']->copy();
+        $end = $f['end']->copy();
+        $diffDays = $start->diffInDays($end);
 
         if ($diffDays <= 31) {
             $cursor = $start->copy()->startOfDay();
@@ -149,7 +198,10 @@ class MonitoringKeuanganService
     public function statusBreakdown(array $filters): array
     {
         $f = $this->normalizeFilters($filters);
-        $base = TransaksiSpp::query()->whereBetween('tanggal_bayar', [$f['start'], $f['end']]);
+        $base = TransaksiSpp::query();
+        if (! empty($f['start']) && ! empty($f['end'])) {
+            $base->whereBetween('tanggal_bayar', [$f['start'], $f['end']]);
+        }
         if (! empty($f['tahun_ajaran_id'])) {
             $base->where('tahun_ajaran_id', $f['tahun_ajaran_id']);
         }

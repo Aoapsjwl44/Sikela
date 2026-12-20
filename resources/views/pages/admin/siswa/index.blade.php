@@ -1,11 +1,11 @@
 @extends('layouts.admin.admin')
 
-@section('title', 'Data Siswa — SIKELA v2.0')
+@section('title', 'Data Siswa â€” SIKELA v2.0')
 
 @section('content')
     <div class="space-y-4 pb-4">
-        <div class="flex flex-wrap items-start justify-between gap-4">
-            <div class="flex items-start gap-4">
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <div class="flex min-w-0 flex-1 items-start gap-4">
                 <div
                     class="mt-1 hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100 sm:flex">
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"
@@ -27,7 +27,7 @@
                         dan status akademik secara terpusat.</p>
                 </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2 lg:shrink-0">
                 <button type="button" onclick="openImportInfoModal()"
                     class="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 font-label text-[12px] text-emerald-800 shadow-sm transition hover:bg-emerald-100">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
@@ -150,7 +150,7 @@
 
                 <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
-                        <div class="relative flex h-9 w-full items-center sm:w-72">
+                        <div class="relative flex h-10 w-full items-center sm:w-72">
                             <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
                                 <svg class="block h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                                     stroke-width="1.8" aria-hidden="true">
@@ -160,13 +160,13 @@
                             </span>
                             <input type="text" id="f-search" placeholder="Cari NISN, NIS, atau nama siswa..."
                                 style="margin: 0;"
-                                class="h-9 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 font-body text-[12px] leading-9 text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                                class="h-10 w-full rounded-lg border border-slate-300 bg-white py-0 pl-9 pr-3 font-body text-[12px] leading-normal text-slate-700 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
                         </div>
 
                         <form method="GET" action="{{ route('admin.siswa.index') }}" style="margin: 0;"
-                            class="flex h-9 w-full items-center sm:w-52">
+                            class="flex h-10 w-full items-center sm:w-52">
                             <select name="tahun_ajaran_id" onchange="this.form.submit()" style="margin: 0;"
-                                class="h-9 w-full rounded-lg border border-slate-300 bg-white py-0 pl-3 pr-8 font-body text-[12px] leading-9 text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                                class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-0 pr-8 font-body text-[12px] leading-normal text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
                                 @foreach ($tahunAjarans ?? collect() as $ta)
                                     <option value="{{ $ta->id }}" @selected((int) ($selectedTahunAjaranId ?? 0) === (int) $ta->id)>
                                         {{ $ta->tahun }}{{ $ta->is_active ? ' (Aktif)' : '' }}</option>
@@ -175,21 +175,21 @@
                         </form>
                     </div>
 
-                    <div class="flex h-9 shrink-0 items-center gap-3">
+                    <div class="flex h-10 shrink-0 items-center gap-3">
                         <span
-                            class="inline-flex h-9 items-center whitespace-nowrap font-body text-[12px] leading-9 text-light-outline">
+                            class="inline-flex h-10 items-center whitespace-nowrap font-body text-[12px] leading-none text-light-outline">
                             <strong id="siswa-selected-count"
                                 class="mr-1 font-medium tabular-nums text-light-on-surface">0</strong> data dipilih
                         </span>
 
                         <form id="form-bulk-delete-siswa" method="POST" action="{{ route('admin.siswa.bulk-destroy') }}"
                             onsubmit="return confirmBulkDeleteSiswa(event)" style="margin: 0;"
-                            class="flex h-9 shrink-0 items-center">
+                            class="flex h-10 shrink-0 items-center">
                             @csrf
                             @method('DELETE')
                             <div id="siswa-bulk-ids"></div>
                             <button type="submit" id="btn-bulk-delete-siswa" disabled style="margin: 0;"
-                                class="inline-flex h-9 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-red-200 bg-white px-3 font-label text-[12px] leading-none text-red-700 shadow-sm transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50">
+                                class="inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-red-200 bg-white px-3 font-label text-[12px] leading-none text-red-700 shadow-sm transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50">
                                 <svg class="block h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24"
                                     stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -203,7 +203,7 @@
             </div>
 
             <div class="overflow-x-auto">
-                <table class="w-full min-w-[860px] border-collapse text-left">
+                <table class="w-full min-w-[1320px] border-collapse text-left">
                     <thead>
                         <tr
                             class="border-b border-light-outline-variant bg-slate-50/80 font-label text-[11px] uppercase tracking-[0.06em] text-light-outline">
@@ -214,9 +214,13 @@
                             <th class="px-3 py-2.5">NISN</th>
                             <th class="px-3 py-2.5">NIS</th>
                             <th class="px-3 py-2.5">Nama Lengkap</th>
-                            <th class="px-3 py-2.5">Jenis Kelamin</th>
-                            <th class="px-3 py-2.5">Kelas</th>
+                            <th class="px-3 py-2.5">L/P</th>
+                            <th class="px-3 py-2.5">Tingkat</th>
+                            <th class="px-3 py-2.5">Kelas / Rombel</th>
+                            <th class="px-3 py-2.5">Tahun Ajaran</th>
                             <th class="px-3 py-2.5">Status</th>
+                            <th class="px-3 py-2.5">Nama Wali</th>
+                            <th class="px-3 py-2.5">No. HP Wali</th>
                             <th class="px-3 py-2.5 text-right">Aksi</th>
                         </tr>
                     </thead>
@@ -693,15 +697,22 @@
                 empty.classList.add('hidden');
                 tbody.innerHTML = pageRows.map((s, idx) => {
                     const kls = kelasData.find(k => k.id === s.kelas_id);
+                    const tingkat = (s.tingkat && s.tingkat.nama_tingkat) ? s.tingkat.nama_tingkat : (kls ? (kls.tingkat_kelas || '-') : '-');
+                    const rombel = kls ? (kls.nama_kelas || '-') : '-';
+                    const ta = (s.tahun_ajaran && s.tahun_ajaran.tahun) ? s.tahun_ajaran.tahun : ((kls && kls.tahun_ajaran && kls.tahun_ajaran.tahun) ? kls.tahun_ajaran.tahun : (kls ? (kls.tahun_ajaran || '-') : '-'));
                     return `<tr class="hover:bg-light-surface-container-low/40">
             <td class="px-3 py-3"><input type="checkbox" name="ids[]" value="${s.id}" class="row-check-siswa h-4 w-4 rounded border-slate-300 text-emerald-700 focus:ring-emerald-500/30" aria-label="Pilih ${esc(s.nama_lengkap)}"></td>
             <td class="px-3 py-3 tabular-nums text-light-outline">${start + idx + 1}</td>
             <td class="px-3 py-3 font-mono text-[12px]">${esc(s.NISN)}</td>
             <td class="px-3 py-3 font-mono text-[12px]">${esc(s.NIS)}</td>
-            <td class="px-3 py-3 font-medium">${esc(s.nama_lengkap)}</td>
+            <td class="px-3 py-3 font-medium text-light-on-surface">${esc(s.nama_lengkap)}</td>
             <td class="px-3 py-3">${esc(s.jenis_kelamin)}</td>
-            <td class="px-3 py-3">${kls ? esc(getKelasLabel(kls)) : '-'}</td>
+            <td class="px-3 py-3"><span class="inline-flex rounded-md bg-slate-100 px-2.5 py-1 font-label text-[11px] text-slate-700 ring-1 ring-slate-200">${esc(tingkat)}</span></td>
+            <td class="px-3 py-3 font-medium text-light-on-surface">${esc(rombel)}</td>
+            <td class="px-3 py-3 text-light-outline">${esc(ta)}</td>
             <td class="px-3 py-3">${statusBadge(s.status)}</td>
+            <td class="px-3 py-3">${esc(s.nama_wali || '-')}</td>
+            <td class="px-3 py-3 font-mono text-[12px] text-light-outline">${esc(s.no_hp_wali || '-')}</td>
             <td class="px-3 py-3 text-right whitespace-nowrap">
               <div class="flex items-center justify-end gap-1.5">
                 <button type="button" onclick="detailSiswa(${s.id})" title="Lihat detail siswa" aria-label="Lihat detail siswa ${esc(s.nama_lengkap)}" class="admin-action">
@@ -948,3 +959,4 @@
         });
     </script>
 @endpush
+

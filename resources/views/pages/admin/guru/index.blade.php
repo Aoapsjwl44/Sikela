@@ -4,8 +4,8 @@
 
 @section('content')
     <main class="flex-1 space-y-4 px-4 py-4 pb-16 sm:px-5 lg:px-6">
-        <div class="flex flex-wrap items-start justify-between gap-4">
-            <div>
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <div class="min-w-0 flex-1">
                 <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 font-label text-[11px] text-light-outline">
                     <a href="{{ route('admin.dashboard') }}" class="hover:text-light-primary">Dashboard</a>
                     <span>/</span><span>Data Master</span><span>/</span><span class="text-light-primary">Data Guru</span>
@@ -14,7 +14,7 @@
                 <p class="font-body text-[12px] text-light-outline">Kelola data master identitas guru sekolah. Klik ikon mata
                     untuk melihat biodata lengkap guru.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2 lg:shrink-0">
                 <button type="button" onclick="openImportInfoModal()"
                     class="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 font-label text-[12px] text-emerald-800 shadow-sm transition hover:bg-emerald-100">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"
@@ -116,10 +116,9 @@
 
                 <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
-                        <div class="relative flex h-9 w-full items-center sm:w-72">
+                        <div class="relative flex h-10 w-full items-center sm:w-72">
                             <span
-                                class="pointer-events-none absolute left-3 flex h-4 w-4 items-center justify-center text-slate-400"
-                                style="top: 50%; transform: translateY(-50%); margin: 0;">
+                                class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
                                 <svg class="block h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                                     stroke-width="1.8" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -128,13 +127,13 @@
                             </span>
                             <input type="text" id="g-search" placeholder="Cari nama guru atau NIP..."
                                 style="margin: 0;"
-                                class="h-9 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 font-body text-[12px] leading-9 text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                                class="h-10 w-full rounded-lg border border-slate-300 bg-white py-0 pl-9 pr-3 font-body text-[12px] leading-normal text-slate-700 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
                         </div>
 
                         <form method="GET" action="{{ route('admin.guru.index') }}" style="margin: 0;"
-                            class="flex h-9 w-full items-center sm:w-52">
+                            class="flex h-10 w-full items-center sm:w-52">
                             <select name="tahun_ajaran_id" onchange="this.form.submit()" style="margin: 0;"
-                                class="h-9 w-full rounded-lg border border-slate-300 bg-white py-0 pl-3 pr-8 font-body text-[12px] leading-9 text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                                class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-0 pr-8 font-body text-[12px] leading-normal text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
                                 @foreach ($tahunAjarans ?? collect() as $ta)
                                     <option value="{{ $ta->id }}" @selected((int) ($selectedTahunAjaranId ?? 0) === (int) $ta->id)>
                                         {{ $ta->tahun }}{{ $ta->is_active ? ' (Aktif)' : '' }}</option>
@@ -143,21 +142,21 @@
                         </form>
                     </div>
 
-                    <div class="flex h-9 shrink-0 items-center gap-3">
+                    <div class="flex h-10 shrink-0 items-center gap-3">
                         <span
-                            class="inline-flex h-9 items-center whitespace-nowrap font-body text-[12px] leading-9 text-light-outline">
+                            class="inline-flex h-10 items-center whitespace-nowrap font-body text-[12px] leading-none text-light-outline">
                             <strong id="guru-selected-count"
                                 class="mr-1 font-medium tabular-nums text-light-on-surface">0</strong> data dipilih
                         </span>
 
                         <form id="form-bulk-delete-guru" method="POST" action="{{ route('admin.guru.bulk-destroy') }}"
                             onsubmit="return confirmBulkDeleteGuru(event)" style="margin: 0;"
-                            class="flex h-9 shrink-0 items-center">
+                            class="flex h-10 shrink-0 items-center">
                             @csrf
                             @method('DELETE')
                             <div id="guru-bulk-ids"></div>
                             <button type="submit" id="btn-bulk-delete-guru" disabled style="margin: 0;"
-                                class="inline-flex h-9 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-red-200 bg-white px-3 font-label text-[12px] leading-none text-red-700 shadow-sm transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50">
+                                class="inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-red-200 bg-white px-3 font-label text-[12px] leading-none text-red-700 shadow-sm transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50">
                                 <svg class="block h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24"
                                     stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round"

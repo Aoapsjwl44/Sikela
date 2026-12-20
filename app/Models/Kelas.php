@@ -16,6 +16,7 @@ class Kelas extends Model
     protected $fillable = [
         'nama_kelas',
         'tingkat_kelas',
+        'jurusan_id',
         'tahun_ajaran',
         'tahun_ajaran_id',
         'nominal',
@@ -32,6 +33,11 @@ class Kelas extends Model
     public function siswa(): HasMany
     {
         return $this->hasMany(Siswa::class, 'kelas_id');
+    }
+
+    public function jurusan(): BelongsTo
+    {
+        return $this->belongsTo(Jurusan::class, 'jurusan_id');
     }
 
     public function tahunAjaran(): BelongsTo

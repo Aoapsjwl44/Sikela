@@ -37,7 +37,7 @@
             Kotak Masuk Siap Digunakan
         </span>
     @elseif ($state === 'no-results')
-        <a href="{{ route('admin.kontak-wa.index') }}" class="mt-5 inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40">
+        <a href="{{ route('admin.kontak-wa.index') }}" class="mt-5 inline-flex h-10 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-medium leading-none text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40">
             <span class="material-symbols-outlined text-[16px]" aria-hidden="true">restart_alt</span>
             Reset Pencarian
         </a>

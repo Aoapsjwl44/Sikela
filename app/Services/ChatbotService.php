@@ -224,7 +224,11 @@ class ChatbotService
 
         // Tagihan / tunggakan (SPP tahunan)
         $tahunAjaranAktif = \App\Models\TahunAjaran::where('is_active', true)->first();
-        $nominalSpp = (float) ($siswa->kelas?->nominal ?? 0);
+        $nominalSpp = (float) ((\Illuminate\Support\Facades\Schema::hasTable('tarif_spp') ? \App\Models\TarifSpp::query()
+            ->where('tahun_ajaran_id', $siswa->tahun_ajaran_id ?? $siswa->kelas?->tahun_ajaran_id)
+            ->where('tingkat_kelas', $siswa->kelas?->tingkat_kelas)
+            ->where('jurusan_id', $siswa->kelas?->jurusan_id)
+            ->value('nominal') : null) ?? $siswa->kelas?->nominal ?? 0);
         $paidQuery = TransaksiSpp::where('siswa_id', $siswa->id)->whereIn('status', ['lunas', 'menunggu_verifikasi']);
         if ($tahunAjaranAktif) {
             $paidQuery->where('tahun_ajaran_id', $tahunAjaranAktif->id);
@@ -308,3 +312,4 @@ class ChatbotService
         return array_values(array_unique($out));
     }
 }
+

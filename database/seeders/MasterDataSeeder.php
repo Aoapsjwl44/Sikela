@@ -3,8 +3,10 @@
 namespace Database\Seeders;
 
 use App\Models\Guru;
+use App\Models\Jurusan;
 use App\Models\Kelas;
 use App\Models\TahunAjaran;
+use App\Models\TarifSpp;
 use App\Models\TingkatKelas;
 use Illuminate\Database\Seeder;
 
@@ -14,7 +16,7 @@ class MasterDataSeeder extends Seeder
     {
         $tahunAjarans = $this->seedTahunAjaran();
         $this->seedTingkatKelas();
-        $this->seedKelas($tahunAjarans['aktif']);
+        $this->seedJurusanDanKelas($tahunAjarans['aktif']);
         $this->seedGuru();
     }
 
@@ -66,75 +68,109 @@ class MasterDataSeeder extends Seeder
             });
     }
 
-    private function seedKelas(TahunAjaran $tahunAktif): void
+    private function seedJurusanDanKelas(TahunAjaran $tahunAktif): void
     {
-        // 6 jurusan per tingkat (X, XI, XII). Nama kelas = nama jurusan (tanpa awalan tingkat/rombel).
-        $jurusan = ['PPLG', 'TJKT', 'DKV', 'AKL', 'MPLB', 'BDP'];
-        $tingkatList = ['X', 'XI', 'XII'];
+        $jurusanMap = [
+            ['kode_jurusan' => 'PPLG', 'nama_jurusan' => 'Pengembangan Perangkat Lunak dan Gim'],
+            ['kode_jurusan' => 'TJKT', 'nama_jurusan' => 'Teknik Jaringan Komputer dan Telekomunikasi'],
+            ['kode_jurusan' => 'DKV',  'nama_jurusan' => 'Desain Komunikasi Visual'],
+            ['kode_jurusan' => 'AKL',  'nama_jurusan' => 'Akuntansi dan Keuangan Lembaga'],
+            ['kode_jurusan' => 'MPLB', 'nama_jurusan' => 'Manajemen Perkantoran dan Layanan Bisnis'],
+            ['kode_jurusan' => 'BDP',  'nama_jurusan' => 'Bisnis Daring dan Pemasaran'],
+        ];
 
-        $kelasData = [];
-        foreach ($tingkatList as $tingkat) {
-            foreach ($jurusan as $namaJurusan) {
-                $kelasData[] = ['nama_kelas' => $namaJurusan, 'tingkat_kelas' => $tingkat];
+        $hasJurusanTable = \Illuminate\Support\Facades\Schema::hasTable('jurusans');
+        $hasJurusanId = \Illuminate\Support\Facades\Schema::hasColumn('kelas', 'jurusan_id');
+        $hasTarifSpp = \Illuminate\Support\Facades\Schema::hasTable('tarif_spp');
+
+        $jurusans = collect();
+        foreach ($jurusanMap as $row) {
+            if ($hasJurusanTable) {
+                $jurusans[$row['kode_jurusan']] = Jurusan::updateOrCreate(
+                    ['kode_jurusan' => $row['kode_jurusan']],
+                    ['nama_jurusan' => $row['nama_jurusan']]
+                );
+            } else {
+                $jurusans[$row['kode_jurusan']] = (object) ['id' => null, 'kode_jurusan' => $row['kode_jurusan'], 'nama_jurusan' => $row['nama_jurusan']];
             }
         }
 
-        // Nominal SPP tahunan per kelas: dalam 1 tingkat, 5 jurusan sama dan 1 jurusan berbeda.
-        // Contoh: X = 2.000.000 (5 jurusan) dan PPLG = 2.700.000 (1 jurusan berbeda).
+        $tingkatList = ['X', 'XI', 'XII'];
+
+        // Nominal SPP tahunan per tingkat berdasarkan jurusan (bukan per rombel).
         $nominalByTingkat = [
             'X' => ['default' => 2000000, 'PPLG' => 2700000],
             'XI' => ['default' => 3000000, 'PPLG' => 3700000],
             'XII' => ['default' => 4000000, 'PPLG' => 4700000],
         ];
 
-        // Kelas lengkap untuk tahun ajaran aktif awal (X, XI, XII). Tahun ke depan disiapkan saat aktivasi/promosi.
         foreach ([$tahunAktif] as $tahunAjaran) {
             $canonicalKeys = [];
-            foreach ($kelasData as $row) {
-                $oldName = trim($row['tingkat_kelas'] . ' ' . $row['nama_kelas']);
-                $newName = $row['nama_kelas'];
 
-                $kelas = Kelas::where('nama_kelas', $oldName)
-                    ->where('tahun_ajaran_id', $tahunAjaran->id)
-                    ->first();
+            foreach ($tingkatList as $tingkat) {
+                foreach ($jurusans as $kode => $jurusan) {
+                    $nominalMap = $nominalByTingkat[$tingkat] ?? ['default' => 0];
+                    $nominal = (float) ($nominalMap[$kode] ?? $nominalMap['default'] ?? 0);
 
-                if (! $kelas) {
-                    $kelas = Kelas::where('nama_kelas', $newName)
-                        ->where('tingkat_kelas', $row['tingkat_kelas'])
-                        ->where('tahun_ajaran_id', $tahunAjaran->id)
-                        ->first();
+                    // Simpan tarif per tingkat + jurusan (acuan utama).
+                    if ($hasTarifSpp && $jurusan->id) {
+                        TarifSpp::updateOrCreate(
+                            [
+                                'tahun_ajaran_id' => $tahunAjaran->id,
+                                'tingkat_kelas' => $tingkat,
+                                'jurusan_id' => $jurusan->id,
+                            ],
+                            ['nominal' => $nominal]
+                        );
+                    }
+
+                    // Dua rombel per jurusan per tingkat.
+                    foreach ([1, 2] as $rombel) {
+                        $namaKelas = $kode . ' ' . $rombel;
+
+                        $kelas = Kelas::where('nama_kelas', $namaKelas)
+                            ->where('tingkat_kelas', $tingkat)
+                            ->where('tahun_ajaran_id', $tahunAjaran->id)
+                            ->first();
+
+                        // Migrasi dari data lama: "AKL" (tanpa nomor rombel) -> "AKL 1"
+                        if (! $kelas && $rombel === 1) {
+                            $legacy = Kelas::where('nama_kelas', $kode)
+                                ->where('tingkat_kelas', $tingkat)
+                                ->where(function ($q) use ($tahunAjaran) {
+                                    $q->where('tahun_ajaran_id', $tahunAjaran->id)
+                                        ->orWhere('tahun_ajaran', $tahunAjaran->tahun);
+                                })
+                                ->first();
+                            if ($legacy && ! Kelas::where('id', '!=', $legacy->id)->where('nama_kelas', $namaKelas)->where('tingkat_kelas', $tingkat)->where('tahun_ajaran_id', $tahunAjaran->id)->exists()) {
+                                $kelas = $legacy;
+                            }
+                        }
+
+                        $payload = [
+                            'nama_kelas' => $namaKelas,
+                            'tingkat_kelas' => $tingkat,
+                            'tahun_ajaran_id' => $tahunAjaran->id,
+                            'tahun_ajaran' => $tahunAjaran->tahun,
+                            'nominal' => $nominal, // disinkronkan dari tarif tingkat+jurusan
+                            'status' => 'Aktif',
+                        ];
+                        if ($hasJurusanId) {
+                            $payload['jurusan_id'] = $jurusan->id;
+                        }
+
+                        if ($kelas) {
+                            $kelas->fill($payload)->save();
+                        } else {
+                            $kelas = Kelas::create($payload);
+                        }
+
+                        $canonicalKeys[] = $kelas->id;
+                    }
                 }
-
-                // Fallback untuk data lama yang masih pakai kolom string tahun_ajaran.
-                if (! $kelas) {
-                    $kelas = Kelas::where('nama_kelas', $newName)
-                        ->where('tingkat_kelas', $row['tingkat_kelas'])
-                        ->where('tahun_ajaran', $tahunAjaran->tahun)
-                        ->first();
-                }
-
-                $nominalMap = $nominalByTingkat[$row['tingkat_kelas']] ?? ['default' => 0];
-                $nominal = (float) ($nominalMap[$newName] ?? $nominalMap['default'] ?? 0);
-
-                $payload = [
-                    'nama_kelas' => $newName,
-                    'tingkat_kelas' => $row['tingkat_kelas'],
-                    'tahun_ajaran_id' => $tahunAjaran->id,
-                    'tahun_ajaran' => $tahunAjaran->tahun,
-                    'nominal' => $nominal,
-                    'status' => 'Aktif',
-                ];
-
-                if ($kelas) {
-                    $kelas->fill($payload)->save();
-                } else {
-                    $kelas = Kelas::create($payload);
-                }
-
-                $canonicalKeys[] = $kelas->id;
             }
 
-            // Rapikan duplikat lama (nama berawalan tingkat) jika record kanonik sudah ada.
+            // Rapikan duplikat lama (nama lama tanpa rombel / format lama) jika record kanonik sudah ada.
             $legacy = Kelas::query()
                 ->where(function ($q) use ($tahunAjaran) {
                     $q->where('tahun_ajaran_id', $tahunAjaran->id)
@@ -144,14 +180,19 @@ class MasterDataSeeder extends Seeder
                 ->get();
 
             foreach ($legacy as $row) {
-                $stripped = preg_replace('/^(XII|XI|X)\s+/i', '', trim((string) $row->nama_kelas));
-                $match = Kelas::query()
+                $name = trim((string) $row->nama_kelas);
+                $stripped = preg_replace('/^(XII|XI|X)\s+/i', '', $name);
+                $kode = strtoupper(trim($stripped));
+                // Jika nama lama persis kode jurusan (mis. "AKL"), sudah dimigrasikan ke "AKL 1".
+                $hasCanonical = Kelas::query()
                     ->whereIn('id', $canonicalKeys)
-                    ->where('nama_kelas', $stripped)
                     ->where('tingkat_kelas', $row->tingkat_kelas)
-                    ->first();
+                    ->where(function ($q) use ($kode) {
+                        $q->where('nama_kelas', $kode . ' 1')->orWhere('nama_kelas', $kode . ' 2');
+                    })
+                    ->exists();
 
-                if ($match && ! $row->siswa()->exists() && ! $row->riwayatKelas()->exists()) {
+                if ($hasCanonical && ! $row->siswa()->exists() && ! $row->riwayatKelas()->exists()) {
                     $row->delete();
                 }
             }
@@ -259,17 +300,17 @@ class MasterDataSeeder extends Seeder
                 'tempat_Lahir' => 'Tasikmalaya',
                 'tgl_lhr' => '1986-08-17',
                 'status' => 'Aktif',
-                'alamat' => 'Jl. Adi Sucipto No. 18, Cianjur',
+                'alamat' => 'Jl. Adi Sucipta No. 19, Cianjur',
             ],
             [
-                'nip' => '199201302022032010',
-                'nama' => 'Lia Marliani, S.Pd.',
+                'nip' => '199201252017012010',
+                'nama' => 'Lia Marlina, S.E.',
                 'jk' => 'Perempuan',
                 'telepon' => '081234567810',
-                'tempat_Lahir' => 'Bandung',
-                'tgl_lhr' => '1992-01-30',
+                'tempat_Lahir' => 'Cianjur',
+                'tgl_lhr' => '1992-01-25',
                 'status' => 'Aktif',
-                'alamat' => 'Jl. Barisan Banteng No. 9, Cianjur',
+                'alamat' => 'Jl. Pangeran Hidayatullah No. 44, Cianjur',
             ],
         ];
     }

@@ -4,20 +4,19 @@
 
 @section('content')
 <div class="space-y-4 pb-4">
-    <div class="flex flex-wrap items-start justify-between gap-4">
-        <div>
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div class="min-w-0 flex-1">
             <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 font-label text-[11px] text-light-outline">
                 <a href="{{ route('admin.dashboard') }}" class="hover:text-light-primary">Dashboard</a>
                 <span>/</span><span>Monitoring Keuangan</span><span>/</span><span class="text-light-primary">Jenis Pembayaran &amp; Tarif</span>
             </nav>
             <h2 class="mt-1 font-headline text-[20px] font-semibold leading-7 tracking-tight text-light-on-surface">Jenis Pembayaran &amp; Tarif</h2>
-            <p class="mt-1 font-body text-[12px] text-light-outline">Referensi tarif SPP tahunan per kelas. Nominal tarif dikelola per kelas dan menjadi acuan tunggakan/pembayaran.</p>
+            <p class="mt-1 font-body text-[12px] text-light-outline">Acuan tarif SPP tahunan per tingkat berdasarkan jurusan.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2 lg:shrink-0">
             @php $taQuery = array_filter(['tahun_ajaran_id' => $selectedTahunAjaranId ?? null], fn($v) => $v !== null && $v !== ''); @endphp
             <form method="GET" action="{{ route('admin.jenis-pembayaran.index') }}" class="flex items-center gap-2" style="margin:0;">
-                <label class="sr-only" for="jenis-ta">Tahun Ajaran</label>
-                <select id="jenis-ta" name="tahun_ajaran_id" onchange="this.form.submit()" class="rounded-lg border border-slate-300 bg-white py-2 pl-3 pr-8 font-body text-[12px] text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                <select id="jenis-ta" name="tahun_ajaran_id" onchange="this.form.submit()" class="h-10 rounded-lg border border-slate-300 bg-white px-3 py-0 pr-8 font-body text-[12px] leading-normal text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
                     @foreach(($tahunAjarans ?? collect()) as $ta)
                         <option value="{{ $ta->id }}" @selected((string) ($selectedTahunAjaranId ?? '') === (string) $ta->id)>{{ $ta->tahun }}{{ $ta->is_active ? ' (Aktif)' : '' }}</option>
                     @endforeach
@@ -38,32 +37,32 @@
         <article class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm shadow-slate-200/40">
             <p class="font-label text-[12px] text-light-outline">Jenis Pembayaran Aktif</p>
             <p class="mt-2 font-headline text-[22px] font-semibold leading-7 tracking-tight text-light-on-surface tabular-nums">{{ $jenisTagihanAktif->count() }}</p>
-            <p class="mt-1.5 font-body text-[12px] text-light-outline">Diambil dari master jenis tagihan yang aktif.</p>
+            <p class="mt-1.5 font-body text-[12px] text-light-outline">Jenis tagihan aktif di sistem.</p>
         </article>
         <article class="rounded-lg border border-emerald-200/70 bg-emerald-50/40 p-4 shadow-sm shadow-emerald-100/40">
-            <p class="font-label text-[12px] text-emerald-800/80">Kelas Terdaftar</p>
-            <p class="mt-2 font-headline text-[22px] font-semibold leading-7 tracking-tight text-emerald-950 tabular-nums">{{ $kelasRows->count() }}</p>
-            <p class="mt-1.5 font-body text-[12px] text-emerald-800/70">Kelas dengan acuan tarif SPP per tahun ajaran.</p>
+            <p class="font-label text-[12px] text-emerald-800/80">Kelompok Tarif (Tingkat × Jurusan)</p>
+            <p class="mt-2 font-headline text-[22px] font-semibold leading-7 tracking-tight text-emerald-950 tabular-nums">{{ $tarifRows->count() }}</p>
+            <p class="mt-1.5 font-body text-[12px] text-emerald-800/70">Dari {{ (int) ($totalRombel ?? 0) }} rombel pada tahun ajaran terpilih.</p>
         </article>
         <article class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm shadow-slate-200/40">
             <p class="font-label text-[12px] text-light-outline">Total Siswa Aktif</p>
             <p class="mt-2 font-headline text-[22px] font-semibold leading-7 tracking-tight text-light-on-surface tabular-nums">{{ $totalSiswaAktif }}</p>
-            <p class="mt-1.5 font-body text-[12px] text-light-outline">Akumulasi siswa aktif pada kelas terpilih.</p>
+            <p class="mt-1.5 font-body text-[12px] text-light-outline">Akumulasi siswa aktif pada kelompok tarif.</p>
         </article>
     </section>
 
     <section class="rounded-lg border border-light-outline-variant bg-white shadow-sm shadow-slate-200/40">
         <div class="border-b border-light-outline-variant px-4 py-3">
-            <h3 class="font-headline text-[18px] font-semibold text-light-on-surface">Tarif SPP per Kelas</h3>
-            <p class="mt-0.5 font-body text-[12px] text-light-outline">Nominal SPP tahunan per kelas. Nominal disimpan pada data kelas dan menjadi acuan tunggakan/pembayaran.</p>
+            <h3 class="font-headline text-[18px] font-semibold text-light-on-surface">Tarif SPP per Tingkat Berdasarkan Jurusan</h3>
+            <p class="mt-0.5 font-body text-[12px] text-light-outline">Satu nominal berlaku untuk semua rombel pada tingkat dan jurusan yang sama.</p>
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[860px] border-collapse text-left">
+            <table class="w-full min-w-[920px] border-collapse text-left">
                 <thead>
                     <tr class="border-b border-light-outline-variant bg-slate-50/80 font-label text-[11px] uppercase tracking-[0.06em] text-light-outline">
-                        <th class="px-3 py-2.5">Kelas</th>
                         <th class="px-3 py-2.5">Tingkat</th>
-                        <th class="px-3 py-2.5">Tahun Ajaran</th>
+                        <th class="px-3 py-2.5">Jurusan</th>
+                        <th class="px-3 py-2.5">Rombel</th>
                         <th class="px-3 py-2.5">Jenis Pembayaran</th>
                         <th class="px-3 py-2.5 text-right">Nominal SPP (Tahunan)</th>
                         <th class="px-3 py-2.5 text-right">Siswa Aktif</th>
@@ -71,17 +70,20 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-light-outline-variant font-body text-[12px]">
-                    @forelse($kelasRows as $k)
+                    @forelse($tarifRows as $r)
                     <tr class="hover:bg-slate-50/70">
-                        <td class="px-4 py-3 font-medium text-light-on-surface">{{ $k->nama_kelas }}</td>
-                        <td class="px-4 py-3 text-light-outline"><span class="inline-flex rounded-md bg-slate-100 px-2.5 py-1 font-label text-[11px] text-slate-700 ring-1 ring-slate-200">{{ $k->tingkat_kelas }}</span></td>
-                        <td class="px-4 py-3 text-light-outline">{{ $k->tahunAjaran->tahun ?? ($k->tahun_ajaran ?? '-') }}</td>
+                        <td class="px-4 py-3"><span class="inline-flex rounded-md bg-slate-100 px-2.5 py-1 font-label text-[11px] text-slate-700 ring-1 ring-slate-200">{{ $r->tingkat_kelas }}</span></td>
+                        <td class="px-4 py-3">
+                            <p class="font-medium text-light-on-surface">{{ $r->jurusan_kode }}</p>
+                            <p class="mt-0.5 text-[11px] text-light-outline">{{ $r->jurusan_nama }}</p>
+                        </td>
+                        <td class="px-4 py-3 text-light-outline">{{ implode(', ', $r->rombel_list ?? []) ?: '-' }}</td>
                         <td class="px-4 py-3 text-light-on-surface">SPP Tahunan</td>
-                        <td class="px-4 py-3 text-right font-mono text-[12px] tabular-nums text-light-on-surface">Rp {{ number_format((float) ($k->nominal ?? 0), 0, ',', '.') }}</td>
-                        <td class="px-4 py-3 text-right tabular-nums text-light-outline">{{ (int) ($k->siswa_aktif_count ?? 0) }}</td>
+                        <td class="px-4 py-3 text-right font-mono text-[12px] tabular-nums text-light-on-surface">Rp {{ number_format((float) ($r->nominal ?? 0), 0, ',', '.') }}</td>
+                        <td class="px-4 py-3 text-right tabular-nums text-light-outline">{{ (int) ($r->siswa_aktif_count ?? 0) }}</td>
                         <td class="px-4 py-3">
                             <div class="flex justify-end">
-                                <button type="button" onclick='openTarifModal({!! json_encode(["id"=>$k->id,"nama_kelas"=>$k->nama_kelas,"tingkat_kelas"=>$k->tingkat_kelas,"nominal"=>(float)($k->nominal ?? 0)]) !!})'
+                                <button type="button" onclick='openTarifModal({!! json_encode(["tahun_ajaran_id"=>$r->tahun_ajaran_id,"tingkat_kelas"=>$r->tingkat_kelas,"jurusan_id"=>$r->jurusan_id,"jurusan_kode"=>$r->jurusan_kode,"jurusan_nama"=>$r->jurusan_nama,"nominal"=>(float)($r->nominal ?? 0)]) !!})'
                                     class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700" title="Atur Nominal">
                                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" /></svg>
                                 </button>
@@ -91,8 +93,8 @@
                     @empty
                     <tr>
                         <td colspan="7" class="px-4 py-10 text-center">
-                            <p class="font-label text-[13px] text-light-on-surface">Belum ada data kelas.</p>
-                            <p class="mt-1 font-body text-[12px] text-light-outline">Tambahkan data kelas terlebih dahulu agar tarif SPP per kelas dapat dikelola.</p>
+                            <p class="font-label text-[13px] text-light-on-surface">Belum ada data tarif.</p>
+                            <p class="mt-1 font-body text-[12px] text-light-outline">Pastikan data jurusan dan kelas/rombel sudah tersedia untuk tahun ajaran ini.</p>
                         </td>
                     </tr>
                     @endforelse
@@ -104,7 +106,7 @@
     <section class="rounded-lg border border-light-outline-variant bg-white shadow-sm shadow-slate-200/40">
         <div class="border-b border-light-outline-variant px-4 py-3">
             <h3 class="font-headline text-[18px] font-semibold text-light-on-surface">Daftar Jenis Tagihan Aktif</h3>
-            <p class="mt-0.5 font-body text-[12px] text-light-outline">Jenis pembayaran/tagihan yang aktif di sistem (sesuai master jenis tagihan).</p>
+            <p class="mt-0.5 font-body text-[12px] text-light-outline">Jenis pembayaran/tagihan aktif sesuai master.</p>
         </div>
         <div class="overflow-x-auto">
             <table class="w-full min-w-[720px] border-collapse text-left">
@@ -150,18 +152,20 @@
     <div class="w-full max-w-md rounded-lg border border-slate-200 bg-white p-4 shadow-xl shadow-slate-900/10">
         <div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
             <div>
-                <p class="font-label text-[11px] uppercase tracking-[0.08em] text-emerald-700">Tarif SPP Per Kelas</p>
+                <p class="font-label text-[11px] uppercase tracking-[0.08em] text-emerald-700">Tarif SPP per Tingkat</p>
                 <h3 id="modal-tarif-title" class="mt-1 font-headline text-[16px] font-semibold text-light-on-surface">Atur Nominal SPP</h3>
-                <p class="mt-1 font-body text-[12px] text-light-outline">Nominal ini disimpan ke data kelas dan dipakai sebagai acuan SPP tahunan.</p>
+                <p class="mt-1 font-body text-[12px] text-light-outline">Nominal ini berlaku untuk semua rombel pada tingkat dan jurusan yang sama.</p>
             </div>
             <button type="button" onclick="closeTarifModal()" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-700">
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
             </button>
         </div>
-        <form id="form-tarif" method="POST" action="#" class="mt-4 space-y-4">
+        <form id="form-tarif" method="POST" action="{{ route('admin.jenis-pembayaran.tarif.update') }}" class="mt-4 space-y-4">
             @csrf
             @method('PUT')
-            <input type="hidden" name="tahun_ajaran_id" value="{{ $selectedTahunAjaranId }}">
+            <input type="hidden" name="tahun_ajaran_id" id="tarif-tahun-ajaran-id" value="{{ $selectedTahunAjaranId }}">
+            <input type="hidden" name="tingkat_kelas" id="tarif-tingkat-kelas" value="">
+            <input type="hidden" name="jurusan_id" id="tarif-jurusan-id" value="">
             <div>
                 <label for="tarif-nominal" class="block font-label text-[12px] text-slate-700">Nominal SPP Tahunan (Rp) <span class="text-red-500">*</span></label>
                 <input type="number" min="0" step="1" name="nominal" id="tarif-nominal" required class="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2.5 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15" placeholder="Contoh: 3000000">
@@ -175,14 +179,13 @@
 </div>
 
 <script>
-function openTarifModal(kelas) {
+function openTarifModal(row) {
     const modal = document.getElementById('modal-tarif');
-    const form = document.getElementById('form-tarif');
-    const title = document.getElementById('modal-tarif-title');
-    const nominal = document.getElementById('tarif-nominal');
-    form.action = "{{ url('/admin/jenis-pembayaran/kelas') }}/" + kelas.id + "/nominal";
-    title.textContent = 'Atur Nominal - ' + (kelas.nama_kelas || '-') + ' (' + (kelas.tingkat_kelas || '-') + ')';
-    nominal.value = Number(kelas.nominal || 0);
+    document.getElementById('tarif-tahun-ajaran-id').value = row.tahun_ajaran_id || '';
+    document.getElementById('tarif-tingkat-kelas').value = row.tingkat_kelas || '';
+    document.getElementById('tarif-jurusan-id').value = row.jurusan_id || '';
+    document.getElementById('tarif-nominal').value = Number(row.nominal || 0);
+    document.getElementById('modal-tarif-title').textContent = 'Atur Nominal - Tingkat ' + (row.tingkat_kelas || '-') + ' ' + (row.jurusan_kode || '-');
     modal.classList.remove('hidden');
     modal.classList.add('flex');
 }

@@ -4,8 +4,8 @@
 
 @section('content')
 <main class="flex-1 space-y-5 px-4 py-4 pb-16 sm:px-5 lg:px-6">
-    <div class="flex flex-wrap items-start justify-between gap-4">
-        <div>
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div class="min-w-0 flex-1">
             <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 font-label text-[11px] text-light-outline">
                 <a href="{{ route('admin.dashboard') }}" class="hover:text-light-primary">Dashboard</a>
                 <span>/</span><a href="{{ route('admin.kontak-wa.index') }}" class="hover:text-light-primary">Kontak & Pesan Masuk</a>
@@ -19,7 +19,7 @@
 
     <div class="grid grid-cols-1 gap-4 xl:grid-cols-12">
         <article class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm shadow-slate-200/40 xl:col-span-8">
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2 lg:shrink-0">
                 @php
                     $badge = match($contactMessage->status) {
                         'baru' => 'bg-amber-50 text-amber-700 ring-amber-200',

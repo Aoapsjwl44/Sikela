@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 namespace App\Exports;
 
@@ -25,22 +25,25 @@ class JenisPembayaranExport implements FromCollection, WithHeadings, WithMapping
 
     public function headings(): array
     {
-        return ['No', 'Kelas', 'Tingkat', 'Tahun Ajaran', 'Jenis Pembayaran', 'Nominal SPP Tahunan (Rp)', 'Jumlah Siswa Aktif', 'Keterangan'];
+        return ['No', 'Tingkat', 'Jurusan', 'Rombel', 'Tahun Ajaran', 'Jenis Pembayaran', 'Nominal SPP Tahunan (Rp)', 'Jumlah Siswa Aktif', 'Keterangan'];
     }
 
     public function map($row): array
     {
         $this->no++;
 
+        $rombel = is_array($row->rombel_list ?? null) ? implode(', ', $row->rombel_list) : ($row->nama_kelas ?? '-');
+
         return [
             $this->no,
-            $row->nama_kelas ?? '-',
             $row->tingkat_kelas ?? '-',
+            $row->jurusan_kode ?? $row->nama_kelas ?? '-',
+            $rombel,
             $row->tahun_ajaran ?? '-',
             'SPP Tahunan',
             (float) ($row->nominal ?? 0),
             (int) ($row->siswa_aktif_count ?? 0),
-            $row->keterangan ?? ('Tarif SPP tahunan kelas ' . ($row->nama_kelas ?? '-')),
+            $row->keterangan ?? ('Tarif SPP tahunan tingkat ' . ($row->tingkat_kelas ?? '-') . ' jurusan ' . ($row->jurusan_kode ?? '-')),
         ];
     }
 

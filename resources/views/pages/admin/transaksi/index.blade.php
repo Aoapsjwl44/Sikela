@@ -4,34 +4,34 @@
 
 @section('content')
 <div class="space-y-4 pb-4">
-    <div class="flex flex-wrap items-start justify-between gap-4">
-        <div>
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div class="min-w-0 flex-1">
             <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 font-label text-[11px] text-light-outline">
                 <a href="{{ route('admin.dashboard') }}" class="hover:text-light-primary">Dashboard</a>
                 <span>/</span><span>Monitoring Keuangan</span><span>/</span><span class="text-light-primary">Riwayat Transaksi</span>
             </nav>
             <h2 class="mt-1 font-headline text-[20px] font-semibold leading-7 tracking-tight text-light-on-surface">Riwayat Transaksi</h2>
-            @php $taAktifTransaksi = \App\Models\TahunAjaran::active(); @endphp
-            @if($taAktifTransaksi)
-                <div class="mt-2"><span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 font-label text-[11px] text-emerald-700 ring-1 ring-emerald-200"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Tahun Ajaran Aktif: {{ $taAktifTransaksi->tahun }}</span></div>
-            @endif
             <p class="mt-1 font-body text-[12px] text-light-outline">Pantau transaksi pembayaran SPP berdasarkan kata kunci.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-            @php $selectedTaTransaksi = $normalized['tahun_ajaran_id'] ?? ($activeTahunAjaran->id ?? null); @endphp
-            <form method="GET" action="{{ route('admin.transaksi.index') }}" class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2 md:flex-nowrap lg:shrink-0">
+            @php
+                $selectedTaTransaksi = $normalized['tahun_ajaran_id'] ?? ($activeTahunAjaran->id ?? null);
+                $selectedPeriode = $normalized['periode'] ?? request('periode', 'bulan_ini');
+            @endphp
+            <form method="GET" action="{{ route('admin.transaksi.index') }}" class="m-0 flex items-center">
                 <input type="hidden" name="q" value="{{ request('q') }}">
-                <select name="tahun_ajaran_id" onchange="this.form.submit()" class="rounded-lg border border-slate-300 bg-white py-2 pl-3 pr-8 font-body text-[12px] text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                <input type="hidden" name="periode" value="{{ $selectedPeriode }}">
+                <select name="tahun_ajaran_id" onchange="this.form.submit()" class="h-10 min-w-[170px] rounded-lg border border-slate-300 bg-white px-3 pr-8 py-0 font-body text-[12px] leading-10 text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
                     @foreach($tahunAjarans as $ta)
                         <option value="{{ $ta->id }}" @selected((string)$selectedTaTransaksi === (string)$ta->id)>{{ $ta->tahun }}{{ $ta->is_active ? ' (Aktif)' : '' }}</option>
                     @endforeach
                 </select>
             </form>
-            <a href="{{ route('admin.transaksi.export.excel', array_filter(['q' => request('q'), 'tahun_ajaran_id' => $selectedTaTransaksi], fn($v)=>$v!==null && $v!=='')) }}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 shadow-sm hover:bg-slate-50">
+            <a href="{{ route('admin.transaksi.export.excel', array_filter(['q' => request('q'), 'tahun_ajaran_id' => $selectedTaTransaksi, 'periode' => $selectedPeriode], fn($v)=>$v!==null && $v!=='')) }}" class="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 font-label text-[12px] text-slate-700 shadow-sm hover:bg-slate-50">
                 <svg class="h-4 w-4 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M7.5 12L12 16.5m0 0L16.5 12M12 16.5V3"/></svg>
                 <span>Export Excel</span>
             </a>
-            <a href="{{ route('admin.transaksi.export.pdf', array_filter(['q' => request('q'), 'tahun_ajaran_id' => $selectedTaTransaksi], fn($v)=>$v!==null && $v!=='')) }}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 shadow-sm hover:bg-slate-50">
+            <a href="{{ route('admin.transaksi.export.pdf', array_filter(['q' => request('q'), 'tahun_ajaran_id' => $selectedTaTransaksi, 'periode' => $selectedPeriode], fn($v)=>$v!==null && $v!=='')) }}" class="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 font-label text-[12px] text-slate-700 shadow-sm hover:bg-slate-50">
                 <svg class="h-4 w-4 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
                 <span>Export PDF</span>
             </a>
@@ -62,44 +62,27 @@
         </article>
         <article class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm shadow-slate-200/40">
             <p class="font-label text-[12px] text-light-outline">Periode Aktif</p>
-            <p class="mt-3 font-label text-title-md tracking-tight text-light-on-surface">{{ $summary['start']->format('d M Y') }} - {{ $summary['end']->format('d M Y') }}</p>
-            <p class="mt-1.5 font-body text-[12px] text-light-outline">Periode berjalan untuk KPI, grafik, tabel, dan export.</p>
+            <p class="mt-3 font-label text-title-md tracking-tight text-light-on-surface">
+                {{ $summary['start'] && $summary['end'] ? $summary['start']->format('d M Y') . ' - ' . $summary['end']->format('d M Y') : 'Semua tanggal' }}
+            </p>
+            <p class="mt-1.5 font-body text-[12px] text-light-outline">{{ ($summary['periode'] ?? 'bulan_ini') === 'semua' ? 'Semua transaksi ditampilkan (tanpa batas bulan).' : 'Periode berjalan untuk KPI, grafik, tabel, dan export.' }}</p>
         </article>
     </section>
 
     <section class="grid grid-cols-1 gap-4 xl:grid-cols-12">
         <div class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm shadow-slate-200/40 xl:col-span-8">
-            <div class="flex items-center justify-between gap-3">
+            <div class="flex items-start justify-between gap-3">
                 <div>
                     <h3 class="font-headline text-[18px] font-semibold text-light-on-surface">Tren Nominal Transaksi</h3>
-                    <p class="mt-0.5 font-body text-[12px] text-light-outline">Perbandingan nominal lunas dan menunggu verifikasi.</p>
+                    <p class="mt-0.5 font-body text-[12px] text-light-outline">Nominal transaksi lunas dan menunggu verifikasi.</p>
                 </div>
                 <div class="flex items-center gap-4 font-label text-[11px] text-light-outline">
-                    <span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-sm bg-emerald-600"></span>Lunas</span>
-                    <span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-sm bg-amber-400"></span>Menunggu</span>
+                    <span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>Lunas</span>
+                    <span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>Menunggu</span>
                 </div>
             </div>
-            @php
-                $maxVal = max(1, (float) max(array_merge($trend['masuk'] ?? [], $trend['menunggu'] ?? [], [0])));
-                $barCount = max(1, count($trend['labels'] ?? []));
-            @endphp
-            <div class="mt-5 overflow-x-auto">
-                <div class="min-w-[640px]">
-                    <div class="flex h-56 items-end gap-2 border-b border-slate-200 pb-2">
-                        @forelse(($trend['labels'] ?? []) as $i => $label)
-                            @php $m = (float) ($trend['masuk'][$i] ?? 0); $w = (float) ($trend['menunggu'][$i] ?? 0); @endphp
-                            <div class="flex flex-1 flex-col items-center gap-1">
-                                <div class="flex h-48 w-full items-end justify-center gap-1">
-                                    <div class="w-full max-w-[18px] rounded-t-sm bg-emerald-600/85" style="height: {{ $maxVal > 0 ? max(2, ($m / $maxVal) * 100) : 2 }}%" title="Lunas: Rp {{ number_format($m,0,',','.') }}"></div>
-                                    <div class="w-full max-w-[18px] rounded-t-sm bg-amber-400/90" style="height: {{ $maxVal > 0 ? max(2, ($w / $maxVal) * 100) : 2 }}%" title="Menunggu: Rp {{ number_format($w,0,',','.') }}"></div>
-                                </div>
-                                <span class="text-[10px] leading-tight text-slate-500 {{ $barCount > 12 ? '[writing-mode:vertical-rl] rotate-180 mt-1' : '' }}">{{ $label }}</span>
-                            </div>
-                        @empty
-                            <div class="flex h-full w-full items-center justify-center text-sm text-slate-500">Tidak ada data pada periode ini.</div>
-                        @endforelse
-                    </div>
-                </div>
+            <div class="mt-4 h-72">
+                <canvas id="transaksiTrendChart"></canvas>
             </div>
         </div>
 
@@ -150,13 +133,13 @@
                 </div>
             </div>
 
-            <form method="GET" action="{{ route('admin.transaksi.index') }}" class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-end">
+            <form method="GET" action="{{ route('admin.transaksi.index') }}" class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
                 <input type="hidden" name="tahun_ajaran_id" value="{{ $selectedTaTransaksi }}">
+                <input type="hidden" name="periode" value="{{ $selectedPeriode ?? $normalized['periode'] ?? 'bulan_ini' }}">
                 <div class="flex-1">
-                    <label class="block font-label text-[11px] text-light-outline">Cari (kode / nama / NIS / bulan)</label>
-                    <div class="relative mt-1">
-                        <span class="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 items-center text-slate-400"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></span>
-                        <input type="text" name="q" value="{{ $normalized['q'] }}" data-live-search="1" autocomplete="off" placeholder="Cari kode / nama siswa / NIS..." class="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                    <div class="relative">
+                        <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></span>
+                        <input type="text" name="q" value="{{ $normalized['q'] }}" data-live-search="1" autocomplete="off" placeholder="Cari kode / nama siswa / NIS..." class="h-10 w-full rounded-lg border border-slate-300 bg-white py-0 pl-9 pr-3 font-body text-[12px] leading-normal text-slate-700 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
                     </div>
                 </div>
             </form>
@@ -198,7 +181,7 @@
                             <td class="px-4 py-3 font-mono text-[12px] text-slate-700">{{ $t->kode_transaksi ?? '-' }}</td>
                             <td class="px-4 py-3">
                                 <p class="font-medium text-light-on-surface">{{ $t->siswa->nama_lengkap ?? '-' }}</p>
-                                <p class="mt-0.5 text-xs text-light-outline">{{ $t->siswa->NIS ?? '-' }} · {{ $t->siswa->kelas->nama_kelas ?? '-' }}</p>
+                                <p class="mt-0.5 text-xs text-light-outline">{{ $t->siswa->NIS ?? '-' }} Â· {{ $t->siswa->kelas->nama_kelas ?? '-' }}</p>
                             </td>
                             <td class="px-4 py-3 text-light-on-surface">{{ $t->tahunAjaran->tahun ?? '-' }}</td>
                             <td class="px-4 py-3 text-right font-mono text-[12px] tabular-nums text-light-on-surface">Rp {{ number_format((float) $t->nominal_bayar, 0, ',', '.') }}</td>
@@ -260,31 +243,83 @@
 </div>
 @endsection
 
+@push('styles')
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+@endpush
+
 @push('scripts')
 <script>
-function showTransaksiDetail(id) {
-    fetch(`{{ url('admin/transaksi') }}/${id}`, { headers: { 'Accept': 'application/json' } })
-        .then(r => r.json())
-        .then(d => {
-            document.getElementById('dt-kode').textContent = d.kode_transaksi || '-';
-            document.getElementById('dt-tanggal').textContent = d.tanggal_bayar || '-';
-            document.getElementById('dt-siswa').textContent = d.siswa || '-';
-            document.getElementById('dt-nis').textContent = `NIS: ${d.nis || '-'}`;
-            document.getElementById('dt-nominal').textContent = d.nominal_bayar_fmt || '-';
-            document.getElementById('dt-status').textContent = `Status: ${d.status || '-'}`;
-            document.getElementById('dt-kelas').textContent = d.kelas || '-';
-            document.getElementById('dt-bulan').textContent = d.tahun_ajaran || d.periode || '-';
-            document.getElementById('dt-metode').textContent = d.metode_pembayaran || '-';
-            document.getElementById('dt-petugas').textContent = d.petugas || '-';
-            document.getElementById('dt-catatan').textContent = d.catatan || '-';
-            const m = document.getElementById('modal-detail-transaksi');
-            m.classList.remove('hidden'); m.classList.add('flex');
-        })
-        .catch(() => window.AdminUI?.toast('Gagal memuat detail transaksi.', 'error'));
-}
-function closeTransaksiDetail() {
-    const m = document.getElementById('modal-detail-transaksi');
-    m.classList.add('hidden'); m.classList.remove('flex');
-}
+document.addEventListener('DOMContentLoaded', function () {
+    const labels = @json($trend['labels'] ?? []);
+    const lunas = @json($trend['masuk'] ?? []);
+    const menunggu = @json($trend['menunggu'] ?? []);
+    const fmt = (v) => 'Rp' + Number(v || 0).toLocaleString('id-ID');
+    const ctx = document.getElementById('transaksiTrendChart');
+    if (!ctx || !window.Chart) return;
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels,
+            datasets: [
+                {
+                    label: 'Lunas',
+                    data: lunas,
+                    borderColor: '#059669',
+                    backgroundColor: 'rgba(5, 150, 105, 0.10)',
+                    borderWidth: 2.5,
+                    fill: true,
+                    tension: 0.35,
+                    pointRadius: 2.5,
+                    pointHoverRadius: 4,
+                    pointBackgroundColor: '#059669'
+                },
+                {
+                    label: 'Menunggu verifikasi',
+                    data: menunggu,
+                    borderColor: '#F59E0B',
+                    backgroundColor: 'rgba(245, 158, 11, 0.08)',
+                    borderWidth: 2,
+                    borderDash: [5, 5],
+                    fill: false,
+                    tension: 0.35,
+                    pointRadius: 2.5,
+                    pointHoverRadius: 4,
+                    pointBackgroundColor: '#F59E0B'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: (context) => context.dataset.label + ': ' + fmt(context.parsed.y)
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: '#E2E8F0' },
+                    ticks: {
+                        maxTicksLimit: 6,
+                        callback: (val) => 'Rp' + Number(val).toLocaleString('id-ID')
+                    }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: {
+                        maxTicksLimit: 10,
+                        maxRotation: 0,
+                        autoSkip: true
+                    }
+                }
+            }
+        }
+    });
+});
 </script>
-@endpush

@@ -16,7 +16,7 @@
 <div class="space-y-4 pb-4">
 
 
-    <div class="flex flex-wrap items-start justify-between gap-4">
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
 
 
         <div>
@@ -43,7 +43,7 @@
         </div>
 
 
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2 lg:shrink-0">
 
 
             <a href="{{ route('admin.pengumuman.export.excel', ['q' => request('q')]) }}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 shadow-sm transition hover:bg-slate-50">
@@ -191,12 +191,11 @@
 
             <form method="GET" action="{{ route('admin.pengumuman.index') }}" class="mt-4">
                 <div class="max-w-md">
-                    <label class="block font-label text-[11px] text-slate-500">Cari Pengumuman</label>
-                    <div class="relative mt-1">
-                        <span class="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 items-center text-slate-400">
+                    <div class="relative">
+                        <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
                             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                         </span>
-                        <input type="text" name="q" value="{{ $q }}" data-live-search="1" placeholder="Cari judul atau isi pengumuman..." autocomplete="off" class="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                        <input type="text" name="q" value="{{ $q }}" data-live-search="1" placeholder="Cari judul atau isi pengumuman..." autocomplete="off" class="h-10 w-full rounded-lg border border-slate-300 bg-white py-0 pl-9 pr-3 font-body text-[12px] leading-normal text-slate-700 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
                     </div>
                 </div>
             </form>
@@ -213,7 +212,7 @@
                 @csrf
                 @method('DELETE')
                 <div id="pengumuman-bulk-ids"></div>
-                <button type="submit" id="btn-bulk-delete-pengumuman" disabled class="inline-flex items-center gap-2 rounded-lg border border-red-200 bg-white px-3 py-2 font-label text-[12px] text-red-700 shadow-sm transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50">
+                <button type="submit" id="btn-bulk-delete-pengumuman" disabled class="inline-flex h-10 items-center gap-2 rounded-lg border border-red-200 bg-white px-3 font-label text-[12px] leading-none text-red-700 shadow-sm transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
                     <span>Hapus Terpilih</span>
                 </button>

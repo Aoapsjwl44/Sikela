@@ -6,8 +6,8 @@
 
 @section('content')
 <div class="space-y-4 pb-4">
-  <div class="flex flex-wrap items-start justify-between gap-4">
-    <div class="flex items-start gap-4">
+  <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+    <div class="flex min-w-0 flex-1 items-start gap-4">
       <div class="mt-1 hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-700 ring-1 ring-amber-100 sm:flex">
         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
       </div>
@@ -20,7 +20,7 @@
         <p class="mt-1 font-body text-[12px] text-light-outline">Indikasi tunggakan SPP siswa aktif berdasarkan transaksi yang tercatat.</p>
       </div>
     </div>
-    <div class="flex flex-wrap items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2 lg:shrink-0">
       @php $exportQuery = $exportQuery ?? array_filter(['q' => $filters['q'] ?? null, 'tahun_ajaran_id' => $filters['tahun_ajaran_id'] ?? null, 'kelas_id' => $filters['kelas_id'] ?? null, 'status' => $filters['status'] ?? null], fn($v) => $v !== null && $v !== ''); @endphp
       <a href="{{ route('admin.laporan.tunggakan.export.excel', $exportQuery ?? []) }}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 shadow-sm transition hover:bg-slate-50">
         <svg class="h-4 w-4 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M7.5 12L12 16.5m0 0L16.5 12M12 16.5V3"/></svg>
@@ -51,17 +51,39 @@
           <p class="mt-0.5 font-body text-[12px] text-light-outline">Cari siswa berdasarkan nama, NIS, atau NISN.</p>
         </div>
       </div>
-      <form method="GET" action="{{ route('admin.laporan.tunggakan') }}" class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-5">
-        <div class="xl:col-span-2">
-          <label class="block font-label text-[11px] text-slate-500">Cari Siswa</label>
-          <div class="relative mt-1">
-            <span class="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 items-center text-slate-400"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></span>
-            <input type="text" name="q" value="{{ $filters['q'] ?? '' }}" data-live-search="1" autocomplete="off" class="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15" placeholder="Cari nama / NIS / NISN...">
+      <form method="GET" action="{{ route('admin.laporan.tunggakan') }}" class="mt-4 grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-12">
+        <div class="xl:col-span-4">
+          <div class="relative">
+            <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></span>
+            <input type="text" name="q" value="{{ $filters['q'] ?? '' }}" data-live-search="1" autocomplete="off" class="h-10 w-full rounded-lg border border-slate-300 bg-white py-0 pl-9 pr-3 font-body text-[12px] leading-normal text-slate-700 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15" placeholder="Cari nama, NIS, atau NISN...">
           </div>
         </div>
-        <div><label class="block font-label text-[11px] text-slate-500">Tahun Ajaran</label><select name="tahun_ajaran_id" data-live-filter="1" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15"><option value="">Semua Tahun Ajaran</option>@foreach(($tahunAjarans ?? collect()) as $ta)<option value="{{ $ta->id }}" {{ (string) ($filters['tahun_ajaran_id'] ?? '') === (string) $ta->id ? 'selected' : '' }}>{{ $ta->tahun }}{{ $ta->is_active ? ' (Aktif)' : '' }}</option>@endforeach</select></div>
-        <div><label class="block font-label text-[11px] text-slate-500">Kelas / Status</label><div class="mt-1 grid grid-cols-2 gap-2"><select name="kelas_id" data-live-filter="1" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15"><option value="">Semua Kelas</option>@foreach(($kelasList ?? collect()) as $kelas)<option value="{{ $kelas->id }}" {{ (string) ($filters['kelas_id'] ?? '') === (string) $kelas->id ? 'selected' : '' }}>{{ $kelas->nama_kelas }}</option>@endforeach</select><select name="status" data-live-filter="1" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15"><option value="belum_lunas" {{ ($filters['status'] ?? 'belum_lunas') === 'belum_lunas' ? 'selected' : '' }}>Belum Lunas</option><option value="lunas" {{ ($filters['status'] ?? '') === 'lunas' ? 'selected' : '' }}>Lunas</option><option value="semua" {{ ($filters['status'] ?? '') === 'semua' ? 'selected' : '' }}>Semua</option></select></div></div>
-        <div class="flex items-end"><a href="{{ route('admin.laporan.tunggakan') }}" class="inline-flex w-full items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 font-label text-[12px] text-slate-700 hover:bg-slate-50">Reset</a></div>
+        <div class="xl:col-span-3">
+          <select name="tahun_ajaran_id" data-live-filter="1" class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-0 font-body text-[12px] leading-normal text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+            <option value="">Semua Tahun Ajaran</option>
+            @foreach(($tahunAjarans ?? collect()) as $ta)
+              <option value="{{ $ta->id }}" {{ (string) ($filters['tahun_ajaran_id'] ?? '') === (string) $ta->id ? 'selected' : '' }}>{{ $ta->tahun }}{{ $ta->is_active ? ' (Aktif)' : '' }}</option>
+            @endforeach
+          </select>
+        </div>
+        <div class="xl:col-span-2">
+          <select name="kelas_id" data-live-filter="1" class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-0 font-body text-[12px] leading-normal text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+            <option value="">Semua Kelas</option>
+            @foreach(($kelasList ?? collect()) as $kelas)
+              <option value="{{ $kelas->id }}" {{ (string) ($filters['kelas_id'] ?? '') === (string) $kelas->id ? 'selected' : '' }}>{{ $kelas->nama_kelas }}</option>
+            @endforeach
+          </select>
+        </div>
+        <div class="xl:col-span-2">
+          <select name="status" data-live-filter="1" class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-0 font-body text-[12px] leading-normal text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+            <option value="belum_lunas" {{ ($filters['status'] ?? 'belum_lunas') === 'belum_lunas' ? 'selected' : '' }}>Belum Lunas</option>
+            <option value="lunas" {{ ($filters['status'] ?? '') === 'lunas' ? 'selected' : '' }}>Lunas</option>
+            <option value="semua" {{ ($filters['status'] ?? '') === 'semua' ? 'selected' : '' }}>Semua</option>
+          </select>
+        </div>
+        <div class="xl:col-span-1">
+          <a href="{{ route('admin.laporan.tunggakan') }}" class="inline-flex h-10 w-full items-center justify-center rounded-lg border border-slate-300 bg-white px-3 font-label text-[12px] leading-none text-slate-700 hover:bg-slate-50">Reset</a>
+        </div>
       </form>
     </div>
     <div class="overflow-x-auto">
@@ -112,3 +134,4 @@
   @endif
 </div>
 @endsection
+

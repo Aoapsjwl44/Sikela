@@ -56,7 +56,7 @@ class DashboardController extends Controller
         $siswaMenunggakCount = (int) (clone $transaksiBase)->whereIn('status', ['belum', 'menunggu_verifikasi', 'ditolak'])->distinct('siswa_id')->count('siswa_id');
         $menungguVerifikasiCount = (int) (clone $transaksiBase)->where('status', 'menunggu_verifikasi')->count();
 
-        $transaksiTerbaru = (clone $transaksiBase)->with(['siswa'])
+        $transaksiTerbaru = (clone $transaksiBase)->with(['siswa', 'tahunAjaran'])
             ->orderByDesc('tanggal_bayar')
             ->orderByDesc('created_at')
             ->limit(6)

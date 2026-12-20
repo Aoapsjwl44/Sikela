@@ -61,7 +61,7 @@ class KelasController extends Controller
             });
         }
 
-        return $query->orderBy('tingkat_kelas')->orderBy('nama_kelas');
+        return $query->with(['tahunAjaran','jurusan'])->orderBy('tingkat_kelas')->orderBy('nama_kelas');
     }
 
     public function exportExcel(Request $request)
@@ -90,6 +90,7 @@ class KelasController extends Controller
         $validated = $request->validate([
             'nama_kelas' => ['required', 'string', 'max:100'],
             'tingkat_kelas' => ['required', 'string', 'in:X,XI,XII'],
+            'jurusan_id' => ['nullable', 'integer', 'exists:jurusans,id'],
             'tahun_ajaran_id' => 'nullable|exists:tahun_ajaran,id',
             'status' => 'required|in:Aktif,Nonaktif',
         ], [
@@ -124,6 +125,7 @@ class KelasController extends Controller
         $kelas = Kelas::create([
             'nama_kelas' => $namaKelas,
             'tingkat_kelas' => $tingkat,
+            'jurusan_id' => $validated['jurusan_id'] ?? null,
             'tahun_ajaran_id' => $tahunAjaran?->id,
             'tahun_ajaran' => $tahunAjaran?->tahun ?? ($request->input('tahun_ajaran') ?: '-'),
             'status' => $validated['status'],
@@ -141,6 +143,7 @@ class KelasController extends Controller
         $validated = $request->validate([
             'nama_kelas' => ['required', 'string', 'max:100'],
             'tingkat_kelas' => ['required', 'string', 'in:X,XI,XII'],
+            'jurusan_id' => ['nullable', 'integer', 'exists:jurusans,id'],
             'tahun_ajaran_id' => 'nullable|exists:tahun_ajaran,id',
             'status' => 'required|in:Aktif,Nonaktif',
         ], [
@@ -172,6 +175,7 @@ class KelasController extends Controller
         $kelas->update([
             'nama_kelas' => $namaKelas,
             'tingkat_kelas' => $tingkat,
+            'jurusan_id' => $validated['jurusan_id'] ?? null,
             'tahun_ajaran_id' => $tahunAjaran?->id,
             'tahun_ajaran' => $tahunAjaranValue,
             'status' => $validated['status'],
@@ -250,6 +254,7 @@ class KelasController extends Controller
             $v = Validator::make($data, [
                 'nama_kelas' => ['required', 'string', 'max:100'],
                 'tingkat_kelas' => ['required', 'string', 'in:X,XI,XII'],
+            'jurusan_id' => ['nullable', 'integer', 'exists:jurusans,id'],
                 'tahun_ajaran' => ['nullable', 'string', 'max:20'],
                 'status' => ['required', 'in:Aktif,Nonaktif'],
             ], [
@@ -308,3 +313,5 @@ class KelasController extends Controller
     }
 
 }
+
+

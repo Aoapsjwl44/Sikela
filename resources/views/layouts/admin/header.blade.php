@@ -19,8 +19,18 @@
       </div>
     </div>
 
-    <!-- Kanan: Tanggal + Profil -->
+    <!-- Kanan: Tahun Ajaran Aktif + Tanggal + Profil -->
     <div class="flex flex-wrap items-center gap-2">
+      @php
+        $globalTaAktif = \App\Models\TahunAjaran::query()->where('is_active', true)->first();
+      @endphp
+      @if($globalTaAktif)
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 font-label text-[11px] text-emerald-700 ring-1 ring-emerald-200">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+          Tahun Ajaran: {{ $globalTaAktif->tahun }} (Aktif)
+        </span>
+      @endif
+
       <div class="hidden items-center gap-1.5 rounded-md border border-light-outline-variant bg-light-surface-container-low px-2.5 py-1.5 font-label text-[11px] text-light-on-surface-variant md:flex">
         <span class="material-symbols-outlined text-[14px] text-light-primary" aria-hidden="true">calendar_today</span>
         <span class="tabular-nums">{{ \Carbon\Carbon::now()->locale('id')->translatedFormat('l, d M Y') }}</span>

@@ -6,8 +6,8 @@
 
 @section('content')
 <div class="space-y-4 pb-4">
-    <div class="flex flex-wrap items-start justify-between gap-4">
-        <div class="flex items-start gap-4">
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div class="flex min-w-0 flex-1 items-start gap-4">
             <div class="mt-1 hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100 sm:flex">
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/>
@@ -25,7 +25,7 @@
                 <p class="mt-1 font-body text-[12px] text-light-outline">{{ $page['subtitle'] }}</p>
             </div>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2 lg:shrink-0">
             <a href="{{ route($page['export_excel_route'], ['q' => request('q')]) }}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 shadow-sm transition hover:bg-slate-50">
                 <svg class="h-4 w-4 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M7.5 12L12 16.5m0 0L16.5 12M12 16.5V3"/></svg>
                 <span>Export Excel</span>
@@ -62,31 +62,6 @@
                 </div>
             </article>
         @endforeach
-    </section>
-
-    <section class="rounded-lg border border-light-outline-variant bg-white shadow-sm shadow-slate-200/40">
-        <div class="border-b border-light-outline-variant px-4 py-3">
-            <div class="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                    <h3 class="font-headline text-[18px] font-semibold text-light-on-surface">Cari Aktivitas</h3>
-                    <p class="mt-0.5 font-body text-[12px] text-light-outline">Saring riwayat berdasarkan kata kunci.</p>
-                </div>
-            </div>
-            <form method="GET" class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-end">
-                <div class="flex-1">
-                    <label for="filter-q" class="block font-label text-[11px] text-slate-500">Pencarian</label>
-                    <div class="relative mt-1">
-                        <span class="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 items-center text-slate-400">
-                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                        </span>
-                        <input id="filter-q" name="q" value="{{ $filters['q'] ?? request('q') }}" data-live-search="1" autocomplete="off" placeholder="Cari pengguna atau deskripsi..." class="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 font-body text-[12px] text-slate-700 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
-                    </div>
-                </div>
-                @if(($filters['q'] ?? request('q')) !== '')
-                    <a href="{{ url()->current() }}" class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 font-label text-[12px] text-slate-700 hover:bg-slate-50">Reset</a>
-                @endif
-            </form>
-        </div>
     </section>
 
     @include('pages.admin.aktivitas.partials.table')

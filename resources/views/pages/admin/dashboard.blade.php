@@ -1,8 +1,8 @@
 @extends('layouts.admin.admin')
 
-@section('title', 'Dashboard Admin â€” SIKELA')
+@section('title', 'Dashboard Admin Ã¢â‚¬â€ SIKELA')
 @section('page_title', 'Dashboard')
-@section('page_subtitle', 'Ringkasan operasional dan keuangan sekolah berdasarkan data aktual.')
+@section('page_subtitle', 'Ringkasan operasional dan keuangan sekolah.')
 
 @section('content')
 @php
@@ -18,15 +18,8 @@
 
 <div class="space-y-4 pb-4">
   <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
-    @if(!empty($tahunAjaranAktif))
-      <span class="inline-flex items-center gap-1.5 self-start rounded-full bg-emerald-50 px-3 py-1 font-label text-[11px] text-emerald-700 ring-1 ring-emerald-200">
-        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-        Tahun Ajaran: {{ $tahunAjaranAktif->tahun }}{{ $tahunAjaranAktif->is_active ? ' (Aktif)' : '' }}
-      </span>
-    @endif
     <form method="GET" action="{{ route('admin.dashboard') }}" class="w-full sm:w-56">
-      <label class="sr-only" for="dashboard-tahun-ajaran">Pilih Tahun Ajaran</label>
-      <select id="dashboard-tahun-ajaran" name="tahun_ajaran_id" onchange="this.form.submit()" class="w-full rounded-lg border border-slate-300 bg-white py-2 pl-3 pr-8 font-body text-[12px] text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+      <select id="dashboard-tahun-ajaran" name="tahun_ajaran_id" onchange="this.form.submit()" class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-0 pr-8 font-body text-[12px] leading-normal text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
         @foreach(($tahunAjarans ?? collect()) as $ta)
           <option value="{{ $ta->id }}" @selected((string) ($selectedTahunAjaranId ?? '') === (string) $ta->id)>{{ $ta->tahun }}{{ $ta->is_active ? ' (Aktif)' : '' }}</option>
         @endforeach
@@ -247,7 +240,7 @@
         <h2 class="font-headline text-[16px] font-semibold text-light-on-surface">Transaksi Terbaru</h2>
         <p class="font-body text-[12px] text-light-outline">Daftar transaksi terakhir yang tercatat di sistem.</p>
       </div>
-      <a href="{{ route('admin.transaksi.index', array_filter(['tahun_ajaran_id' => $selectedTahunAjaranId ?? null], fn($v)=>$v)) }}" class="font-label text-[12px] text-light-primary hover:underline">Lihat semua transaksi</a>
+      <a href="{{ route('admin.transaksi.index', array_filter(['tahun_ajaran_id' => $selectedTahunAjaranId ?? null, 'periode' => 'semua'], fn($v)=>$v !== null && $v !== '')) }}" class="font-label text-[12px] text-light-primary hover:underline">Lihat semua transaksi</a>
     </div>
 
     <div class="mt-4 overflow-x-auto">
@@ -257,6 +250,7 @@
             <th class="px-3 py-2.5">Kode</th>
             <th class="px-3 py-2.5">Siswa</th>
             <th class="px-3 py-2.5">Tanggal</th>
+            <th class="px-3 py-2.5">Tahun Ajaran</th>
             <th class="px-3 py-2.5 text-right">Nominal</th>
             <th class="px-3 py-2.5">Metode</th>
             <th class="px-3 py-2.5">Status</th>
@@ -290,18 +284,19 @@
               <td class="px-3 py-2.5 text-light-outline tabular-nums">
                 {{ $trx->tanggal_bayar ? \Carbon\Carbon::parse($trx->tanggal_bayar)->locale('id')->translatedFormat('d M Y, H:i') : '-' }}
               </td>
+              <td class="px-3 py-2.5 text-light-on-surface">{{ $trx->tahunAjaran->tahun ?? '-' }}</td>
               <td class="px-3 py-2.5 text-right font-mono text-[12px] font-semibold tabular-nums">{{ $fmtRp($trx->nominal_bayar) }}</td>
               <td class="px-3 py-2.5 text-light-on-surface-variant">{{ $trx->metode_pembayaran ?: '-' }}</td>
               <td class="px-3 py-2.5">
                 <span class="inline-flex items-center rounded-full px-2.5 py-0.5 font-label text-[11px] {{ $badge }}">{{ $statusLabel }}</span>
               </td>
               <td class="px-3 py-2.5 text-right">
-                <a href="{{ route('admin.transaksi.show', $trx) }}" class="inline-flex items-center gap-1 rounded-md border border-light-outline-variant px-2.5 py-1.5 font-label text-[11px] text-light-on-surface hover:border-light-primary/40 hover:text-light-primary">Detail</a>
+                <a href="{{ route('admin.laporan.keuangan', array_filter(['q' => $trx->kode_transaksi ?? ($trx->siswa->nama_lengkap ?? null), 'tahun_ajaran_id' => $trx->tahun_ajaran_id ?? ($selectedTahunAjaranId ?? null), 'periode' => 'semua', 'highlight' => $trx->id], fn($v) => $v !== null && $v !== '')) }}" class="inline-flex items-center gap-1 rounded-md border border-light-outline-variant px-2.5 py-1.5 font-label text-[11px] text-light-on-surface hover:border-light-primary/40 hover:text-light-primary">Detail</a>
               </td>
             </tr>
           @empty
             <tr>
-              <td colspan="7" class="px-4 py-10 text-center">
+              <td colspan="8" class="px-4 py-10 text-center">
                 <p class="font-label text-[13px] font-medium text-light-on-surface">Belum ada transaksi</p>
                 <p class="mt-1 font-body text-[12px] text-light-outline">Transaksi yang dicatat akan muncul di sini.</p>
               </td>
@@ -407,4 +402,6 @@
   });
 </script>
 @endpush
+
+
 

@@ -10,7 +10,7 @@
 
 <div class="space-y-4 pb-4">
 
-    <div class="flex flex-wrap items-start justify-between gap-4">
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
 
         <div>
 
@@ -210,7 +210,7 @@
 
                     @unless ($loadError)
 
-                        <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2 lg:shrink-0">
 
                                                         <a href="{{ route('admin.kontak-wa.export.excel', ['q' => $q]) }}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 shadow-sm transition hover:bg-slate-50">
                                 <svg class="h-4 w-4 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M7.5 12L12 16.5m0 0L16.5 12M12 16.5V3"/></svg>
@@ -256,29 +256,28 @@
 
 
             <div class="border-b border-slate-200 px-4 py-3">
-                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <form method="GET" action="{{ route('admin.kontak-wa.index') }}" class="w-full sm:max-w-md">
+                <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                    <form method="GET" action="{{ route('admin.kontak-wa.index') }}" class="flex w-full flex-col gap-2 sm:flex-row sm:items-center lg:max-w-xl">
                         <div class="relative min-w-0 flex-1">
-                            <span class="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 items-center text-slate-400" aria-hidden="true">
+                            <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400" aria-hidden="true">
                                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                             </span>
-                            <label for="message-search" class="sr-only">Cari pesan</label>
-                            <input id="message-search" type="text" name="q" value="{{ $q }}" data-live-search="1" autocomplete="off" placeholder="Cari nama, email, subjek, atau isi pesan..." class="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 font-body text-[12px] text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                            <input id="message-search" type="text" name="q" value="{{ $q }}" data-live-search="1" autocomplete="off" placeholder="Cari nama, email, subjek, atau isi pesan..." class="h-10 w-full rounded-lg border border-slate-300 bg-white py-0 pl-9 pr-3 font-body text-[12px] leading-normal text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
                         </div>
                         @if(($q ?? '') !== '')
-                            <a href="{{ route('admin.kontak-wa.index') }}" class="mt-2 inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 hover:bg-slate-50 sm:flex-none">Reset</a>
+                            <a href="{{ route('admin.kontak-wa.index') }}" class="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 font-label text-[12px] leading-none text-slate-700 hover:bg-slate-50 sm:flex-none">Reset</a>
                         @endif
                     </form>
-                    <div class="flex flex-wrap items-center gap-3">
-                        <p class="font-body text-[12px] text-light-outline"><span id="pesan-selected-count">0</span> data dipilih</p>
-                        <form id="form-bulk-delete-pesan" method="POST" action="{{ route('admin.kontak-wa.bulk-destroy') }}" onsubmit="return confirmBulkDeletePesan(event)">
+                    <div class="flex flex-wrap items-center gap-3 lg:flex-nowrap">
+                        <p class="whitespace-nowrap font-body text-[12px] text-light-outline"><span id="pesan-selected-count">0</span> data dipilih</p>
+                        <form id="form-bulk-delete-pesan" method="POST" action="{{ route('admin.kontak-wa.bulk-destroy') }}" onsubmit="return confirmBulkDeletePesan(event)" class="shrink-0">
                             @csrf
                             @method('DELETE')
                             <div id="pesan-bulk-ids"></div>
-                            <button type="submit" id="btn-bulk-delete-pesan" disabled class="inline-flex items-center justify-center gap-2 rounded-lg border border-red-200 bg-white px-3 py-2 font-label text-[12px] text-red-700 shadow-sm transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50">
-                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
-                            <span>Hapus Terpilih</span>
-                        </button>
+                            <button type="submit" id="btn-bulk-delete-pesan" disabled class="inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-red-200 bg-white px-3 font-label text-[12px] leading-none text-red-700 shadow-sm transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                                <span>Hapus Terpilih</span>
+                            </button>
                         </form>
                     </div>
                 </div>
@@ -558,4 +557,5 @@
 @endpush
 
 @endsection
+
 

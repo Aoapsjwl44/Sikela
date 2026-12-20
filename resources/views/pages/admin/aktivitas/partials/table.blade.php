@@ -1,18 +1,32 @@
 <section class="rounded-lg border border-light-outline-variant bg-white shadow-sm shadow-slate-200/40 overflow-hidden">
-    <div class="flex flex-wrap items-start justify-between gap-3 border-b border-light-outline-variant px-4 py-3">
-        <div>
-            <h3 class="font-headline text-[18px] font-semibold text-light-on-surface">Daftar Aktivitas</h3>
-            <p class="mt-0.5 font-body text-[12px] text-light-outline">
-                @if($activities->total() > 0)
-                    Menampilkan {{ $activities->firstItem() }}-{{ $activities->lastItem() }} dari {{ number_format($activities->total()) }} aktivitas.
-                @else
-                    Belum ada data untuk ditampilkan.
-                @endif
-            </p>
+    <div class="border-b border-light-outline-variant px-4 py-3">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+                <h3 class="font-headline text-[18px] font-semibold text-light-on-surface">Daftar Aktivitas</h3>
+                <p class="mt-0.5 font-body text-[12px] text-light-outline">
+                    @if($activities->total() > 0)
+                        Menampilkan {{ $activities->firstItem() }}-{{ $activities->lastItem() }} dari {{ number_format($activities->total()) }} aktivitas.
+                    @else
+                        Belum ada data untuk ditampilkan.
+                    @endif
+                </p>
+            </div>
+            <div class="rounded-lg bg-slate-50 px-3 py-2 font-label text-[11px] text-light-outline ring-1 ring-slate-200">
+                {{ number_format($activities->total()) }} data
+            </div>
         </div>
-        <div class="rounded-lg bg-slate-50 px-3 py-2 font-label text-[11px] text-light-outline ring-1 ring-slate-200">
-            {{ number_format($activities->total()) }} data
-        </div>
+
+        <form method="GET" action="{{ url()->current() }}" class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div class="relative min-w-0 flex-1">
+                <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                </span>
+                <input id="filter-q" name="q" value="{{ $filters['q'] ?? request('q') }}" data-live-search="1" autocomplete="off" placeholder="Cari pengguna atau deskripsi..." class="h-10 w-full rounded-lg border border-slate-300 bg-white py-0 pl-9 pr-3 font-body text-[12px] leading-normal text-slate-700 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+            </div>
+            @if(($filters['q'] ?? request('q')) !== '')
+                <a href="{{ url()->current() }}" class="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 font-label text-[12px] leading-none text-slate-700 hover:bg-slate-50">Reset</a>
+            @endif
+        </form>
     </div>
 
     <div class="overflow-x-auto">
@@ -198,3 +212,4 @@
     });
 })();
 </script>
+

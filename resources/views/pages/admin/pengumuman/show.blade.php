@@ -4,8 +4,8 @@
 
 @section('content')
 <main class="flex-1 space-y-5 px-4 py-4 pb-16 sm:px-5 lg:px-6">
-    <div class="flex flex-wrap items-start justify-between gap-4">
-        <div>
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div class="min-w-0 flex-1">
             <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 font-label text-[11px] text-light-outline">
                 <a href="{{ route('admin.dashboard') }}" class="hover:text-light-primary">Dashboard</a>
                 <span>/</span><a href="{{ route('admin.pengumuman.index') }}" class="hover:text-light-primary">Pengumuman</a>

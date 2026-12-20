@@ -4,8 +4,8 @@
 
 @section('content')
     <main class="flex-1 space-y-5 px-4 py-4 pb-16 sm:px-5 lg:px-6">
-        <div class="flex flex-wrap items-start justify-between gap-4">
-            <div>
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <div class="min-w-0 flex-1">
                 <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 font-label text-[11px] text-light-outline">
                     <a href="{{ route('admin.dashboard') }}" class="hover:text-light-primary">Dashboard</a>
                     <span>/</span><span>Data Master</span><span>/</span><span class="text-light-primary">Tingkat Kelas</span>
@@ -63,19 +63,19 @@
 
                 <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
-                        <div class="relative flex h-9 w-full items-center sm:w-72">
-                            <span class="pointer-events-none absolute left-3 flex h-4 w-4 items-center justify-center text-slate-400" style="top: 50%; transform: translateY(-50%); margin: 0;">
+                        <div class="relative flex h-10 w-full items-center sm:w-72">
+                            <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
                                 <svg class="block h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
                                 </svg>
                             </span>
                             <input type="text" id="q" value="" autocomplete="off" placeholder="Cari tingkat kelas..." style="margin: 0;"
-                                class="h-9 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 font-body text-[12px] leading-9 text-slate-700 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                                class="h-10 w-full rounded-lg border border-slate-300 bg-white py-0 pl-9 pr-3 font-body text-[12px] leading-normal text-slate-700 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
                         </div>
 
-                        <form method="GET" action="{{ route('admin.tingkat-kelas.index') }}" style="margin: 0;" class="flex h-9 w-full items-center sm:w-52">
+                        <form method="GET" action="{{ route('admin.tingkat-kelas.index') }}" style="margin: 0;" class="flex h-10 w-full items-center sm:w-52">
                             <select id="tingkat-ta" name="tahun_ajaran_id" onchange="this.form.submit()" style="margin: 0;"
-                                class="h-9 w-full rounded-lg border border-slate-300 bg-white py-0 pl-3 pr-8 font-body text-[12px] leading-9 text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                                class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-0 pr-8 font-body text-[12px] leading-normal text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
                                 @foreach ($tahunAjarans ?? collect() as $ta)
                                     <option value="{{ $ta->id }}" @selected((string) ($selectedTahunAjaranId ?? '') === (string) $ta->id)>
                                         {{ $ta->tahun }}{{ $ta->is_active ? ' (Aktif)' : '' }}</option>
@@ -84,20 +84,20 @@
                         </form>
                     </div>
 
-                    <div class="flex h-9 shrink-0 items-center gap-3">
+                    <div class="flex h-10 shrink-0 items-center gap-3">
                         <button type="button" id="q-reset" style="margin: 0;"
-                            class="hidden h-9 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 font-label text-[12px] leading-none text-slate-700 hover:bg-slate-50">Reset</button>
+                            class="hidden h-10 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 font-label text-[12px] leading-none text-slate-700 hover:bg-slate-50">Reset</button>
 
-                        <span class="inline-flex h-9 items-center whitespace-nowrap font-body text-[12px] leading-9 text-light-outline">
+                        <span class="inline-flex h-10 items-center whitespace-nowrap font-body text-[12px] leading-none text-light-outline">
                             <strong id="tingkat-selected-count" class="mr-1 font-medium tabular-nums text-light-on-surface">0</strong> data dipilih
                         </span>
 
-                        <form id="form-bulk-delete-tingkat" method="POST" action="{{ route('admin.tingkat-kelas.bulk-destroy') }}" onsubmit="return confirmBulkDeleteTingkat(event)" style="margin: 0;" class="flex h-9 shrink-0 items-center">
+                        <form id="form-bulk-delete-tingkat" method="POST" action="{{ route('admin.tingkat-kelas.bulk-destroy') }}" onsubmit="return confirmBulkDeleteTingkat(event)" style="margin: 0;" class="flex h-10 shrink-0 items-center">
                             @csrf
                             @method('DELETE')
                             <div id="tingkat-bulk-ids"></div>
                             <button type="submit" id="btn-bulk-delete-tingkat" disabled style="margin: 0;"
-                                class="inline-flex h-9 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-red-200 bg-white px-3 font-label text-[12px] leading-none text-red-700 shadow-sm transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50">
+                                class="inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-red-200 bg-white px-3 font-label text-[12px] leading-none text-red-700 shadow-sm transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50">
                                 <svg class="block h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
                                 </svg>

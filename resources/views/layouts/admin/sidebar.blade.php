@@ -177,7 +177,6 @@
                 <div id="menu-reports" class="sidebar-submenu mt-1 space-y-0.5 border-l border-emerald-700/60 ml-5 pl-2.5 {{ $isReportsActive ? '' : 'hidden' }}">
                     <a href="{{ route('admin.laporan.keuangan') }}" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition {{ request()->routeIs('admin.laporan.keuangan') ? 'bg-emerald-800/80 text-white font-semibold' : 'text-emerald-200/85 hover:bg-emerald-800/50 hover:text-white' }}">Laporan Keuangan</a>
                     <a href="{{ route('admin.laporan.tunggakan') }}" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition {{ request()->routeIs('admin.laporan.tunggakan') ? 'bg-emerald-800/80 text-white font-semibold' : 'text-emerald-200/85 hover:bg-emerald-800/50 hover:text-white' }}">Laporan Tunggakan</a>
-                    <a href="{{ route('admin.laporan.siswa') }}" class="sidebar-sublink block rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition {{ request()->routeIs('admin.laporan.siswa') ? 'bg-emerald-800/80 text-white font-semibold' : 'text-emerald-200/85 hover:bg-emerald-800/50 hover:text-white' }}">Laporan Data Siswa</a>
                 </div>
             </div>
 
@@ -221,3 +220,5 @@
         </form>
     </div>
 </aside>
+
+

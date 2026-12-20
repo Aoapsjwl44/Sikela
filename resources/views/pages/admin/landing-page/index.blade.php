@@ -4,8 +4,8 @@
 
 @section('content')
 <main class="flex-1 space-y-5 px-4 py-4 pb-16 sm:px-5 lg:px-6">
-    <div class="flex flex-wrap items-start justify-between gap-4">
-        <div>
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div class="min-w-0 flex-1">
             <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 font-label text-[11px] text-light-outline">
                 <a href="{{ route('admin.dashboard') }}" class="hover:text-light-primary">Dashboard</a>
                 <span>/</span><span class="text-light-primary">Konten Landing Page</span>
@@ -31,35 +31,35 @@
             <div class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div>
                     <label class="block font-label text-[12px] text-slate-700">Nama Situs</label>
-                    <input type="text" name="site_name" value="{{ old('site_name', $settings['site_name']) }}" maxlength="100" placeholder="Contoh: SIKELA" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                    <input type="text" name="site_name" value="{{ old('site_name', $settings['site_name']) }}" maxlength="100" placeholder="Contoh: SIKELA" class="mt-1.5 flex h-10 w-full items-center rounded-lg border border-slate-300 px-3 py-0 font-body text-[12px] leading-normal focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
                 </div>
                 <div>
                     <label class="block font-label text-[12px] text-slate-700">Tagline</label>
-                    <input type="text" name="site_tagline" value="{{ old('site_tagline', $settings['site_tagline']) }}" maxlength="180" placeholder="Contoh: Sistem Informasi Keuangan & Layanan Sekolah" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                    <input type="text" name="site_tagline" value="{{ old('site_tagline', $settings['site_tagline']) }}" maxlength="180" placeholder="Contoh: Sistem Informasi Keuangan & Layanan Sekolah" class="mt-1.5 flex h-10 w-full items-center rounded-lg border border-slate-300 px-3 py-0 font-body text-[12px] leading-normal focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
                 </div>
                 <div class="md:col-span-2">
                     <label class="block font-label text-[12px] text-slate-700">Judul Hero</label>
-                    <input type="text" name="hero_title" value="{{ old('hero_title', $settings['hero_title']) }}" maxlength="180" placeholder="Contoh: Belajar Nyaman, Tumbuh Berprestasi" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                    <input type="text" name="hero_title" value="{{ old('hero_title', $settings['hero_title']) }}" maxlength="180" placeholder="Contoh: Belajar Nyaman, Tumbuh Berprestasi" class="mt-1.5 flex h-10 w-full items-center rounded-lg border border-slate-300 px-3 py-0 font-body text-[12px] leading-normal focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
                 </div>
                 <div class="md:col-span-2">
                     <label class="block font-label text-[12px] text-slate-700">Deskripsi Hero</label>
-                    <textarea name="hero_description" rows="3" maxlength="1000" placeholder="Tulis deskripsi singkat yang tampil di bagian utama landing page..." class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">{{ old('hero_description', $settings['hero_description']) }}</textarea>
+                    <textarea name="hero_description" rows="3" maxlength="1000" placeholder="Tulis deskripsi singkat yang tampil di bagian utama landing page..." class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-body text-[12px] leading-normal focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">{{ old('hero_description', $settings['hero_description']) }}</textarea>
                 </div>
                 <div>
                     <label class="block font-label text-[12px] text-slate-700">Label Tombol Utama</label>
-                    <input type="text" name="hero_cta_label" value="{{ old('hero_cta_label', $settings['hero_cta_label']) }}" maxlength="60" placeholder="Contoh: Lihat Profil Sekolah" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                    <input type="text" name="hero_cta_label" value="{{ old('hero_cta_label', $settings['hero_cta_label']) }}" maxlength="60" placeholder="Contoh: Lihat Profil Sekolah" class="mt-1.5 flex h-10 w-full items-center rounded-lg border border-slate-300 px-3 py-0 font-body text-[12px] leading-normal focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
                 </div>
                 <div>
                     <label class="block font-label text-[12px] text-slate-700">URL Tombol Utama</label>
-                    <input type="text" name="hero_cta_url" value="{{ old('hero_cta_url', $settings['hero_cta_url']) }}" maxlength="255" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15" placeholder="Contoh: #profil atau /login">
+                    <input type="text" name="hero_cta_url" value="{{ old('hero_cta_url', $settings['hero_cta_url']) }}" maxlength="255" class="mt-1.5 flex h-10 w-full items-center rounded-lg border border-slate-300 px-3 py-0 font-body text-[12px] leading-normal focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15" placeholder="Contoh: #profil atau /login">
                 </div>
                 <div>
                     <label class="block font-label text-[12px] text-slate-700">Label Tombol Sekunder</label>
-                    <input type="text" name="hero_secondary_label" value="{{ old('hero_secondary_label', $settings['hero_secondary_label']) }}" maxlength="60" placeholder="Contoh: Lokasi & Kontak" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                    <input type="text" name="hero_secondary_label" value="{{ old('hero_secondary_label', $settings['hero_secondary_label']) }}" maxlength="60" placeholder="Contoh: Lokasi & Kontak" class="mt-1.5 flex h-10 w-full items-center rounded-lg border border-slate-300 px-3 py-0 font-body text-[12px] leading-normal focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
                 </div>
                 <div>
                     <label class="block font-label text-[12px] text-slate-700">URL Tombol Sekunder</label>
-                    <input type="text" name="hero_secondary_url" value="{{ old('hero_secondary_url', $settings['hero_secondary_url']) }}" maxlength="255" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15" placeholder="Contoh: #kontak">
+                    <input type="text" name="hero_secondary_url" value="{{ old('hero_secondary_url', $settings['hero_secondary_url']) }}" maxlength="255" class="mt-1.5 flex h-10 w-full items-center rounded-lg border border-slate-300 px-3 py-0 font-body text-[12px] leading-normal focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15" placeholder="Contoh: #kontak">
                 </div>
             </div>
         </section>
@@ -76,11 +76,11 @@
                     <div class="mt-3 space-y-3">
                         <div>
                             <label class="block font-label text-[11px] text-slate-700">Judul</label>
-                            <input type="text" name="feature_{{ $i }}_title" value="{{ old('feature_'.$i.'_title', $settings['feature_'.$i.'_title']) }}" maxlength="100" placeholder="Contoh: Pembayaran SPP Online" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                            <input type="text" name="feature_{{ $i }}_title" value="{{ old('feature_'.$i.'_title', $settings['feature_'.$i.'_title']) }}" maxlength="100" placeholder="Contoh: Pembayaran SPP Online" class="mt-1 flex h-10 w-full items-center rounded-lg border border-slate-300 px-3 py-0 font-body text-[12px] leading-normal focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
                         </div>
                         <div>
                             <label class="block font-label text-[11px] text-slate-700">Deskripsi</label>
-                            <textarea name="feature_{{ $i }}_desc" rows="2" maxlength="300" placeholder="Jelaskan singkat manfaat fitur ini..." class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">{{ old('feature_'.$i.'_desc', $settings['feature_'.$i.'_desc']) }}</textarea>
+                            <textarea name="feature_{{ $i }}_desc" rows="2" maxlength="300" placeholder="Jelaskan singkat manfaat fitur ini..." class="mt-1 flex h-10 w-full items-center rounded-lg border border-slate-300 px-3 py-0 font-body text-[12px] leading-normal focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">{{ old('feature_'.$i.'_desc', $settings['feature_'.$i.'_desc']) }}</textarea>
                         </div>
                     </div>
                 </div>
@@ -96,21 +96,21 @@
             <div class="mt-5 grid grid-cols-1 gap-4">
                 <div>
                     <label class="block font-label text-[12px] text-slate-700">Judul Bagian Alur/Keunggulan</label>
-                    <input type="text" name="about_title" value="{{ old('about_title', $settings['about_title']) }}" maxlength="180" placeholder="Contoh: Tentang SMKS Nurul Islam Cianjur" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                    <input type="text" name="about_title" value="{{ old('about_title', $settings['about_title']) }}" maxlength="180" placeholder="Contoh: Tentang SMKS Nurul Islam Cianjur" class="mt-1.5 flex h-10 w-full items-center rounded-lg border border-slate-300 px-3 py-0 font-body text-[12px] leading-normal focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
                 </div>
                 <div>
                     <label class="block font-label text-[12px] text-slate-700">Deskripsi Bagian Alur/Keunggulan</label>
-                    <textarea name="about_description" rows="3" maxlength="1500" placeholder="Tulis deskripsi singkat tentang sekolah/alur/keunggulan..." class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">{{ old('about_description', $settings['about_description']) }}</textarea>
+                    <textarea name="about_description" rows="3" maxlength="1500" placeholder="Tulis deskripsi singkat tentang sekolah/alur/keunggulan..." class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-body text-[12px] leading-normal focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">{{ old('about_description', $settings['about_description']) }}</textarea>
                 </div>
                 <div>
                     <label class="block font-label text-[12px] text-slate-700">Catatan Footer</label>
-                    <input type="text" name="footer_note" value="{{ old('footer_note', $settings['footer_note']) }}" maxlength="300" placeholder="Contoh: Sistem Informasi Keuangan & Layanan Sekolah" class="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2 font-body text-[12px] focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                    <input type="text" name="footer_note" value="{{ old('footer_note', $settings['footer_note']) }}" maxlength="300" placeholder="Contoh: Sistem Informasi Keuangan & Layanan Sekolah" class="mt-1.5 flex h-10 w-full items-center rounded-lg border border-slate-300 px-3 py-0 font-body text-[12px] leading-normal focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
                 </div>
             </div>
         </section>
 
         <div class="flex items-center justify-end gap-3">
-            <a href="{{ url('/') }}" target="_blank" class="rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 hover:bg-slate-50">Pratinjau</a>
+            <a href="{{ url('/') }}" target="_blank" class="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 font-label text-[12px] leading-none text-slate-700 hover:bg-slate-50">Pratinjau</a>
             <button type="submit" class="rounded-lg bg-emerald-700 px-5 py-2.5 font-label text-[12px] text-white hover:bg-emerald-800">Simpan Perubahan</button>
         </div>
     </form>

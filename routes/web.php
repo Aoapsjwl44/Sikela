@@ -152,6 +152,7 @@ Route::prefix('admin')
             Route::delete('/{id}', [TahunAjaranController::class, 'destroy'])->name('destroy');
         });
 
+
         Route::prefix('tingkat-kelas')->name('tingkat-kelas.')->group(function () {
             Route::get('/', [TingkatKelasController::class, 'index'])->name('index');
             Route::post('/', [TingkatKelasController::class, 'store'])->name('store');
@@ -174,6 +175,7 @@ Route::prefix('admin')
 
         // Monitoring Keuangan
         Route::get('/jenis-pembayaran', [MonitoringKeuanganController::class, 'jenisPembayaran'])->name('jenis-pembayaran.index');
+        Route::put('/jenis-pembayaran/tarif', [MonitoringKeuanganController::class, 'updateTarif'])->name('jenis-pembayaran.tarif.update');
         Route::put('/jenis-pembayaran/kelas/{kelas}/nominal', [MonitoringKeuanganController::class, 'updateTarifKelas'])->name('jenis-pembayaran.kelas.nominal');
         Route::get('/jenis-pembayaran/export/excel', [MonitoringKeuanganController::class, 'exportJenisPembayaranExcel'])->name('jenis-pembayaran.export.excel');
         Route::get('/jenis-pembayaran/export/pdf', [MonitoringKeuanganController::class, 'exportJenisPembayaranPdf'])->name('jenis-pembayaran.export.pdf');
@@ -221,11 +223,6 @@ Route::prefix('admin')
         Route::get('/laporan/tunggakan/export', [LaporanController::class, 'exportTunggakan'])->name('laporan.tunggakan.export');
         Route::get('/laporan/tunggakan/export/excel', [LaporanController::class, 'exportTunggakanExcel'])->name('laporan.tunggakan.export.excel');
         Route::get('/laporan/tunggakan/export/pdf', [LaporanController::class, 'exportTunggakanPdf'])->name('laporan.tunggakan.export.pdf');
-
-        Route::get('/laporan/siswa', [LaporanController::class, 'siswa'])->name('laporan.siswa');
-        Route::get('/laporan/siswa/export', [LaporanController::class, 'exportSiswa'])->name('laporan.siswa.export');
-        Route::get('/laporan/siswa/export/excel', [LaporanController::class, 'exportSiswaExcel'])->name('laporan.siswa.export.excel');
-        Route::get('/laporan/siswa/export/pdf', [LaporanController::class, 'exportSiswaPdf'])->name('laporan.siswa.export.pdf');
 
         // Log Aktivitas
         Route::prefix('aktivitas')->name('aktivitas.')->controller(ActivityLogController::class)->group(function () {
@@ -364,3 +361,5 @@ Route::prefix('siswa')
     });
 
 require __DIR__.'/auth.php';
+
+
