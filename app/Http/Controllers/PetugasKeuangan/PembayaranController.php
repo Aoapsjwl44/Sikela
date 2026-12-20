@@ -86,7 +86,7 @@ class PembayaranController extends Controller
             ->withQueryString()
             ->through(fn ($item) => [
                 'id' => $item->id,
-                'kode' => $item->nomor_kuitansi ?: ($item->kode_transaksi ?: 'TRX-'.str_pad((string) $item->id, 6, '0', STR_PAD_LEFT)),
+                'kode' => $item->kode_transaksi ?: 'TRX-'.str_pad((string) $item->id, 6, '0', STR_PAD_LEFT),
                 'nama' => $item->nama_lengkap,
                 'nis' => $item->NIS,
                 'kelas' => $item->nama_kelas ?? '—',
@@ -139,18 +139,34 @@ class PembayaranController extends Controller
         $tingkatId = $user->tingkat_id;
         $tingkat = DB::table('tingkat_kelas')->where('id', $tingkatId)->first();
         $siswas = collect();
+        $jurusanOptions = collect();
 
         if ($tingkat) {
-            $siswas = DB::table('siswa')
-                ->join('kelas', 'kelas.id', '=', 'siswa.kelas_id')
+            $jurusanOptions = DB::table('jurusans')
+                ->join('kelas', 'kelas.jurusan_id', '=', 'jurusans.id')
+                ->join('siswa', 'siswa.kelas_id', '=', 'kelas.id')
                 ->where('siswa.tingkat_id', $tingkat->id)
                 ->where('siswa.status', 'Aktif')
+                ->whereNull('siswa.deleted_at')
+                ->select('jurusans.id', 'jurusans.nama_jurusan')
+                ->distinct()
+                ->orderBy('jurusans.nama_jurusan')
+                ->get();
+
+            $siswas = DB::table('siswa')
+                ->join('kelas', 'kelas.id', '=', 'siswa.kelas_id')
+                ->leftJoin('jurusans', 'jurusans.id', '=', 'kelas.jurusan_id')
+                ->where('siswa.tingkat_id', $tingkat->id)
+                ->where('siswa.status', 'Aktif')
+                ->whereNull('siswa.deleted_at')
                 ->orderBy('siswa.nama_lengkap')
                 ->get([
                     'siswa.id',
                     'siswa.nama_lengkap',
                     'siswa.NIS',
                     'kelas.nama_kelas',
+                    'jurusans.id as jurusan_id',
+                    'jurusans.nama_jurusan',
                 ]);
         }
 
@@ -160,6 +176,7 @@ class PembayaranController extends Controller
 
         return view('pages.petugas-keuangan.pembayaran.create', [
             'siswas' => $siswas,
+            'jurusanOptions' => $jurusanOptions,
             'tingkat' => $tingkat->nama_tingkat ?? 'Belum ditentukan',
             'tahunAjaranAktif' => $tahunAjaranAktif,
         ]);
@@ -186,6 +203,7 @@ class PembayaranController extends Controller
                     ->where('tingkat_id', $tingkat->id)
                     ->where('status', 'Aktif'),
             ],
+            'jurusan_id' => ['required', 'integer', Rule::exists('jurusans', 'id')],
             'tahun_ajaran_id' => [
                 'required',
                 'integer',
@@ -196,6 +214,21 @@ class PembayaranController extends Controller
             'metode_pembayaran' => ['required', Rule::in(['tunai', 'transfer'])],
             'keterangan' => ['nullable', 'string', 'max:1000'],
         ]);
+
+        $siswaSesuaiJurusan = DB::table('siswa')
+            ->join('kelas', 'kelas.id', '=', 'siswa.kelas_id')
+            ->where('siswa.id', $data['siswa_id'])
+            ->where('siswa.tingkat_id', $tingkat->id)
+            ->where('siswa.status', 'Aktif')
+            ->whereNull('siswa.deleted_at')
+            ->where('kelas.jurusan_id', $data['jurusan_id'])
+            ->exists();
+
+        if (! $siswaSesuaiJurusan) {
+            throw ValidationException::withMessages([
+                'siswa_id' => 'Siswa harus berasal dari jurusan yang dipilih dan tingkat yang ditugaskan.',
+            ]);
+        }
 
         $transaksiSudahAda = DB::table('transaksi_spp')
             ->where('siswa_id', $data['siswa_id'])
@@ -219,9 +252,6 @@ class PembayaranController extends Controller
             'tanggal_bayar' => $data['tanggal'],
             'status' => 'lunas',
         ]);
-
-        $transaksi->nomor_kuitansi = 'KWT/'.date('Y').'/'.str_pad((string) $transaksi->id, 5, '0', STR_PAD_LEFT);
-        $transaksi->save();
 
         return redirect()
             ->route('petugas-keuangan.kuitansi.show', $transaksi->id)

@@ -129,6 +129,14 @@
                         'badge' => null,
                         'icon' => 'M3 5h18v14H3z M3 10h18 M7 15h4 M16 14l2 2 3-4',
                     ],
+                    [
+                        'label' => 'Tagihan Siswa',
+                        'route' => 'petugas-keuangan.tagihan-siswa.index',
+                        'fallback_url' => 'petugas-keuangan/tagihan-siswa',
+                        'active' => request()->routeIs('petugas-keuangan.tagihan-siswa.*') || request()->is('petugas-keuangan/tagihan-siswa*'),
+                        'badge' => null,
+                        'icon' => 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
+                    ],
                 ],
 
                 'Rekapitulasi SPP' => [

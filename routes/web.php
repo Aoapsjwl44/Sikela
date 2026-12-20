@@ -32,6 +32,7 @@ use App\Http\Controllers\Bendahara\TunggakanController;
 // Petugas Keuangan Controllers
 use App\Http\Controllers\PetugasKeuangan\DashboardController as PKDashboardController;
 use App\Http\Controllers\PetugasKeuangan\PembayaranController as PKPembayaranController;
+use App\Http\Controllers\PetugasKeuangan\TagihanSiswaController as PKTagihanSiswaController;
 use App\Http\Controllers\PetugasKeuangan\TunggakanController as PKTunggakanController;
 use App\Http\Controllers\PetugasKeuangan\ProfilController as PKProfilController;
 use App\Http\Controllers\PetugasKeuangan\KuitansiController;
@@ -326,6 +327,7 @@ Route::prefix('petugas-keuangan')
         Route::post('/pembayaran/store', [PKPembayaranController::class, 'store'])->name('pembayaran.store');
         Route::get('/pembayaran/create', [PKPembayaranController::class, 'create'])->name('pembayaran.create');
 
+        Route::get('/tagihan-siswa', [PKTagihanSiswaController::class, 'index'])->name('tagihan-siswa.index');
         Route::get('/tunggakan', [PKTunggakanController::class, 'index'])->name('tunggakan');
 
         Route::get('/rekapitulasi', [RekapController::class, 'index'])->name('rekapitulasi');

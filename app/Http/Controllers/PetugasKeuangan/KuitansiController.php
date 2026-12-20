@@ -45,6 +45,7 @@ class KuitansiController extends Controller
             $search = $request->input('cari');
             $query->where(function ($builder) use ($search) {
                 $builder->where('nomor_kuitansi', 'like', "%{$search}%")
+                    ->orWhere('kode_transaksi', 'like', "%{$search}%")
                     ->orWhereHas('siswa', function ($siswa) use ($search) {
                         $siswa->where('nama_lengkap', 'like', "%{$search}%")
                             ->orWhere('NIS', 'like', "%{$search}%");

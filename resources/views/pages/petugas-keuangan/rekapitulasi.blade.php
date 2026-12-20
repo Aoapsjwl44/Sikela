@@ -16,25 +16,42 @@
 <div class="space-y-6">
 
     {{-- HEADER --}}
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-            <h2 class="text-2xl font-bold text-gray-800">
-                Rekapitulasi SPP
-            </h2>
-            <p class="text-sm text-gray-500 mt-1">
-                Rekap pemasukan pembayaran SPP harian, bulanan, dan tahunan.
-            </p>
+    <div class="flex flex-col gap-4 rounded-2xl border border-emerald-800
+                bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-900
+                p-5 text-white shadow-lg md:flex-row md:items-center
+                md:justify-between md:p-6">
+        <div class="flex items-center gap-4">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center
+                        rounded-xl bg-emerald-400/15 text-emerald-200
+                        ring-1 ring-emerald-300/30">
+                <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg"
+                     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     aria-hidden="true">
+                    <path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/>
+                </svg>
+            </div>
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-200/80">
+                    Laporan Keuangan
+                </p>
+                <h2 class="mt-1 text-xl font-bold sm:text-2xl">
+                    Rekapitulasi SPP
+                </h2>
+                <p class="mt-1 text-sm text-emerald-100/75">
+                    Rekap pemasukan pembayaran SPP harian, bulanan, dan tahunan.
+                </p>
+            </div>
         </div>
 
-        <div class="inline-flex items-center gap-2 bg-emerald-50 text-emerald-700 px-4 py-2 rounded-xl border border-emerald-100 w-fit">
+        <div class="inline-flex w-fit items-center gap-2 rounded-xl border border-emerald-300/20 bg-white/10 px-4 py-2 text-emerald-50">
             <svg xmlns="http://www.w3.org/2000/svg"
-                 class="w-5 h-5" viewBox="0 0 24 24"
+                class="w-5 h-5 text-emerald-200" viewBox="0 0 24 24"
                  fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M3 21h18"/>
                 <path d="M5 21V7l8-4v18"/>
                 <path d="M19 21V11l-6-4"/>
             </svg>
-            <span class="text-sm font-semibold">
+                <span class="text-sm font-semibold">
                 Tingkat {{ $tingkatPetugas ?? 'Belum ditentukan' }}
             </span>
         </div>
@@ -135,9 +152,9 @@
                     </p>
                 </div>
 
-                <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center">
+                <div class="w-12 h-12 bg-gradient-to-br from-emerald-100 to-teal-100 rounded-xl flex items-center justify-center">
                     <svg xmlns="http://www.w3.org/2000/svg"
-                         class="w-6 h-6 text-blue-600"
+                         class="w-6 h-6 text-emerald-700"
                          viewBox="0 0 24 24"
                          fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M8 2v4M16 2v4"/>
@@ -164,9 +181,9 @@
                     </p>
                 </div>
 
-                <div class="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center">
+                <div class="w-12 h-12 bg-gradient-to-br from-teal-100 to-emerald-100 rounded-xl flex items-center justify-center">
                     <svg xmlns="http://www.w3.org/2000/svg"
-                         class="w-6 h-6 text-amber-600"
+                         class="w-6 h-6 text-teal-700"
                          viewBox="0 0 24 24"
                          fill="none" stroke="currentColor" stroke-width="2">
                         <rect x="3" y="4" width="18" height="18" rx="2"/>
@@ -387,7 +404,7 @@
                             </td>
 
                             <td class="px-5 py-4 text-center">
-                                <span class="inline-flex items-center justify-center min-w-10 px-3 py-1 rounded-full bg-blue-50 text-blue-700 font-semibold">
+                                <span class="inline-flex items-center justify-center min-w-10 px-3 py-1 rounded-full bg-teal-50 text-teal-700 font-semibold">
                                     {{ number_format($item['transaksi'], 0, ',', '.') }}
                                 </span>
                             </td>

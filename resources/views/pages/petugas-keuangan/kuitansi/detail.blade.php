@@ -60,7 +60,14 @@
             <div class="flex justify-between mb-2">
                 <span class="text-gray-500 text-sm">Nomor Kuitansi</span>
                 <span class="font-semibold text-gray-800">
-                    {{ $transaksi->nomor_kuitansi ?? $transaksi->kode_transaksi ?? 'TRX-' . str_pad((string) $transaksi->id, 6, '0', STR_PAD_LEFT) }}
+                    {{ $transaksi->nomor_kuitansi ?? 'Belum tersedia' }}
+                </span>
+            </div>
+
+            <div class="flex justify-between mb-2">
+                <span class="text-gray-500 text-sm">Kode Transaksi</span>
+                <span class="font-semibold text-gray-800">
+                    {{ $transaksi->kode_transaksi ?: 'TRX-' . str_pad((string) $transaksi->id, 6, '0', STR_PAD_LEFT) }}
                 </span>
             </div>
 

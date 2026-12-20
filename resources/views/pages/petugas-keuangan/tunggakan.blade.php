@@ -1,30 +1,45 @@
 
 @extends('layouts.petugas_keuangan.petugas_keuangan')
 
-@section('title', 'Daftar Tunggakan SPP')
-@section('page-title', 'Daftar Tunggakan SPP')
+@section('title', 'Tunggakan Tahun Ajaran Sebelumnya')
+@section('page-title', 'Tunggakan Tahun Ajaran Sebelumnya')
 
 @section('content')
 
 <div class="space-y-6">
 
     {{-- HEADER HALAMAN --}}
-    <div class="flex flex-col md:flex-row
-                md:items-center md:justify-between gap-3">
+    <div class="flex flex-col gap-4 rounded-2xl border border-emerald-800
+                bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-900
+                p-5 text-white shadow-lg md:flex-row md:items-center
+                md:justify-between md:p-6">
 
-        <div>
-            <h1 class="text-2xl font-bold text-green-950">
-                Daftar Tunggakan SPP
-            </h1>
-
-            <p class="text-sm text-gray-500 mt-1">
-                Kelola dan pantau pembayaran SPP siswa yang belum lunas.
-            </p>
+        <div class="flex items-center gap-4">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center
+                        rounded-xl bg-emerald-400/15 text-emerald-200
+                        ring-1 ring-emerald-300/30">
+                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                     stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M12 8v4m0 4h.01M10 3h4l8 18H2z" />
+                </svg>
+            </div>
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-200/80">
+                    Tagihan SPP
+                </p>
+                <h1 class="mt-1 text-xl font-bold sm:text-2xl">
+                    Tunggakan Tahun Ajaran Sebelumnya
+                </h1>
+                <p class="mt-1 text-sm text-emerald-100/75">
+                    Pantau tagihan SPP tahun ajaran sebelumnya yang belum lunas.
+                </p>
+            </div>
         </div>
 
-        <div class="bg-green-100 text-green-800
-                    px-4 py-2 rounded-lg text-sm font-semibold">
-            Tingkat {{ $tingkatPetugas }} · Tahun Ajaran {{ $tahunAjaran->tahun ?? 'Belum ditetapkan' }}
+        <div class="w-fit rounded-xl border border-emerald-300/20
+                    bg-white/10 px-4 py-2 text-sm font-semibold text-emerald-50">
+            Tingkat {{ $tingkatPetugas }} · Tahun aktif {{ $tahunAjaranAktif->tahun ?? 'Belum ditetapkan' }}
         </div>
 
     </div>
@@ -48,14 +63,16 @@
                     </h2>
 
                     <p class="text-xs text-gray-400 mt-2">
-                        Siswa belum lunas pada tingkat {{ $tingkatPetugas }}
+                        Tagihan belum lunas pada tingkat {{ $tingkatPetugas }}
                     </p>
                 </div>
 
-                <div class="w-12 h-12 rounded-xl bg-yellow-100
-                            text-yellow-700 flex items-center
-                            justify-center text-2xl">
-                    !
+                <div class="flex h-12 w-12 items-center justify-center rounded-xl
+                            bg-gradient-to-br from-emerald-100 to-teal-100 text-emerald-700">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                         stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m6-10a4 4 0 100-8 4 4 0 000 8zm9-5v6m0 3h.01" />
+                    </svg>
                 </div>
 
             </div>
@@ -78,14 +95,17 @@
                     </h2>
 
                     <p class="text-xs text-gray-400 mt-2">
-                        Akumulasi tunggakan SPP
+                        Total tagihan belum lunas
                     </p>
                 </div>
 
-                <div class="w-12 h-12 rounded-xl bg-red-100
-                            text-red-600 flex items-center
-                            justify-center text-2xl">
-                    Rp
+                <div class="flex h-12 w-12 items-center justify-center rounded-xl
+                            bg-gradient-to-br from-teal-100 to-emerald-100 text-teal-700">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                         stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <rect x="3" y="6" width="18" height="14" rx="2" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18m-9 3v4m-2-2h4" />
+                    </svg>
                 </div>
 
             </div>
@@ -106,7 +126,11 @@
             </h2>
 
             <p class="text-sm text-gray-500 mt-1">
-                Daftar siswa aktif yang belum memenuhi nominal SPP tahun ajaran aktif.
+                @if ($gunakanArsip)
+                    Data tunggakan lama tersimpan sebagai arsip tanpa tahun ajaran.
+                @else
+                    Menampilkan transaksi SPP belum lunas dari tahun ajaran sebelum tahun aktif.
+                @endif
             </p>
 
         </div>
@@ -115,7 +139,7 @@
         {{-- FILTER DAN PENCARIAN --}}
         <form action="{{ route('petugas-keuangan.tunggakan') }}"
               method="GET"
-            class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5">
+              class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-5">
 
             <div class="md:col-span-2">
 
@@ -133,13 +157,28 @@
                        class="w-full border border-gray-200
                               rounded-lg px-4 py-2.5 text-sm
                               outline-none focus:ring-2
-                              focus:ring-green-500">
+                              focus:ring-emerald-500 focus:border-emerald-500">
 
             </div>
 
 
             <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                    Tahun Ajaran Sebelumnya
+                </label>
+                <select name="tahun_ajaran_id" data-live-filter="1"
+                        class="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                    @forelse ($tahunAjaranLalu as $tahunPilihan)
+                        <option value="{{ $tahunPilihan->id }}" @selected((int) request('tahun_ajaran_id', $tahunAjaranDipilih->id ?? 0) === (int) $tahunPilihan->id)>
+                            {{ $tahunPilihan->tahun }}
+                        </option>
+                    @empty
+                        <option value="">Belum ada tahun ajaran sebelumnya</option>
+                    @endforelse
+                </select>
+            </div>
 
+            <div>
                 <label class="block text-sm font-medium
                               text-gray-700 mb-2">
                     Jurusan
@@ -149,7 +188,7 @@
                         class="w-full border border-gray-200
                                rounded-lg px-4 py-2.5 text-sm
                                outline-none focus:ring-2
-                               focus:ring-green-500">
+                               focus:ring-emerald-500 focus:border-emerald-500">
 
                     <option value="">
                         Semua Jurusan
@@ -167,15 +206,19 @@
             </div>
 
 
-            <div class="md:col-span-3 flex flex-wrap gap-2">
-                @if($cari !== '' || $jurusanDipilih !== '')
-                <a href="{{ route('petugas-keuangan.tunggakan') }}"
-                   class="border border-gray-200 hover:bg-gray-50
-                          text-gray-600 px-5 py-2.5 rounded-lg
-                          text-sm font-semibold transition">
-                    Reset
-                </a>
+            <div class="md:col-span-4 flex flex-wrap justify-end gap-2">
+                @if ($cari !== '' || $jurusanDipilih !== '' || request()->filled('tahun_ajaran_id'))
+                    <a href="{{ route('petugas-keuangan.tunggakan') }}"
+                       class="border border-gray-200 hover:bg-gray-50
+                              text-gray-600 px-5 py-2.5 rounded-lg
+                              text-sm font-semibold transition">
+                        Reset Filter
+                    </a>
                 @endif
+                <button type="submit"
+                        class="rounded-lg bg-gradient-to-r from-emerald-600 to-teal-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:from-emerald-700 hover:to-teal-800">
+                    Terapkan Filter
+                </button>
             </div>
 
         </form>
@@ -190,7 +233,11 @@
                 <span class="font-semibold text-gray-800">
                     {{ $tunggakan->total() }}
                 </span>
-                data tunggakan
+                @if ($gunakanArsip)
+                    tagihan arsip belum lunas (tahun ajaran tidak tercatat)
+                @else
+                    tagihan belum lunas dari tahun ajaran {{ $tahunAjaranDipilih->tahun }}
+                @endif
             </p>
 
         </div>
@@ -201,7 +248,7 @@
 
             <table class="w-full text-sm text-left">
 
-                <thead class="bg-green-50 text-green-900">
+                <thead class="bg-emerald-50 text-emerald-950">
 
                     <tr>
                         <th class="px-4 py-4 font-semibold">No.</th>
@@ -210,7 +257,7 @@
                         <th class="px-4 py-4 font-semibold">Kelas</th>
                         <th class="px-4 py-4 font-semibold">Jurusan</th>
                         <th class="px-4 py-4 font-semibold">Tahun Ajaran</th>
-                        <th class="px-4 py-4 font-semibold">Total Tunggakan</th>
+                        <th class="px-4 py-4 font-semibold">Nominal Tagihan</th>
                         <th class="px-4 py-4 font-semibold">Status</th>
                         <th class="px-4 py-4 font-semibold text-center">Aksi</th>
                     </tr>
@@ -222,7 +269,7 @@
 
                     @forelse ($tunggakan as $index => $item)
 
-                        <tr class="hover:bg-green-50/50 transition">
+                        <tr class="hover:bg-emerald-50/50 transition">
 
                             <td class="px-4 py-4 text-gray-600">
                                 {{ ($tunggakan->firstItem() ?? 1) + $index }}
@@ -247,7 +294,10 @@
                             </td>
 
                             <td class="px-4 py-4 text-gray-600">
-                                {{ $tahunAjaran->tahun ?? '—' }}
+                                {{ $item->tahun_ajaran }}
+                                @if ($gunakanArsip)
+                                    <span class="mt-1 block text-xs text-gray-400">{{ $item->nama_tagihan }}</span>
+                                @endif
                             </td>
 
                             <td class="px-4 py-4 font-semibold text-gray-800">
@@ -257,7 +307,7 @@
                             <td class="px-4 py-4">
 
                                 <span class="px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700">
-                                    Belum Lunas
+                                    {{ str_replace('_', ' ', ucfirst($item->status_pembayaran)) }}
                                 </span>
 
                             </td>
@@ -269,9 +319,9 @@
                                     <summary class="cursor-pointer list-none
                                                     inline-flex items-center
                                                     justify-center px-3 py-2
-                                                    rounded-lg bg-green-50
-                                                    text-green-700 font-semibold
-                                                    hover:bg-green-100">
+                                                    rounded-lg bg-emerald-50
+                                                    text-emerald-700 font-semibold
+                                                    hover:bg-emerald-100">
                                         Detail
                                     </summary>
 
@@ -310,11 +360,23 @@
                                             <div class="border-t pt-2">
 
                                                 <p class="text-gray-500 mb-1">
+                                                    Jenis tagihan
+                                                </p>
+
+                                                <p class="font-medium text-gray-800">
+                                                    {{ $item->nama_tagihan ?? 'SPP' }}
+                                                </p>
+
+                                            </div>
+
+                                            <div class="border-t pt-2">
+
+                                                <p class="text-gray-500 mb-1">
                                                     Tahun ajaran
                                                 </p>
 
                                                 <p class="font-medium text-gray-800">
-                                                    {{ $tahunAjaran->tahun ?? '—' }}
+                                                    {{ $item->tahun_ajaran }}
                                                 </p>
 
                                             </div>

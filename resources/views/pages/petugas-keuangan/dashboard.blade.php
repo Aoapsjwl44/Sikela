@@ -9,22 +9,39 @@
 <div class="space-y-6">
 
     {{-- HEADER DASHBOARD --}}
-    <div class="flex flex-col md:flex-row md:items-center
-                md:justify-between gap-3">
+    <div class="flex flex-col gap-4 rounded-2xl border border-emerald-800
+                bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-900
+                p-5 text-white shadow-lg sm:flex-row sm:items-center
+                sm:justify-between sm:p-6">
 
-        <div>
-            <h1 class="text-2xl font-bold text-green-950">
-                Selamat Datang,
-                {{ auth()->user()->name ?? 'Petugas Keuangan' }}
-            </h1>
+        <div class="flex items-center gap-4">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center
+                        rounded-xl bg-emerald-400/15 text-emerald-200
+                        ring-1 ring-emerald-300/30">
+                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                     stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M3 3v18h18M7 14l4-4 4 4 6-7" />
+                </svg>
+            </div>
 
-            <p class="text-sm text-gray-500 mt-1">
-                Kelola pembayaran dan transaksi SPP siswa.
-            </p>
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-[0.16em]
+                          text-emerald-200/80">
+                    Ringkasan Keuangan
+                </p>
+                <h1 class="mt-1 text-xl font-bold sm:text-2xl">
+                    Selamat Datang,
+                    {{ auth()->user()->name ?? 'Petugas Keuangan' }}
+                </h1>
+                <p class="mt-1 text-sm text-emerald-100/75">
+                    Kelola pembayaran dan transaksi SPP siswa.
+                </p>
+            </div>
         </div>
 
-        <div class="bg-yellow-100 text-yellow-800
-                    px-4 py-2 rounded-lg text-sm font-medium">
+        <div class="w-fit rounded-xl border border-emerald-300/20
+                    bg-white/10 px-4 py-2 text-sm font-medium text-emerald-50">
             Tahun Ajaran {{ $tahunAjaranLabel }}
         </div>
 
@@ -51,21 +68,9 @@
                         </h3>
                     </div>
 
-                    <div class="w-11 h-11 rounded-xl
-                                flex items-center justify-center
-
-                        @if($card['warna'] === 'green')
-                            bg-green-100 text-green-700
-                        @elseif($card['warna'] === 'blue')
-                            bg-blue-100 text-blue-700
-                        @elseif($card['warna'] === 'purple')
-                            bg-purple-100 text-purple-700
-                        @elseif($card['warna'] === 'red')
-                            bg-red-100 text-red-600
-                        @else
-                            bg-yellow-100 text-yellow-700
-                        @endif
-                    ">
+                    <div class="flex h-11 w-11 items-center justify-center
+                                rounded-xl bg-gradient-to-br from-emerald-100
+                                to-teal-100 text-emerald-700">
                         <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24"
                              stroke="currentColor" stroke-width="2"
                              aria-hidden="true">
@@ -104,12 +109,11 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 
             <a href="{{ route('petugas-keuangan.pembayaran.create') }}"
-               class="flex items-center gap-4 p-4 rounded-xl
-                      bg-green-50 border border-green-200
-                      hover:bg-green-100 transition">
+               class="flex items-center gap-4 rounded-xl border border-emerald-200
+                    bg-emerald-50 p-4 transition hover:bg-emerald-100">
 
-                <div class="w-12 h-12 rounded-xl bg-green-600
-                            text-white flex items-center justify-center">
+                <div class="flex h-12 w-12 items-center justify-center rounded-xl
+                        bg-gradient-to-br from-emerald-600 to-teal-700 text-white">
                     <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24"
                          stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -118,7 +122,7 @@
                 </div>
 
                 <div>
-                    <h3 class="font-semibold text-green-900">
+                    <h3 class="font-semibold text-emerald-950">
                         Input Pembayaran
                     </h3>
 
@@ -131,12 +135,11 @@
 
 
             <a href="{{ route('petugas-keuangan.pembayaran.index') }}"
-               class="flex items-center gap-4 p-4 rounded-xl
-                      bg-blue-50 border border-blue-200
-                      hover:bg-blue-100 transition">
+               class="flex items-center gap-4 rounded-xl border border-teal-200
+                    bg-teal-50 p-4 transition hover:bg-teal-100">
 
-                <div class="w-12 h-12 rounded-xl bg-blue-600
-                            text-white flex items-center justify-center">
+                <div class="flex h-12 w-12 items-center justify-center rounded-xl
+                        bg-gradient-to-br from-teal-600 to-emerald-700 text-white">
                     <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24"
                          stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -145,7 +148,7 @@
                 </div>
 
                 <div>
-                    <h3 class="font-semibold text-blue-900">
+                    <h3 class="font-semibold text-teal-950">
                         Riwayat Transaksi
                     </h3>
 
@@ -158,12 +161,11 @@
 
 
             <a href="{{ route('petugas-keuangan.tunggakan') }}"
-               class="flex items-center gap-4 p-4 rounded-xl
-                      bg-yellow-50 border border-yellow-200
-                      hover:bg-yellow-100 transition">
+               class="flex items-center gap-4 rounded-xl border border-emerald-200
+                    bg-white p-4 transition hover:bg-emerald-50">
 
-                <div class="w-12 h-12 rounded-xl bg-yellow-500
-                            text-white flex items-center justify-center">
+                <div class="flex h-12 w-12 items-center justify-center rounded-xl
+                        bg-gradient-to-br from-emerald-600 to-teal-700 text-white">
                     <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24"
                          stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -172,12 +174,38 @@
                 </div>
 
                 <div>
-                    <h3 class="font-semibold text-yellow-900">
+                    <h3 class="font-semibold text-emerald-950">
                         Data Tunggakan
                     </h3>
 
                     <p class="text-xs text-gray-500 mt-1">
                         Periksa siswa yang belum membayar
+                    </p>
+                </div>
+
+            </a>
+
+            <a href="{{ route('petugas-keuangan.tagihan-siswa.index') }}"
+               class="flex items-center gap-4 p-4 rounded-xl
+                      bg-emerald-50 border border-emerald-200
+                      hover:bg-emerald-100 transition">
+
+                <div class="w-12 h-12 rounded-xl bg-emerald-600
+                            text-white flex items-center justify-center">
+                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                         stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+                    </svg>
+                </div>
+
+                <div>
+                    <h3 class="font-semibold text-emerald-900">
+                        Tagihan Siswa
+                    </h3>
+
+                    <p class="text-xs text-gray-500 mt-1">
+                        Lihat rincian semua tagihan
                     </p>
                 </div>
 
@@ -206,8 +234,8 @@
             </div>
 
             <a href="{{ route('petugas-keuangan.rekapitulasi') }}"
-               class="text-sm text-green-700 font-semibold
-                      hover:text-green-900">
+             class="text-sm font-semibold text-emerald-700
+                 hover:text-teal-900">
                 Lihat Rekap Lengkap →
             </a>
 
@@ -229,13 +257,13 @@
                             {{ $item['nama'] }}
                         </h3>
 
-                        <span class="text-xs bg-green-100
-                                     text-green-700 px-3 py-1 rounded-full">
+                        <span class="rounded-full bg-emerald-100 px-3 py-1
+                                     text-xs text-emerald-700">
                             {{ $item['lunas'] }} Lunas
                         </span>
                     </div>
 
-                    <h2 class="text-xl font-bold text-green-700 mt-4">
+                    <h2 class="mt-4 text-xl font-bold text-emerald-700">
                         {{ $item['pemasukan'] }}
                     </h2>
 
@@ -254,11 +282,11 @@
                     </div>
 
                     <div class="flex justify-between text-xs mt-2">
-                        <span class="text-green-600">
+                        <span class="text-emerald-600">
                             Sudah membayar
                         </span>
 
-                        <span class="font-semibold text-green-700">
+                        <span class="font-semibold text-emerald-700">
                             {{ $item['lunas'] }}
                         </span>
                     </div>
@@ -276,7 +304,7 @@
                     <div class="w-full bg-gray-100 rounded-full
                                 h-2 mt-4 overflow-hidden">
 
-                        <div class="bg-green-500 h-2 rounded-full"
+                        <div class="h-2 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500"
                              style="width: {{ round($persentaseLunas, 2) }}%;">
                         </div>
 
@@ -398,7 +426,7 @@
             </div>
 
             <a href="{{ route('petugas-keuangan.pembayaran.index') }}"
-               class="text-sm text-green-700 font-semibold">
+               class="text-sm font-semibold text-emerald-700">
                 Lihat Semua →
             </a>
 

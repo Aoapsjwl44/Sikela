@@ -10,50 +10,70 @@
 <div class="space-y-6">
 
     {{-- HEADER --}}
-    <div class="flex flex-col md:flex-row md:items-center
-                md:justify-between gap-3">
+    <div class="flex flex-col gap-4 rounded-2xl border border-emerald-800
+                bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-900
+                p-5 text-white shadow-lg sm:flex-row sm:items-center
+                sm:justify-between sm:p-6">
 
-        <div>
-            <h1 class="text-2xl font-bold text-green-950">
-                Riwayat Transaksi SPP
-            </h1>
-
-            <p class="text-sm text-gray-500 mt-1">
-                Kelola dan pantau seluruh pembayaran siswa pada tingkat Anda.
-            </p>
+        <div class="flex items-center gap-4">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center
+                        rounded-xl bg-emerald-400/15 text-emerald-200
+                        ring-1 ring-emerald-300/30">
+                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                     stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M4 3h16v18l-2-1.5L16 21l-2-1.5L12 21l-2-1.5L8 21l-2-1.5L4 21z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 8h8M8 12h8M8 16h5" />
+                </svg>
+            </div>
+            <div>
+                <p class="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-200/80">
+                    Transaksi Keuangan
+                </p>
+                <h1 class="mt-1 text-xl font-bold sm:text-2xl">
+                    Riwayat Transaksi SPP
+                </h1>
+                <p class="mt-1 text-sm text-emerald-100/75">
+                    Kelola dan pantau seluruh pembayaran siswa pada tingkat Anda.
+                </p>
+            </div>
         </div>
 
         <a href="{{ route('petugas-keuangan.pembayaran.create') }}"
-           class="inline-flex items-center justify-center gap-2
-                  bg-green-600 hover:bg-green-700 text-white
-                  px-5 py-3 rounded-lg text-sm font-semibold transition">
-            <span class="text-lg">+</span>
+           class="inline-flex items-center justify-center gap-2 rounded-xl
+                  bg-gradient-to-r from-emerald-500 to-teal-500 px-5 py-3
+                  text-sm font-semibold text-white shadow-md transition
+                  hover:from-emerald-400 hover:to-teal-400">
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                 stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14" />
+            </svg>
             Input Pembayaran
         </a>
 
     </div>
 
     {{-- INFORMASI TINGKAT --}}
-    <div class="bg-green-50 border border-green-200 rounded-xl p-5
+    <div class="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-xl p-5
                 flex flex-col sm:flex-row sm:items-center
                 sm:justify-between gap-3">
 
         <div>
-            <p class="text-sm text-green-700">
+            <p class="text-sm text-emerald-700">
                 Tingkat yang Dikelola
             </p>
 
-            <h2 class="text-2xl font-bold text-green-900 mt-1">
+            <h2 class="text-2xl font-bold text-emerald-950 mt-1">
                 Kelas {{ $tingkat }}
             </h2>
 
-            <p class="text-xs text-green-700 mt-1">
+            <p class="text-xs text-emerald-700 mt-1">
                 Riwayat transaksi hanya menampilkan siswa tingkat {{ $tingkat }}.
             </p>
         </div>
 
-        <div class="w-12 h-12 rounded-xl bg-green-600
-                    text-white flex items-center justify-center">
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700
+                text-white flex items-center justify-center">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
                  viewBox="0 0 24 24" fill="none" stroke="currentColor"
                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
@@ -82,8 +102,8 @@
                     </h3>
                 </div>
 
-                <div class="w-11 h-11 rounded-xl bg-blue-100
-                            text-blue-700 flex items-center justify-center">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-100 to-teal-100
+                            text-emerald-700 flex items-center justify-center">
                     <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22"
                          viewBox="0 0 24 24" fill="none" stroke="currentColor"
                          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
@@ -109,13 +129,13 @@
                         Total Pemasukan
                     </p>
 
-                    <h3 class="text-2xl font-bold text-green-700 mt-3">
+                    <h3 class="text-2xl font-bold text-emerald-700 mt-3">
                         Rp {{ number_format($totalPemasukan, 0, ',', '.') }}
                     </h3>
                 </div>
 
-                <div class="w-11 h-11 rounded-xl bg-green-100
-                            text-green-700 flex items-center justify-center">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-100 to-teal-100
+                            text-emerald-700 flex items-center justify-center">
                     <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22"
                          viewBox="0 0 24 24" fill="none" stroke="currentColor"
                          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
@@ -147,8 +167,8 @@
                     </h3>
                 </div>
 
-                <div class="w-11 h-11 rounded-xl bg-yellow-100
-                            text-yellow-700 flex items-center justify-center">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-teal-100 to-emerald-100
+                            text-teal-700 flex items-center justify-center">
                     <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22"
                          viewBox="0 0 24 24" fill="none" stroke="currentColor"
                          stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
@@ -204,7 +224,7 @@
                            placeholder="Nama siswa atau NIS..."
                            class="w-full border border-gray-200 rounded-lg
                                   px-4 py-3 text-sm outline-none
-                                  focus:ring-2 focus:ring-green-500">
+                                  focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
                 </div>
 
                 <div>
@@ -216,7 +236,7 @@
                     <select name="bulan"
                             class="w-full border border-gray-200 rounded-lg
                                    px-3 py-3 text-sm outline-none
-                                   focus:ring-2 focus:ring-green-500">
+                                   focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
 
                         <option value="">Semua Bulan</option>
 
@@ -246,7 +266,7 @@
                     <select name="jurusan"
                             class="w-full border border-gray-200 rounded-lg
                                    px-3 py-3 text-sm outline-none
-                                   focus:ring-2 focus:ring-green-500">
+                                   focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
 
                         <option value="">Semua Jurusan</option>
                         @foreach($jurusanOptions as $jurusan)
@@ -268,7 +288,7 @@
                     <select name="status"
                             class="w-full border border-gray-200 rounded-lg
                                    px-3 py-3 text-sm outline-none
-                                   focus:ring-2 focus:ring-green-500">
+                                   focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
 
                         <option value="">Semua Status</option>
                         <option value="Berhasil"
@@ -298,9 +318,10 @@
                     </a>
 
                     <button type="submit"
-                            class="px-5 py-2.5 rounded-lg bg-green-600
-                                   text-white text-sm font-semibold
-                                   hover:bg-green-700">
+                            class="px-5 py-2.5 rounded-lg bg-gradient-to-r
+                                from-emerald-600 to-teal-700 text-white
+                                text-sm font-semibold hover:from-emerald-700
+                                hover:to-teal-800">
                         Cari Transaksi
                     </button>
 
@@ -341,7 +362,7 @@
                             </td>
 
                             <td class="px-5 py-4">
-                                <span class="font-semibold text-green-700">
+                                <span class="font-semibold text-emerald-700">
                                     {{ $item['kode'] }}
                                 </span>
                             </td>
@@ -381,8 +402,8 @@
                                 @if($item['status'] === 'Berhasil')
 
                                     <span class="px-3 py-1 rounded-full
-                                                 text-xs bg-green-100
-                                                 text-green-700">
+                                                 text-xs bg-emerald-100
+                                                 text-emerald-700">
                                         Berhasil
                                     </span>
 
@@ -411,8 +432,8 @@
 
                                         <a href="{{ route('petugas-keuangan.kuitansi.show', $item['kuitansi_id']) }}"
                                             title="Lihat detail dan kuitansi"
-                                            class="w-9 h-9 rounded-lg bg-blue-50
-                                                   text-blue-600 hover:bg-blue-100
+                                              class="w-9 h-9 rounded-lg bg-teal-50
+                                                  text-teal-700 hover:bg-teal-100
                                                    flex items-center justify-center">
                                         <svg xmlns="http://www.w3.org/2000/svg"
                                              width="18" height="18"
@@ -428,8 +449,8 @@
                                     @if($item['status'] === 'Berhasil')
                                         <a href="{{ route('petugas-keuangan.kuitansi.show', $item['kuitansi_id']) }}"
                                                 title="Cetak Kuitansi"
-                                                class="w-9 h-9 rounded-lg bg-green-50
-                                                       text-green-700 hover:bg-green-100
+                                                      class="w-9 h-9 rounded-lg bg-emerald-50
+                                                          text-emerald-700 hover:bg-emerald-100
                                                        flex items-center justify-center">
                                             <svg xmlns="http://www.w3.org/2000/svg"
                                                  width="18" height="18"
