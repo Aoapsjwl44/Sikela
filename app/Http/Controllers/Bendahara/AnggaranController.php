@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class AnggaranController extends Controller
 {
@@ -51,20 +52,20 @@ class AnggaranController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'judul_pengajuan'   => 'required|string|max:150',
-            'nominal_pengajuan' => 'required|numeric',
-            'rincian_pengajuan' => 'required|string',
+        $validated = $request->validate([
+            'judul_pengajuan' => ['required', 'string', 'max:150'],
+            'nominal_pengajuan' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:9999999999999.99'],
+            'rincian_pengajuan' => ['required', 'string'],
         ]);
 
-        DB::transaction(function () use ($request) {
+        DB::transaction(function () use ($validated) {
             $anggaran = PengajuanDana::create([
-                'kode_pengajuan'    => 'ANG-' . date('Ymd') . '-' . rand(100, 999),
-                'bendahara_id'      => Auth::id() ?? 1,
-                'judul_pengajuan'   => $request->judul_pengajuan,
-                'rincian_pengajuan' => $request->rincian_pengajuan,
-                'nominal_pengajuan' => $request->nominal_pengajuan,
-                'status_pengajuan'  => 'pending', // Sesuai default enum migrasi
+                'kode_pengajuan' => 'ANG-' . now()->format('Ymd') . '-' . Str::upper(Str::random(16)),
+                'bendahara_id' => Auth::id(),
+                'judul_pengajuan' => $validated['judul_pengajuan'],
+                'rincian_pengajuan' => $validated['rincian_pengajuan'],
+                'nominal_pengajuan' => $validated['nominal_pengajuan'],
+                'status_pengajuan' => 'pending',
                 'tanggal_pengajuan' => now(),
             ]);
 

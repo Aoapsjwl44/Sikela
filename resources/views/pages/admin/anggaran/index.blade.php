@@ -31,18 +31,18 @@
         </div>
         <div class="inline-flex w-fit shrink-0 items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 font-label text-[11px] text-amber-800 ring-1 ring-amber-200">
             <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
-            {{ number_format($pendingCount) }} menunggu
+            <span data-admin-anggaran-pending-count>{{ number_format($pendingCount) }}</span> menunggu
         </div>
     </div>
 
-    <section class="overflow-hidden rounded-lg border border-light-outline-variant bg-white shadow-sm shadow-slate-200/40">
+    <section data-admin-anggaran-list class="overflow-hidden rounded-lg border border-light-outline-variant bg-white shadow-sm shadow-slate-200/40">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-light-outline-variant px-4 py-3">
             <div>
                 <h3 class="font-headline text-[18px] font-semibold text-light-on-surface">Daftar Pengajuan</h3>
                 <p class="mt-0.5 font-body text-[12px] text-light-outline">Pengajuan yang sudah diproses tetap tersedia untuk ditinjau.</p>
             </div>
             <div class="rounded-lg bg-slate-50 px-3 py-2 font-label text-[11px] text-light-outline ring-1 ring-slate-200">
-                {{ number_format($anggarans->count()) }} data
+                <span data-admin-anggaran-total-count>{{ number_format($anggarans->count()) }}</span> data
             </div>
         </div>
 
@@ -126,5 +126,53 @@
             </table>
         </div>
     </section>
+    <p data-admin-anggaran-refresh-status role="status" aria-live="polite" class="text-right font-body text-[11px] text-slate-400">Daftar diperbarui otomatis setiap 15 detik.</p>
 </div>
+
+<script>
+    (function () {
+        let isRefreshing = false;
+
+        async function refreshAnggaran() {
+            if (isRefreshing || document.hidden) return;
+
+            const currentList = document.querySelector('[data-admin-anggaran-list]');
+            const currentPendingCount = document.querySelector('[data-admin-anggaran-pending-count]');
+            const status = document.querySelector('[data-admin-anggaran-refresh-status]');
+            if (!currentList || !currentPendingCount || !status) return;
+
+            isRefreshing = true;
+            try {
+                const response = await fetch(window.location.href, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    cache: 'no-store',
+                });
+                if (!response.ok) throw new Error('Gagal mengambil daftar pengajuan anggaran.');
+
+                const html = await response.text();
+                const refreshedDocument = new DOMParser().parseFromString(html, 'text/html');
+                const refreshedList = refreshedDocument.querySelector('[data-admin-anggaran-list]');
+                const refreshedPendingCount = refreshedDocument.querySelector('[data-admin-anggaran-pending-count]');
+                if (!refreshedList || !refreshedPendingCount || !refreshedList.querySelector('[data-admin-anggaran-total-count]')) {
+                    throw new Error('Data pengajuan anggaran tidak ditemukan pada respons.');
+                }
+                if (currentList.contains(document.activeElement)) return;
+
+                currentList.replaceWith(refreshedList);
+                currentPendingCount.textContent = refreshedPendingCount.textContent;
+                status.textContent = 'Daftar diperbarui ' + new Date().toLocaleTimeString('id-ID') + '.';
+            } catch (error) {
+                status.textContent = 'Daftar belum dapat diperbarui. Coba muat ulang halaman.';
+                console.error('Pembaruan daftar anggaran gagal:', error);
+            } finally {
+                isRefreshing = false;
+            }
+        }
+
+        window.setInterval(refreshAnggaran, 15000);
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) refreshAnggaran();
+        });
+    })();
+</script>
 @endsection

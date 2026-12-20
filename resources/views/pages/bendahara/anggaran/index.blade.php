@@ -17,6 +17,17 @@
         </button>
     </div>
 
+    @if($errors->any())
+        <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+            <p class="font-semibold">Pengajuan belum tersimpan. Periksa kembali:</p>
+            <ul class="mt-1 list-disc pl-5">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <!-- Daftar List Pengajuan -->
     <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
         <div id="anggaran-list" data-anggaran-list class="space-y-4" aria-live="polite">
@@ -64,7 +75,7 @@
     </div>
 
     <!-- Modal Form Buat Pengajuan Dana -->
-    <div id="modalTambahAnggaran" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="modalTambahAnggaran" class="fixed inset-0 z-50 {{ $errors->any() ? '' : 'hidden' }} bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
             <div class="flex justify-between items-center mb-4 border-b pb-3">
                 <h4 class="font-bold text-emerald-950 text-base">Form Pengajuan Dana Baru</h4>
@@ -77,15 +88,15 @@
                 @csrf
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Judul / Nama Pengajuan</label>
-                    <input type="text" name="judul_pengajuan" class="w-full text-sm border-slate-300 rounded-xl focus:ring-emerald-500" placeholder="Contoh: Perbaikan Lab Komputer" required maxlength="150">
+                    <input type="text" name="judul_pengajuan" value="{{ old('judul_pengajuan') }}" class="w-full text-sm border-slate-300 rounded-xl focus:ring-emerald-500" placeholder="Contoh: Perbaikan Lab Komputer" required maxlength="150">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal Diajukan (Rp)</label>
-                    <input type="number" name="nominal_pengajuan" class="w-full text-sm border-slate-300 rounded-xl focus:ring-emerald-500" placeholder="Contoh: 8500000" step="0.01" required>
+                    <input type="number" name="nominal_pengajuan" value="{{ old('nominal_pengajuan') }}" min="0.01" max="9999999999999.99" class="w-full text-sm border-slate-300 rounded-xl focus:ring-emerald-500" placeholder="Contoh: 8500000" step="0.01" required>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Rincian Pengajuan & RAB</label>
-                    <textarea name="rincian_pengajuan" rows="3" class="w-full text-sm border-slate-300 rounded-xl focus:ring-emerald-500" placeholder="Jelaskan rincian kebutuhan dana..." required></textarea>
+                    <textarea name="rincian_pengajuan" rows="3" class="w-full text-sm border-slate-300 rounded-xl focus:ring-emerald-500" placeholder="Jelaskan rincian kebutuhan dana..." required>{{ old('rincian_pengajuan') }}</textarea>
                 </div>
                 
                 <div class="flex justify-end gap-3 pt-4 border-t">
