@@ -59,11 +59,16 @@ class KontakController extends Controller
         $q = trim((string) $request->query('q', ''));
 
         $messagesQuery = $this->filteredQuery($request);
+        $perPageOptions = [10, 15, 25];
+        $perPage = (int) $request->query('per_page', 10);
+        if (! in_array($perPage, $perPageOptions, true)) {
+            $perPage = 10;
+        }
 
         $loadError = false;
 
         try {
-            $messages = $messagesQuery->paginate(10)->withQueryString();
+            $messages = $messagesQuery->paginate($perPage)->withQueryString();
 
             $stats = [
                 'total' => ContactMessage::count(),
@@ -75,7 +80,7 @@ class KontakController extends Controller
             report($e);
 
             $loadError = true;
-            $messages = new LengthAwarePaginator([], 0, 10, 1, [
+            $messages = new LengthAwarePaginator([], 0, $perPage, 1, [
                 'path' => route('admin.kontak-wa.index'),
                 'query' => $request->query(),
             ]);
@@ -87,7 +92,7 @@ class KontakController extends Controller
             ];
         }
 
-        return view('pages.admin.kontak-wa.index', compact('settings', 'messages', 'stats', 'q', 'loadError'));
+        return view('pages.admin.kontak-wa.index', compact('settings', 'messages', 'stats', 'q', 'loadError', 'perPage', 'perPageOptions'));
     }
 
     public function exportExcel(Request $request)

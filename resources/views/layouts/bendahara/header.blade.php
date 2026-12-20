@@ -14,6 +14,44 @@
 
     <!-- Kanan: Notifikasi & Aksi Cepat -->
     <div class="flex items-center gap-4">
+        @php
+            $userNotifications = Auth::user()->unreadNotifications()
+                ->where('data->kategori', 'pengajuan_anggaran');
+            $unreadAnggaranCount = $userNotifications->count();
+            $anggaranNotifications = Auth::user()->unreadNotifications()
+                ->where('data->kategori', 'pengajuan_anggaran')
+                ->latest()
+                ->limit(5)
+                ->get();
+        @endphp
+        <div id="bendahara-anggaran-notifications" class="relative" data-poll-url="{{ route('bendahara.anggaran.notifications') }}">
+            <details class="group relative">
+                <summary class="relative flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-800" aria-label="Buka notifikasi pengajuan anggaran">
+                    <i class="fas fa-bell"></i>
+                    <span data-notification-count class="{{ $unreadAnggaranCount > 0 ? '' : 'hidden' }} absolute -right-1 -top-1 min-w-4 rounded-full bg-rose-600 px-1 text-center text-[9px] font-bold leading-4 text-white">{{ $unreadAnggaranCount }}</span>
+                </summary>
+                <div class="absolute right-0 z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+                    <div class="flex items-center justify-between border-b border-slate-100 px-3 py-2">
+                        <p class="text-xs font-bold text-slate-800">Status Pengajuan Anggaran</p>
+                        <span class="text-[10px] text-slate-400">Belum dibaca</span>
+                    </div>
+                    <div data-notification-list class="max-h-72 overflow-y-auto divide-y divide-slate-100">
+                        @forelse($anggaranNotifications as $notification)
+                            <a href="{{ route('bendahara.anggaran.index', ['notification' => $notification->id]) }}" class="block px-3 py-2.5 transition hover:bg-emerald-50">
+                                <p class="text-[11px] font-semibold text-slate-800">{{ data_get($notification->data, 'judul', 'Status pengajuan anggaran') }}</p>
+                                <p class="mt-0.5 text-[11px] leading-4 text-slate-600">{{ data_get($notification->data, 'pesan', '') }}</p>
+                                <p class="mt-1 text-[10px] text-slate-400">{{ $notification->created_at?->diffForHumans() }}</p>
+                            </a>
+                        @empty
+                            <p class="px-3 py-5 text-center text-[11px] text-slate-400">Belum ada pembaruan status.</p>
+                        @endforelse
+                    </div>
+                    <p data-notification-status role="status" class="px-3 py-1 text-[10px] text-slate-400">Pembaruan otomatis setiap 15 detik.</p>
+                    <a href="{{ route('bendahara.anggaran.index') }}" class="block border-t border-slate-100 px-3 py-2 text-center text-[11px] font-semibold text-emerald-700 hover:bg-emerald-50">Buka pengajuan anggaran</a>
+                </div>
+            </details>
+        </div>
+
         <!-- Badge Kewenangan -->
         <span class="hidden md:inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
             <i class="fas fa-shield-alt mr-1.5 text-amber-600"></i> Mode Pemeriksa & Pencatat
@@ -67,3 +105,68 @@
         </div>
     </div>
 </header>
+
+<script>
+    (function () {
+        const root = document.getElementById('bendahara-anggaran-notifications');
+        if (!root) return;
+
+        const countElement = root.querySelector('[data-notification-count]');
+        const list = root.querySelector('[data-notification-list]');
+        const status = root.querySelector('[data-notification-status]');
+        let isRefreshing = false;
+
+        async function refreshNotifications() {
+            if (isRefreshing || document.hidden) return;
+            isRefreshing = true;
+
+            try {
+                const response = await fetch(root.dataset.pollUrl, {
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                    cache: 'no-store',
+                });
+                if (!response.ok) throw new Error('Gagal mengambil notifikasi anggaran.');
+
+                const result = await response.json();
+                countElement.textContent = result.count;
+                countElement.classList.toggle('hidden', result.count < 1);
+                list.replaceChildren();
+
+                if (result.items.length === 0) {
+                    const empty = document.createElement('p');
+                    empty.className = 'px-3 py-5 text-center text-[11px] text-slate-400';
+                    empty.textContent = 'Belum ada pembaruan status.';
+                    list.appendChild(empty);
+                } else {
+                    result.items.forEach(function (item) {
+                        const link = document.createElement('a');
+                        link.href = item.url;
+                        link.className = 'block px-3 py-2.5 transition hover:bg-emerald-50';
+
+                        const title = document.createElement('p');
+                        title.className = 'text-[11px] font-semibold text-slate-800';
+                        title.textContent = item.judul;
+                        const message = document.createElement('p');
+                        message.className = 'mt-0.5 text-[11px] leading-4 text-slate-600';
+                        message.textContent = item.pesan;
+                        const time = document.createElement('p');
+                        time.className = 'mt-1 text-[10px] text-slate-400';
+                        time.textContent = item.waktu || '';
+
+                        link.append(title, message, time);
+                        list.appendChild(link);
+                    });
+                }
+
+                status.textContent = 'Diperbarui ' + new Date().toLocaleTimeString('id-ID') + '.';
+            } catch (error) {
+                status.textContent = 'Notifikasi belum dapat diperbarui.';
+                console.error('Pembaruan notifikasi anggaran gagal:', error);
+            } finally {
+                isRefreshing = false;
+            }
+        }
+
+        window.setInterval(refreshNotifications, 15000);
+    })();
+</script>

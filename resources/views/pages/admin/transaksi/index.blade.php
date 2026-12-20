@@ -15,18 +15,9 @@
         </div>
         <div class="flex flex-wrap items-center gap-2 md:flex-nowrap lg:shrink-0">
             @php
-                $selectedTaTransaksi = $normalized['tahun_ajaran_id'] ?? ($activeTahunAjaran->id ?? null);
-                $selectedPeriode = $normalized['periode'] ?? request('periode', 'bulan_ini');
+                $selectedTaTransaksi = $normalized['tahun_ajaran_id'] ?? '';
+                $selectedPeriode = $normalized['periode'] ?? request('periode', 'semua');
             @endphp
-            <form method="GET" action="{{ route('admin.transaksi.index') }}" class="m-0 flex items-center">
-                <input type="hidden" name="q" value="{{ request('q') }}">
-                <input type="hidden" name="periode" value="{{ $selectedPeriode }}">
-                <select name="tahun_ajaran_id" onchange="this.form.submit()" class="h-10 min-w-[170px] rounded-lg border border-slate-300 bg-white px-3 pr-8 py-0 font-body text-[12px] leading-10 text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
-                    @foreach($tahunAjarans as $ta)
-                        <option value="{{ $ta->id }}" @selected((string)$selectedTaTransaksi === (string)$ta->id)>{{ $ta->tahun }}{{ $ta->is_active ? ' (Aktif)' : '' }}</option>
-                    @endforeach
-                </select>
-            </form>
             <a href="{{ route('admin.transaksi.export.excel', array_filter(['q' => request('q'), 'tahun_ajaran_id' => $selectedTaTransaksi, 'periode' => $selectedPeriode], fn($v)=>$v!==null && $v!=='')) }}" class="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-3 font-label text-[12px] text-slate-700 shadow-sm hover:bg-slate-50">
                 <svg class="h-4 w-4 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M7.5 12L12 16.5m0 0L16.5 12M12 16.5V3"/></svg>
                 <span>Export Excel</span>
@@ -134,13 +125,21 @@
             </div>
 
             <form method="GET" action="{{ route('admin.transaksi.index') }}" class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
-                <input type="hidden" name="tahun_ajaran_id" value="{{ $selectedTaTransaksi }}">
                 <input type="hidden" name="periode" value="{{ $selectedPeriode ?? $normalized['periode'] ?? 'bulan_ini' }}">
+                <input type="hidden" name="per_page" value="{{ $perPage }}">
                 <div class="flex-1">
                     <div class="relative">
                         <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></span>
                         <input type="text" name="q" value="{{ $normalized['q'] }}" data-live-search="1" autocomplete="off" placeholder="Cari kode / nama siswa / NIS..." class="h-10 w-full rounded-lg border border-slate-300 bg-white py-0 pl-9 pr-3 font-body text-[12px] leading-normal text-slate-700 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
                     </div>
+                </div>
+                <div class="sm:w-52">
+                    <select name="tahun_ajaran_id" onchange="this.form.submit()" aria-label="Filter Tahun Ajaran" class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-0 font-body text-[12px] leading-normal text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                        <option value="" @selected(empty($selectedTaTransaksi))>Semua Tahun Ajaran</option>
+                        @foreach($tahunAjarans as $ta)
+                            <option value="{{ $ta->id }}" @selected((string)$selectedTaTransaksi === (string)$ta->id)>{{ $ta->tahun }}{{ $ta->is_active ? ' (Aktif)' : '' }}</option>
+                        @endforeach
+                    </select>
                 </div>
             </form>
         </div>
@@ -181,7 +180,7 @@
                             <td class="px-4 py-3 font-mono text-[12px] text-slate-700">{{ $t->kode_transaksi ?? '-' }}</td>
                             <td class="px-4 py-3">
                                 <p class="font-medium text-light-on-surface">{{ $t->siswa->nama_lengkap ?? '-' }}</p>
-                                <p class="mt-0.5 text-xs text-light-outline">{{ $t->siswa->NIS ?? '-' }} Â· {{ $t->siswa->kelas->nama_kelas ?? '-' }}</p>
+                                <p class="mt-0.5 text-xs text-light-outline">{{ $t->siswa->NIS ?? '-' }} &middot; {{ $t->siswa->kelas->nama_kelas ?? '-' }}</p>
                             </td>
                             <td class="px-4 py-3 text-light-on-surface">{{ $t->tahunAjaran->tahun ?? '-' }}</td>
                             <td class="px-4 py-3 text-right font-mono text-[12px] tabular-nums text-light-on-surface">Rp {{ number_format((float) $t->nominal_bayar, 0, ',', '.') }}</td>
@@ -209,8 +208,61 @@
             </table>
         </div>
 
-        <div class="border-t border-light-outline-variant px-4 py-3">
-            {{ $transaksis->links() }}
+        @php
+            $currentPage = $transaksis->currentPage();
+            $lastPage = $transaksis->lastPage();
+            $pageItems = $lastPage <= 5
+                ? range(1, $lastPage)
+                : ($currentPage <= 3
+                    ? [1, 2, 3, 4, '...', $lastPage]
+                    : ($currentPage >= $lastPage - 2
+                        ? [1, '...', $lastPage - 3, $lastPage - 2, $lastPage - 1, $lastPage]
+                        : [1, '...', $currentPage - 1, $currentPage, $currentPage + 1, '...', $lastPage]));
+            $paginationButton = 'inline-flex min-h-9 items-center justify-center rounded-lg border px-3 font-label text-[12px] shadow-sm transition';
+        @endphp
+        <div class="flex flex-col gap-3 border-t border-light-outline-variant px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex flex-wrap items-center gap-3">
+                <p class="font-body text-[12px] text-light-outline">
+                    Menampilkan {{ $transaksis->firstItem() ?? 0 }}-{{ $transaksis->lastItem() ?? 0 }} dari {{ $transaksis->total() }} data.
+                </p>
+                <form method="GET" action="{{ route('admin.transaksi.index') }}" class="m-0">
+                    <input type="hidden" name="q" value="{{ request('q') }}">
+                    <input type="hidden" name="tahun_ajaran_id" value="{{ $selectedTaTransaksi }}">
+                    <input type="hidden" name="periode" value="{{ $selectedPeriode }}">
+                    <label class="inline-flex items-center gap-2 font-body text-[12px] text-light-outline">
+                        <span>Tampilkan</span>
+                        <select name="per_page" onchange="this.form.submit()" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-body text-[12px] text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                            @foreach($perPageOptions as $option)
+                                <option value="{{ $option }}" @selected($perPage === $option)>{{ $option }}</option>
+                            @endforeach
+                        </select>
+                        <span>data</span>
+                    </label>
+                </form>
+            </div>
+            <nav class="flex flex-wrap items-center gap-2" aria-label="Paginasi riwayat transaksi">
+                @if($transaksis->onFirstPage())
+                    <span class="{{ $paginationButton }} pointer-events-none border-slate-200 bg-slate-100 text-slate-400" aria-disabled="true">Sebelumnya</span>
+                @else
+                    <a href="{{ $transaksis->previousPageUrl() }}" class="{{ $paginationButton }} border-slate-300 bg-white text-slate-700 hover:bg-slate-50">Sebelumnya</a>
+                @endif
+
+                @foreach($pageItems as $pageItem)
+                    @if($pageItem === '...')
+                        <span class="px-1 font-body text-[12px] text-slate-400" aria-hidden="true">...</span>
+                    @elseif($pageItem === $currentPage)
+                        <span class="{{ $paginationButton }} border-emerald-700 bg-emerald-700 text-white shadow-sm" aria-current="page">{{ $pageItem }}</span>
+                    @else
+                        <a href="{{ $transaksis->url($pageItem) }}" class="{{ $paginationButton }} border-slate-300 bg-white text-slate-700 hover:bg-slate-50">{{ $pageItem }}</a>
+                    @endif
+                @endforeach
+
+                @if($transaksis->hasMorePages())
+                    <a href="{{ $transaksis->nextPageUrl() }}" class="{{ $paginationButton }} border-slate-300 bg-white text-slate-700 hover:bg-slate-50">Berikutnya</a>
+                @else
+                    <span class="{{ $paginationButton }} pointer-events-none border-slate-200 bg-slate-100 text-slate-400" aria-disabled="true">Berikutnya</span>
+                @endif
+            </nav>
         </div>
     </section>
 </div>

@@ -19,7 +19,7 @@
 
     <!-- Daftar List Pengajuan -->
     <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-        <div class="space-y-4">
+        <div id="anggaran-list" data-anggaran-list class="space-y-4" aria-live="polite">
             @forelse($anggarans as $item)
             <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
@@ -60,6 +60,7 @@
             </div>
             @endforelse
         </div>
+        <p data-anggaran-refresh-status role="status" class="mt-3 text-right text-[11px] text-slate-400">Status diperbarui otomatis setiap 15 detik.</p>
     </div>
 
     <!-- Modal Form Buat Pengajuan Dana -->
@@ -102,5 +103,41 @@
         const modal = document.getElementById(modalId);
         modal.classList.toggle('hidden');
     }
+
+    (function () {
+        let isRefreshing = false;
+
+        async function refreshAnggaranList() {
+            if (isRefreshing || document.hidden) return;
+
+            const currentList = document.querySelector('[data-anggaran-list]');
+            const status = document.querySelector('[data-anggaran-refresh-status]');
+            if (!currentList || !status) return;
+
+            isRefreshing = true;
+            try {
+                const response = await fetch(window.location.href, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    cache: 'no-store',
+                });
+                if (!response.ok) throw new Error('Gagal mengambil status pengajuan.');
+
+                const html = await response.text();
+                const refreshedDocument = new DOMParser().parseFromString(html, 'text/html');
+                const refreshedList = refreshedDocument.querySelector('[data-anggaran-list]');
+                if (!refreshedList) throw new Error('Daftar pengajuan tidak ditemukan pada respons.');
+
+                currentList.replaceWith(refreshedList);
+                status.textContent = 'Status diperbarui ' + new Date().toLocaleTimeString('id-ID') + '.';
+            } catch (error) {
+                status.textContent = 'Status belum dapat diperbarui. Coba muat ulang halaman.';
+                console.error('Pembaruan status anggaran gagal:', error);
+            } finally {
+                isRefreshing = false;
+            }
+        }
+
+        window.setInterval(refreshAnggaranList, 15000);
+    })();
 </script>
 @endsection

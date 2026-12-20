@@ -186,12 +186,14 @@ Route::prefix('admin')
         Route::get('/tunggakan/export/excel', [MonitoringKeuanganController::class, 'exportTunggakanExcel'])->name('tunggakan.export.excel');
         Route::get('/tunggakan/export/pdf', [MonitoringKeuanganController::class, 'exportTunggakanPdf'])->name('tunggakan.export.pdf');
 
+        Route::get('/anggaran/notifications', [AdminAnggaranController::class, 'notifications'])->name('anggaran.notifications');
+        Route::get('/notifikasi/{id}', [AdminAnggaranController::class, 'openNotification'])->name('notifications.open');
+        Route::post('/notifikasi/dibaca-semua', [AdminAnggaranController::class, 'markAllNotificationsRead'])->name('notifications.read-all');
         Route::get('/anggaran', [AdminAnggaranController::class, 'index'])->name('anggaran.index');
         Route::patch('/anggaran/{id}/setujui', [AdminAnggaranController::class, 'setujui'])->name('anggaran.setujui');
         Route::patch('/anggaran/{id}/tolak', [AdminAnggaranController::class, 'tolak'])->name('anggaran.tolak');
 
         Route::get('/transaksi', [MonitoringKeuanganController::class, 'transaksi'])->name('transaksi.index');
-        Route::get('/transaksi/export', [MonitoringKeuanganController::class, 'exportTransaksi'])->name('transaksi.export');
         Route::get('/transaksi/export/excel', [MonitoringKeuanganController::class, 'exportTransaksiExcel'])->name('transaksi.export.excel');
         Route::get('/transaksi/export/pdf', [MonitoringKeuanganController::class, 'exportTransaksiPdf'])->name('transaksi.export.pdf');
         Route::get('/transaksi/{transaksi}', [MonitoringKeuanganController::class, 'showTransaksi'])->name('transaksi.show');
@@ -221,12 +223,10 @@ Route::prefix('admin')
 
         // Laporan
         Route::get('/laporan/keuangan', [LaporanController::class, 'keuangan'])->name('laporan.keuangan');
-        Route::get('/laporan/keuangan/export', [LaporanController::class, 'exportKeuangan'])->name('laporan.keuangan.export');
         Route::get('/laporan/keuangan/export/excel', [LaporanController::class, 'exportKeuanganExcel'])->name('laporan.keuangan.export.excel');
         Route::get('/laporan/keuangan/export/pdf', [LaporanController::class, 'exportKeuanganPdf'])->name('laporan.keuangan.export.pdf');
 
         Route::get('/laporan/tunggakan', [LaporanController::class, 'tunggakan'])->name('laporan.tunggakan');
-        Route::get('/laporan/tunggakan/export', [LaporanController::class, 'exportTunggakan'])->name('laporan.tunggakan.export');
         Route::get('/laporan/tunggakan/export/excel', [LaporanController::class, 'exportTunggakanExcel'])->name('laporan.tunggakan.export.excel');
         Route::get('/laporan/tunggakan/export/pdf', [LaporanController::class, 'exportTunggakanPdf'])->name('laporan.tunggakan.export.pdf');
 
@@ -297,6 +297,7 @@ Route::prefix('bendahara')
 
         // Anggaran
         Route::prefix('anggaran')->name('anggaran.')->group(function () {
+            Route::get('/notifications', [AnggaranController::class, 'notifications'])->name('notifications');
             Route::get('/', [AnggaranController::class, 'index'])->name('index');
             Route::post('/', [AnggaranController::class, 'store'])->name('store');
         });

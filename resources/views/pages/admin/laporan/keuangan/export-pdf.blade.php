@@ -22,7 +22,7 @@
 @if(!empty($normalized['q'])) <span>Pencarian: {{ $normalized['q'] }}</span>@endif
 @if(!empty($normalized['tahun_ajaran_id'])) <span>Tahun Ajaran: {{ $normalized['tahun_ajaran_id'] }}</span>@endif
 </div>
-<table><thead><tr><th style="width:24px;">No</th><th>Kode</th><th>Tanggal</th><th>Siswa</th><th>NIS</th><th>Kelas</th><th>Tahun Ajaran</th><th>Nominal (Rp)</th><th>Metode</th><th>Status</th><th>Petugas</th></tr></thead><tbody>
+<table><thead><tr><th style="width:24px;">No</th><th>Kode</th><th>Tanggal</th><th>Siswa</th><th>NIS</th><th>Kelas</th><th>Tahun Ajaran</th><th>Nominal (Rp)</th><th>Metode</th><th>Status</th><th>Petugas</th><th>Catatan</th></tr></thead><tbody>
 @forelse($rows as $i => $t)
 <tr>
   <td>{{ $i+1 }}</td>
@@ -36,6 +36,7 @@
   <td>{{ $t->metode_pembayaran ?? '-' }}</td>
   <td>{{ match($t->status ?? 'lunas'){'lunas'=>'Lunas','menunggu_verifikasi'=>'Menunggu Verifikasi','ditolak'=>'Ditolak',default=>ucfirst(str_replace('_',' ',(string)$t->status))} }}</td>
   <td>{{ $t->petugas->name ?? '-' }}</td>
+  <td>{{ $t->catatan ?? '-' }}</td>
 </tr>
 @empty
 <tr><td colspan="12" style="text-align:center;padding:12px;">Tidak ada data laporan keuangan.</td></tr>

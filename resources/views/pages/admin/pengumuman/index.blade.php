@@ -190,6 +190,7 @@
 
 
             <form method="GET" action="{{ route('admin.pengumuman.index') }}" class="mt-4">
+                <input type="hidden" name="per_page" value="{{ $perPage }}">
                 <div class="max-w-md">
                     <div class="relative">
                         <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
@@ -470,13 +471,7 @@
         </div>
 
 
-        <div class="border-t border-slate-200 px-4 py-3">
-
-
-            {{ $pengumuman->links() }}
-
-
-        </div>
+        @include('pages.admin.partials.pagination', ['paginator' => $pengumuman, 'perPage' => $perPage, 'perPageOptions' => $perPageOptions])
 
 
     </section>

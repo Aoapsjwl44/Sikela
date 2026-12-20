@@ -14,8 +14,8 @@ use App\Models\TransaksiSpp;
 use App\Services\MonitoringKeuanganService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Maatwebsite\Excel\Facades\Excel;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class MonitoringKeuanganController extends Controller
 {
@@ -137,12 +137,20 @@ class MonitoringKeuanganController extends Controller
             ->orderByRaw("CASE tingkat_kelas WHEN 'X' THEN 1 WHEN 'XI' THEN 2 WHEN 'XII' THEN 3 ELSE 99 END")
             ->orderBy('nama_kelas')->get();
 
-        $page = max(1, (int) $request->query('page', 1));
-        $perPage = 25;
+        $perPageOptions = [10, 15, 25];
+        $perPage = (int) $request->query('per_page', 25);
+        if (! in_array($perPage, $perPageOptions, true)) {
+            $perPage = 25;
+        }
         $rows = collect($data['rows']);
         $total = $rows->count();
-        $items = $rows->slice(($page - 1) * $perPage, $perPage)->values();
         $lastPage = max(1, (int) ceil($total / $perPage));
+        $page = min(max(1, (int) $request->query('page', 1)), $lastPage);
+        $items = $rows->slice(($page - 1) * $perPage, $perPage)->values();
+        $pagination = new LengthAwarePaginator($items, $total, $perPage, $page, [
+            'path' => $request->url(),
+            'query' => $request->query(),
+        ]);
 
         $exportQuery = array_filter([
             'q' => $filters['q'] ?? null,
@@ -164,23 +172,32 @@ class MonitoringKeuanganController extends Controller
             'lastPage' => $lastPage,
             'total' => $total,
             'perPage' => $perPage,
+            'perPageOptions' => $perPageOptions,
+            'pagination' => $pagination,
         ]);
     }
 
     public function transaksi(Request $request)
     {
         $filters = $request->only(['q', 'tahun_ajaran_id', 'periode']);
+        $perPageOptions = [10, 15, 25];
+        $perPage = (int) $request->query('per_page', 15);
+        if (! in_array($perPage, $perPageOptions, true)) {
+            $perPage = 15;
+        }
+
         $normalized = $this->service->normalizeFilters($filters);
         $summary = $this->service->summary($filters);
         $trend = $this->service->trend($filters);
         $breakdown = $this->service->statusBreakdown($filters);
-        $transaksis = $this->service->transaksiQuery($filters)->paginate(15)->withQueryString();
+        $transaksis = $this->service->transaksiQuery($filters)->paginate($perPage)->withQueryString();
 
         $tahunAjarans = TahunAjaran::orderByDesc('is_active')->orderByDesc('tahun')->get();
         $activeTahunAjaran = $tahunAjarans->firstWhere('is_active', true);
 
         return view('pages.admin.transaksi.index', compact(
-            'transaksis', 'summary', 'trend', 'breakdown', 'tahunAjarans', 'normalized', 'activeTahunAjaran'
+            'transaksis', 'summary', 'trend', 'breakdown', 'tahunAjarans', 'normalized', 'activeTahunAjaran',
+            'perPage', 'perPageOptions'
         ));
     }
 
@@ -205,52 +222,6 @@ class MonitoringKeuanganController extends Controller
             'catatan' => $transaksi->catatan ?? '-',
             'catatan_verifikasi' => $transaksi->catatan_verifikasi ?? '-',
             'bukti_bayar' => $transaksi->bukti_bayar ? asset('storage/'.$transaksi->bukti_bayar) : null,
-        ]);
-    }
-
-    public function exportTransaksi(Request $request): StreamedResponse
-    {
-        $filters = $request->only(['q', 'tahun_ajaran_id', 'periode']);
-        $filename = 'riwayat-transaksi-spp-'.now()->format('Ymd-His').'.csv';
-
-        return response()->streamDownload(function () use ($filters) {
-            $handle = fopen('php://output', 'w');
-
-            fputcsv($handle, [
-                'Kode',
-                'Tanggal Bayar',
-                'Siswa',
-                'NIS',
-                'Kelas',
-                'Tahun Ajaran',
-                'Nominal',
-                'Metode',
-                'Status',
-                'Petugas',
-                'Catatan',
-            ]);
-
-            $this->service->transaksiQuery($filters)->chunk(200, function ($rows) use ($handle) {
-                foreach ($rows as $transaksi) {
-                    fputcsv($handle, [
-                        $transaksi->kode_transaksi ?? '-',
-                        optional($transaksi->tanggal_bayar)->format('Y-m-d H:i'),
-                        $transaksi->siswa->nama_lengkap ?? '-',
-                        $transaksi->siswa->NIS ?? '-',
-                        $transaksi->siswa->kelas->nama_kelas ?? '-',
-                        $transaksi->tahunAjaran->tahun ?? '-',
-                        (float) $transaksi->nominal_bayar,
-                        $transaksi->metode_pembayaran,
-                        $transaksi->status ?? 'lunas',
-                        $transaksi->petugas->name ?? '-',
-                        $transaksi->catatan ?? '',
-                    ]);
-                }
-            });
-
-            fclose($handle);
-        }, $filename, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
     }
 

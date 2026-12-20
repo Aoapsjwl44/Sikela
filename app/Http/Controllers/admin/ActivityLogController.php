@@ -131,11 +131,19 @@ class ActivityLogController extends Controller
 
     private function categoryPage(Request $request, string $category): View
     {
+        $perPageOptions = [10, 15, 25];
+        $perPage = (int) $request->query('per_page', 15);
+        if (! in_array($perPage, $perPageOptions, true)) {
+            $perPage = 15;
+        }
+
         return view('pages.admin.aktivitas.category', [
-            'activities' => $this->categoryQuery($request, $category)->paginate(15)->withQueryString(),
+            'activities' => $this->categoryQuery($request, $category)->paginate($perPage)->withQueryString(),
             'stats' => $this->categoryStats($category),
             'page' => self::CATEGORY_PAGES[$category],
             'filters' => $this->filters($request),
+            'perPage' => $perPage,
+            'perPageOptions' => $perPageOptions,
         ]);
     }
 

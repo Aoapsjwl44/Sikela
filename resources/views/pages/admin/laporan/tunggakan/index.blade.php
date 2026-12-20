@@ -52,6 +52,7 @@
         </div>
       </div>
       <form method="GET" action="{{ route('admin.laporan.tunggakan') }}" class="mt-4 grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-12">
+        <input type="hidden" name="per_page" value="{{ $perPage }}">
         <div class="xl:col-span-4">
           <div class="relative">
             <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></span>
@@ -106,32 +107,9 @@
         </tbody>
       </table>
     </div>
-    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-light-outline-variant px-4 py-3">
-      <p class="font-body text-[12px] text-slate-500">Menampilkan {{ $items->count() }} dari {{ $total }} data (halaman {{ $page }} / {{ $lastPage }}).</p>
-      <div class="flex items-center gap-2">
-        @php $q = request()->only(['q','tahun_ajaran_id','kelas_id','status']); @endphp
-        <a href="{{ route('admin.laporan.tunggakan', array_merge($q, ['page' => max(1, $page-1)])) }}" class="rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[11px] text-slate-700 hover:bg-slate-50 {{ $page <= 1 ? 'pointer-events-none opacity-50' : '' }}">Sebelumnya</a>
-        <a href="{{ route('admin.laporan.tunggakan', array_merge($q, ['page' => min($lastPage, $page+1)])) }}" class="rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[11px] text-slate-700 hover:bg-slate-50 {{ $page >= $lastPage ? 'pointer-events-none opacity-50' : '' }}">Berikutnya</a>
-      </div>
-    </div>
+    @include('pages.admin.partials.pagination', ['paginator' => $pagination, 'perPage' => $perPage, 'perPageOptions' => $perPageOptions])
   </section>
 
-  @if(count($perKelas) > 0)
-  <section class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm shadow-slate-200/40">
-    <h3 class="font-headline text-[18px] font-semibold text-light-on-surface">Rekap per Kelas</h3>
-    <p class="mt-0.5 font-body text-[12px] text-light-outline">Ringkasan jumlah item tunggakan dan nominal per kelas.</p>
-    <div class="mt-4 overflow-x-auto">
-      <table class="w-full min-w-[420px] border-collapse text-left">
-        <thead><tr class="border-b border-light-outline-variant bg-slate-50/80 font-label text-[11px] uppercase tracking-[0.06em] text-light-outline"><th class="px-3 py-2.5">Kelas</th><th class="px-3 py-2.5 text-right">Item Tunggakan</th><th class="px-3 py-2.5 text-right">Total Nominal</th></tr></thead>
-        <tbody class="divide-y divide-light-outline-variant font-body text-[12px]">
-          @foreach($perKelas as $k)
-            <tr class="hover:bg-slate-50/70"><td class="px-3 py-3 text-slate-800">{{ $k['kelas'] }}</td><td class="px-3 py-3 text-right tabular-nums text-slate-600">{{ $k['jumlah'] }}</td><td class="px-3 py-3 text-right font-mono tabular-nums text-slate-900">Rp {{ number_format((float)$k['total'],0,',','.') }}</td></tr>
-          @endforeach
-        </tbody>
-      </table>
-    </div>
-  </section>
-  @endif
 </div>
 @endsection
 

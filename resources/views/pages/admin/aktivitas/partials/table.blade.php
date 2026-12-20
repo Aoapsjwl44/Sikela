@@ -1,9 +1,9 @@
-<section class="rounded-lg border border-light-outline-variant bg-white shadow-sm shadow-slate-200/40 overflow-hidden">
+<section data-activity-table class="rounded-lg border border-light-outline-variant bg-white shadow-sm shadow-slate-200/40 overflow-hidden">
     <div class="border-b border-light-outline-variant px-4 py-3">
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
                 <h3 class="font-headline text-[18px] font-semibold text-light-on-surface">Daftar Aktivitas</h3>
-                <p class="mt-0.5 font-body text-[12px] text-light-outline">
+                <p data-activity-range class="mt-0.5 font-body text-[12px] text-light-outline">
                     @if($activities->total() > 0)
                         Menampilkan {{ $activities->firstItem() }}-{{ $activities->lastItem() }} dari {{ number_format($activities->total()) }} aktivitas.
                     @else
@@ -11,12 +11,14 @@
                     @endif
                 </p>
             </div>
-            <div class="rounded-lg bg-slate-50 px-3 py-2 font-label text-[11px] text-light-outline ring-1 ring-slate-200">
+            <div data-activity-total class="rounded-lg bg-slate-50 px-3 py-2 font-label text-[11px] text-light-outline ring-1 ring-slate-200">
                 {{ number_format($activities->total()) }} data
             </div>
         </div>
+        <p data-activity-refresh-status role="status" aria-live="polite" class="mt-2 font-body text-[11px] text-slate-400">Pembaruan otomatis setiap 15 detik.</p>
 
         <form method="GET" action="{{ url()->current() }}" class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+            <input type="hidden" name="per_page" value="{{ $perPage }}">
             <div class="relative min-w-0 flex-1">
                 <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
                     <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
@@ -42,7 +44,7 @@
                     <th class="px-3 py-2.5 text-right w-20">Detail</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-light-outline-variant font-body text-[12px]">
+            <tbody data-activity-rows class="divide-y divide-light-outline-variant font-body text-[12px]">
                 @forelse($activities as $index => $activity)
                     @php
                         $categoryClasses = [
@@ -118,9 +120,9 @@
         </table>
     </div>
 
-    @if($activities->hasPages())
-        <div class="border-t border-light-outline-variant bg-slate-50/30 px-4 py-3">{{ $activities->links() }}</div>
-    @endif
+    <div data-activity-pagination>
+        @include('pages.admin.partials.pagination', ['paginator' => $activities, 'perPage' => $perPage, 'perPageOptions' => $perPageOptions])
+    </div>
 </section>
 
 <div id="activityDetailModal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-slate-950/40 p-4 backdrop-blur-[1px]" aria-hidden="true">
@@ -209,6 +211,77 @@
     if (closeBtn) closeBtn.addEventListener('click', closeModal);
     document.addEventListener('keydown', function (event) {
         if (event.key === 'Escape') closeModal();
+    });
+})();
+</script>
+
+<script>
+(function () {
+    const table = document.querySelector('[data-activity-table]');
+    const status = document.querySelector('[data-activity-refresh-status]');
+    if (!table || !status) return;
+
+    let isRefreshing = false;
+
+    async function refreshActivityTable() {
+        const activeElement = document.activeElement;
+        const modal = document.getElementById('activityDetailModal');
+        if (isRefreshing || document.hidden || (activeElement && activeElement.matches('[data-live-search]')) || (modal && !modal.classList.contains('hidden'))) {
+            return;
+        }
+
+        isRefreshing = true;
+        try {
+            const response = await fetch(window.location.href, {
+                cache: 'no-store',
+                headers: {
+                    'Accept': 'text/html',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+            if (!response.ok) throw new Error('Server menolak pembaruan log aktivitas.');
+
+            const html = await response.text();
+            const refreshedDocument = new DOMParser().parseFromString(html, 'text/html');
+            const refreshedTable = refreshedDocument.querySelector('[data-activity-table]');
+            const refreshedRows = refreshedTable && refreshedTable.querySelector('[data-activity-rows]');
+            const refreshedPagination = refreshedTable && refreshedTable.querySelector('[data-activity-pagination]');
+            const currentRows = table.querySelector('[data-activity-rows]');
+            const currentPagination = table.querySelector('[data-activity-pagination]');
+            if (!refreshedRows || !refreshedPagination || !currentRows || !currentPagination) {
+                throw new Error('Struktur tabel log aktivitas tidak ditemukan pada respons.');
+            }
+
+            currentRows.replaceWith(refreshedRows);
+            currentPagination.replaceWith(refreshedPagination);
+
+            const refreshedRange = refreshedTable.querySelector('[data-activity-range]');
+            const currentRange = table.querySelector('[data-activity-range]');
+            const refreshedTotal = refreshedTable.querySelector('[data-activity-total]');
+            const currentTotal = table.querySelector('[data-activity-total]');
+            if (refreshedRange && currentRange) currentRange.textContent = refreshedRange.textContent;
+            if (refreshedTotal && currentTotal) currentTotal.textContent = refreshedTotal.textContent;
+
+            const refreshedStats = refreshedDocument.querySelector('[data-activity-stats]');
+            const currentStats = document.querySelector('[data-activity-stats]');
+            if (refreshedStats && currentStats) currentStats.replaceWith(refreshedStats);
+
+            status.textContent = `Diperbarui ${new Date().toLocaleTimeString('id-ID')}.`;
+            status.classList.remove('text-rose-600');
+            status.classList.add('text-slate-400');
+        } catch (error) {
+            status.textContent = 'Pembaruan otomatis gagal; muat ulang halaman untuk mencoba kembali.';
+            status.classList.remove('text-slate-400');
+            status.classList.add('text-rose-600');
+            console.error('Gagal memperbarui tabel Log Aktivitas ADMIN.', error);
+        } finally {
+            isRefreshing = false;
+        }
+    }
+
+    window.setInterval(refreshActivityTable, 15000);
+    document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) refreshActivityTable();
     });
 })();
 </script>

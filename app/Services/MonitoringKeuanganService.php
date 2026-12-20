@@ -12,7 +12,7 @@ class MonitoringKeuanganService
     public function normalizeFilters(array $filters): array
     {
         $now = Carbon::now();
-        $periode = trim((string) ($filters['periode'] ?? 'bulan_ini'));
+        $periode = trim((string) ($filters['periode'] ?? 'semua'));
         $start = $now->copy()->startOfMonth();
         $end = $now->copy()->endOfMonth();
         if ($periode === 'semua') {
@@ -25,11 +25,7 @@ class MonitoringKeuanganService
             $start = $now->copy()->startOfYear();
             $end = $now->copy()->endOfYear();
         }
-        $activeTahunAjaranId = \App\Models\TahunAjaran::activeId();
-        $tahunAjaranId = $filters['tahun_ajaran_id'] ?? $activeTahunAjaranId;
-        if (is_string($tahunAjaranId) && trim($tahunAjaranId) === '') {
-            $tahunAjaranId = $activeTahunAjaranId;
-        }
+        $tahunAjaranId = trim((string) ($filters['tahun_ajaran_id'] ?? ''));
 
         return [
             'periode' => $periode,

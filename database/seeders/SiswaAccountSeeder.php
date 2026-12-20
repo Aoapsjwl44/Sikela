@@ -16,7 +16,7 @@ class SiswaAccountSeeder extends Seeder
     public static function studentRecords(): array
     {
         // 6 jurusan x 3 tingkat x 2 rombel = 36 kelas. 200 siswa didistribusikan merata.
-        $jurusan = ['PPLG', 'TJKT', 'DKV', 'AKL', 'MPLB', 'BDP'];
+        $jurusan = ['PPLG', 'TJKT', 'DKV', 'AKL', 'MPLB', 'TO'];
         $classes = [];
         foreach (['X', 'XI', 'XII'] as $tingkat) {
             foreach ($jurusan as $namaJurusan) {

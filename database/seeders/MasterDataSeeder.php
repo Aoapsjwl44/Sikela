@@ -76,7 +76,7 @@ class MasterDataSeeder extends Seeder
             ['kode_jurusan' => 'DKV',  'nama_jurusan' => 'Desain Komunikasi Visual'],
             ['kode_jurusan' => 'AKL',  'nama_jurusan' => 'Akuntansi dan Keuangan Lembaga'],
             ['kode_jurusan' => 'MPLB', 'nama_jurusan' => 'Manajemen Perkantoran dan Layanan Bisnis'],
-            ['kode_jurusan' => 'BDP',  'nama_jurusan' => 'Bisnis Daring dan Pemasaran'],
+            ['kode_jurusan' => 'TO',   'nama_jurusan' => 'Teknik Otomotif'],
         ];
 
         $hasJurusanTable = \Illuminate\Support\Facades\Schema::hasTable('jurusans');

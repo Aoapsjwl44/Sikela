@@ -37,7 +37,7 @@
         </div>
     </div>
 
-    <section class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5" aria-label="Ringkasan aktivitas kategori">
+    <section data-activity-stats class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5" aria-label="Ringkasan aktivitas kategori">
         @php
             $statMeta = [
                 'total'  => ['label' => 'Total Aktivitas', 'icon' => 'M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z', 'valueClass' => 'text-light-on-surface', 'iconWrap' => 'bg-slate-50 text-slate-600 ring-1 ring-slate-200', 'card' => 'border-light-outline-variant bg-white'],

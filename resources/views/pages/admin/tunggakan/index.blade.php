@@ -123,6 +123,7 @@
 
 
             <form method="GET" action="{{ route('admin.tunggakan.index') }}" class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-12">
+                <input type="hidden" name="per_page" value="{{ $perPage }}">
                 <div class="xl:col-span-4">
                     <div class="relative">
                         <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></span>
@@ -250,14 +251,7 @@
 
 
 
-        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-light-outline-variant px-4 py-3">
-            <p class="font-body text-[12px] text-light-outline">Menampilkan {{ $items->count() }} dari {{ $total }} data (halaman {{ $page }} / {{ $lastPage }}).</p>
-            <div class="flex items-center gap-2">
-                @php $q = request()->only(['q','tahun_ajaran_id','kelas_id','status']); @endphp
-                <a href="{{ route('admin.tunggakan.index', array_merge($q, ['page' => max(1, $page-1)])) }}" class="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 font-label text-[11px] leading-none text-slate-700 hover:bg-slate-50 {{ $page <= 1 ? 'pointer-events-none opacity-50' : '' }}">Sebelumnya</a>
-                <a href="{{ route('admin.tunggakan.index', array_merge($q, ['page' => min($lastPage, $page+1)])) }}" class="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 font-label text-[11px] leading-none text-slate-700 hover:bg-slate-50 {{ $page >= $lastPage ? 'pointer-events-none opacity-50' : '' }}">Berikutnya</a>
-            </div>
-        </div>
+        @include('pages.admin.partials.pagination', ['paginator' => $pagination, 'perPage' => $perPage, 'perPageOptions' => $perPageOptions])
     </section>
 
 

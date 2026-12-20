@@ -12,7 +12,7 @@ class LaporanService
     public function keuanganFilters(array $filters): array
     {
         $now = Carbon::now();
-        $periode = trim((string) ($filters['periode'] ?? 'bulan_ini'));
+        $periode = trim((string) ($filters['periode'] ?? 'semua'));
         $start = $now->copy()->startOfMonth();
         $end = $now->copy()->endOfMonth();
 
@@ -27,11 +27,7 @@ class LaporanService
             $end = $now->copy()->endOfYear();
         }
 
-        $activeTa = \App\Models\TahunAjaran::activeId() ?? '';
-        $tahunAjaranId = $filters['tahun_ajaran_id'] ?? $activeTa;
-        if (is_string($tahunAjaranId) && trim($tahunAjaranId) === '') {
-            $tahunAjaranId = $activeTa;
-        }
+        $tahunAjaranId = trim((string) ($filters['tahun_ajaran_id'] ?? ''));
 
         return [
             'periode' => $periode,
@@ -189,22 +185,11 @@ class LaporanService
         $totalNominal = array_sum(array_map(fn ($r) => ($r['status'] ?? '') === 'Belum lunas' ? (float) $r['nominal'] : 0, $rows));
         $jumlahSiswaMenunggak = count(array_filter($rows, fn ($r) => ($r['status'] ?? '') === 'Belum lunas'));
 
-        $perKelas = [];
-        foreach ($rows as $r) {
-            if (($r['status'] ?? '') !== 'Belum lunas') continue;
-            $k = $r['kelas'];
-            if (!isset($perKelas[$k])) $perKelas[$k] = ['kelas' => $k, 'jumlah' => 0, 'total' => 0];
-            $perKelas[$k]['jumlah'] += 1;
-            $perKelas[$k]['total'] += (float) $r['nominal'];
-        }
-        usort($perKelas, fn($a,$b) => $b['total'] <=> $a['total']);
-
         return [
             'rows' => $rows,
             'total_nominal' => $totalNominal,
             'jumlah_tunggakan' => $jumlahSiswaMenunggak,
             'jumlah_siswa_menunggak' => $jumlahSiswaMenunggak,
-            'per_kelas' => $perKelas,
             'filters' => [
                 'q' => $q,
                 'tahun_ajaran_id' => $tahunAjaranId,

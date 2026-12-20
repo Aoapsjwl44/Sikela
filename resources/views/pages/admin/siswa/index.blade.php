@@ -241,12 +241,12 @@
             <div
                 class="flex flex-col gap-3 border-t border-light-outline-variant px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex flex-wrap items-center gap-3">
-                    <p id="siswa-page-info" class="font-body text-[12px] text-light-outline">Menampilkan 0 data.</p>
+                    <p id="siswa-page-info" class="font-body text-[12px] text-light-outline">Menampilkan 0-0 dari 0 data.</p>
                     <label class="inline-flex items-center gap-2 font-body text-[12px] text-light-outline">
                         <span>Tampilkan</span>
                         <span class="relative inline-flex shrink-0 items-center">
                             <select id="siswa-per-page"
-                                class="min-w-[4.25rem] appearance-none rounded-md border border-slate-300 bg-white py-1.5 pl-2.5 pr-8 font-body text-[12px] leading-5 text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                                class="min-w-[4.25rem] appearance-none rounded-lg border border-slate-300 bg-white py-1.5 pl-2.5 pr-8 font-body text-[12px] leading-5 text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
                                 <option value="10" selected>10</option>
                                 <option value="15">15</option>
                                 <option value="25">25</option>
@@ -259,7 +259,7 @@
                         <span>data</span>
                     </label>
                 </div>
-                <nav id="siswa-pagination" class="flex flex-wrap items-center gap-1.5" aria-label="Paginasi data siswa">
+                <nav id="siswa-pagination" class="flex flex-wrap items-center gap-2" aria-label="Paginasi data siswa">
                 </nav>
             </div>
         </section>
@@ -624,20 +624,9 @@
             const info = document.getElementById('siswa-page-info');
             if (!container || !info) return;
 
-            if (totalItems === 0) {
-                info.textContent = 'Menampilkan 0 data.';
-                container.innerHTML = '';
-                return;
-            }
-
-            const start = (currentPage - 1) * perPage + 1;
-            const end = Math.min(currentPage * perPage, totalItems);
+            const start = totalItems > 0 ? (currentPage - 1) * perPage + 1 : 0;
+            const end = totalItems > 0 ? Math.min(currentPage * perPage, totalItems) : 0;
             info.textContent = `Menampilkan ${start}-${end} dari ${totalItems} data.`;
-
-            if (totalPages <= 1) {
-                container.innerHTML = '';
-                return;
-            }
 
             const pages = [];
             const maxVisible = 5;
@@ -647,20 +636,20 @@
             for (let p = startPage; p <= endPage; p++) pages.push(p);
 
             const btnBase =
-                'inline-flex min-w-9 items-center justify-center rounded-md border px-2.5 py-1.5 font-label text-[12px] transition';
-            const btnIdle = 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50';
+                'inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg border px-3 font-label text-[12px] shadow-sm transition';
+            const btnIdle = 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50';
             const btnActive = 'border-emerald-700 bg-emerald-700 text-white shadow-sm';
-            const btnDisabled = 'pointer-events-none border-slate-200 bg-slate-100 text-slate-400';
+            const btnDisabled = 'border-slate-200 bg-slate-100 text-slate-400';
 
             let html =
-                `<button type="button" data-page="${currentPage - 1}" class="${btnBase} ${currentPage === 1 ? btnDisabled : btnIdle}" aria-label="Halaman sebelumnya">Sebelumnya</button>`;
+                `<button type="button" data-page="${currentPage - 1}" class="${btnBase} ${currentPage === 1 ? btnDisabled : btnIdle}" aria-label="Halaman sebelumnya" ${currentPage === 1 ? 'disabled' : ''}>Sebelumnya</button>`;
             if (startPage > 1) {
                 html += `<button type="button" data-page="1" class="${btnBase} ${btnIdle}">1</button>`;
                 if (startPage > 2) html += `<span class="px-1 font-body text-[12px] text-slate-400">...</span>`;
             }
             pages.forEach((p) => {
                 html +=
-                    `<button type="button" data-page="${p}" class="${btnBase} ${p === currentPage ? btnActive : btnIdle}" aria-label="Halaman ${p}">${p}</button>`;
+                `<button type="button" data-page="${p}" class="${btnBase} ${p === currentPage ? btnActive : btnIdle}" aria-label="Halaman ${p}" ${p === currentPage ? 'aria-current="page" disabled' : ''}>${p}</button>`;
             });
             if (endPage < totalPages) {
                 if (endPage < totalPages - 1) html += `<span class="px-1 font-body text-[12px] text-slate-400">...</span>`;
@@ -668,7 +657,7 @@
                     `<button type="button" data-page="${totalPages}" class="${btnBase} ${btnIdle}">${totalPages}</button>`;
             }
             html +=
-                `<button type="button" data-page="${currentPage + 1}" class="${btnBase} ${currentPage === totalPages ? btnDisabled : btnIdle}" aria-label="Halaman berikutnya">Berikutnya</button>`;
+                `<button type="button" data-page="${currentPage + 1}" class="${btnBase} ${currentPage === totalPages ? btnDisabled : btnIdle}" aria-label="Halaman berikutnya" ${currentPage === totalPages ? 'disabled' : ''}>Berikutnya</button>`;
 
             container.innerHTML = html;
         }

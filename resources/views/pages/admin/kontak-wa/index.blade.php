@@ -258,6 +258,7 @@
             <div class="border-b border-slate-200 px-4 py-3">
                 <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                     <form method="GET" action="{{ route('admin.kontak-wa.index') }}" class="flex w-full flex-col gap-2 sm:flex-row sm:items-center lg:max-w-xl">
+                        <input type="hidden" name="per_page" value="{{ $perPage }}">
                         <div class="relative min-w-0 flex-1">
                             <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400" aria-hidden="true">
                                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
@@ -493,11 +494,11 @@
 
 
 
-                @if (! $loadError && $messages->hasPages())
+                @if (! $loadError)
 
-                    <div data-messages-pagination class="border-t border-slate-200 px-4 py-3">
+                    <div data-messages-pagination>
 
-                        {{ $messages->links('pages.admin.kontak-wa.partials.pagination') }}
+                        {{ $messages->links('pages.admin.kontak-wa.partials.pagination', ['perPage' => $perPage, 'perPageOptions' => $perPageOptions]) }}
 
                     </div>
 

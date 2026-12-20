@@ -12,6 +12,7 @@ class BendaharaNotification extends Notification
     public function __construct(
         private readonly string $judul,
         private readonly string $pesan,
+        private readonly ?string $kategori = null,
     ) {}
 
     public function via(object $notifiable): array
@@ -21,9 +22,15 @@ class BendaharaNotification extends Notification
 
     public function toDatabase(object $notifiable): array
     {
-        return [
+        $data = [
             'judul' => $this->judul,
             'pesan' => $this->pesan,
         ];
+
+        if ($this->kategori !== null) {
+            $data['kategori'] = $this->kategori;
+        }
+
+        return $data;
     }
 }

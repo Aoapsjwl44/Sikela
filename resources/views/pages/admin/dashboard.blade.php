@@ -240,7 +240,7 @@
         <h2 class="font-headline text-[16px] font-semibold text-light-on-surface">Transaksi Terbaru</h2>
         <p class="font-body text-[12px] text-light-outline">Daftar transaksi terakhir yang tercatat di sistem.</p>
       </div>
-      <a href="{{ route('admin.transaksi.index', array_filter(['tahun_ajaran_id' => $selectedTahunAjaranId ?? null, 'periode' => 'semua'], fn($v)=>$v !== null && $v !== '')) }}" class="font-label text-[12px] text-light-primary hover:underline">Lihat semua transaksi</a>
+      <a href="{{ route('admin.transaksi.index', ['periode' => 'semua']) }}" class="font-label text-[12px] text-light-primary hover:underline">Lihat semua transaksi</a>
     </div>
 
     <div class="mt-4 overflow-x-auto">
@@ -291,7 +291,7 @@
                 <span class="inline-flex items-center rounded-full px-2.5 py-0.5 font-label text-[11px] {{ $badge }}">{{ $statusLabel }}</span>
               </td>
               <td class="px-3 py-2.5 text-right">
-                <a href="{{ route('admin.laporan.keuangan', array_filter(['q' => $trx->kode_transaksi ?? ($trx->siswa->nama_lengkap ?? null), 'tahun_ajaran_id' => $trx->tahun_ajaran_id ?? ($selectedTahunAjaranId ?? null), 'periode' => 'semua', 'highlight' => $trx->id], fn($v) => $v !== null && $v !== '')) }}" class="inline-flex items-center gap-1 rounded-md border border-light-outline-variant px-2.5 py-1.5 font-label text-[11px] text-light-on-surface hover:border-light-primary/40 hover:text-light-primary">Detail</a>
+                <a href="{{ route('admin.transaksi.index', ['periode' => 'semua']) }}" class="inline-flex items-center gap-1 rounded-md border border-light-outline-variant px-2.5 py-1.5 font-label text-[11px] text-light-on-surface hover:border-light-primary/40 hover:text-light-primary">Detail</a>
               </td>
             </tr>
           @empty

@@ -10,8 +10,8 @@ use App\Models\TahunAjaran;
 use App\Services\LaporanService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Maatwebsite\Excel\Facades\Excel;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LaporanController extends Controller
 {
@@ -22,27 +22,15 @@ class LaporanController extends Controller
         $filters = $request->only(['q', 'tahun_ajaran_id', 'metode_pembayaran', 'periode']);
         $isPrint = $request->boolean('print');
 
-        // Saat diarahkan dari Dashboard (Detail transaksi), sesuaikan filter agar data transaksi tampil.
-        $highlightId = $request->integer('highlight');
-        if ($highlightId > 0) {
-            $target = \App\Models\TransaksiSpp::query()->select(['id', 'tahun_ajaran_id', 'kode_transaksi'])->find($highlightId);
-            if ($target) {
-                if (empty($filters['tahun_ajaran_id']) && ! empty($target->tahun_ajaran_id)) {
-                    $filters['tahun_ajaran_id'] = $target->tahun_ajaran_id;
-                }
-                if (empty($filters['q']) && ! empty($target->kode_transaksi)) {
-                    $filters['q'] = $target->kode_transaksi;
-                }
-                if (empty($filters['periode'])) {
-                    $filters['periode'] = 'semua';
-                }
-            }
-        }
-
         // Normalisasi dipakai untuk menampilkan filter aktif di halaman laporan.
         $normalized = $this->service->keuanganFilters($filters);
         $summary = $this->service->keuanganSummary($filters);
-        $rows = $this->service->keuanganQuery($filters)->paginate(20)->withQueryString();
+        $perPageOptions = [10, 15, 20, 25];
+        $perPage = (int) $request->query('per_page', 20);
+        if (! in_array($perPage, $perPageOptions, true)) {
+            $perPage = 20;
+        }
+        $rows = $this->service->keuanganQuery($filters)->paginate($perPage)->withQueryString();
         $allRows = $isPrint ? $this->service->keuanganQuery($filters)->get() : collect();
         $tahunAjarans = TahunAjaran::orderByDesc('is_active')->orderByDesc('tahun')->get();
         $activeTahunAjaran = $tahunAjarans->firstWhere('is_active', true);
@@ -58,51 +46,7 @@ class LaporanController extends Controller
             ? 'pages.admin.laporan.keuangan.print'
             : 'pages.admin.laporan.keuangan.index';
 
-        return view($view, compact('rows', 'allRows', 'summary', 'normalized', 'tahunAjarans', 'activeTahunAjaran', 'metodeOptions'));
-    }
-
-    public function exportKeuangan(Request $request): StreamedResponse
-    {
-        $filters = $request->only(['q', 'tahun_ajaran_id', 'metode_pembayaran', 'periode']);
-        $filename = 'laporan-keuangan-'.now()->format('Ymd-His').'.csv';
-
-        return response()->streamDownload(function () use ($filters) {
-            $handle = fopen('php://output', 'w');
-
-            fputcsv($handle, [
-                'Kode',
-                'Tanggal',
-                'Siswa',
-                'NIS',
-                'Kelas',
-                'Tahun Ajaran',
-                'Nominal',
-                'Metode',
-                'Status',
-                'Petugas',
-                'Catatan',
-            ]);
-
-            $this->service->keuanganQuery($filters)->chunk(200, function ($items) use ($handle) {
-                foreach ($items as $transaksi) {
-                    fputcsv($handle, [
-                        $transaksi->kode_transaksi ?? '-',
-                        optional($transaksi->tanggal_bayar)->format('Y-m-d H:i'),
-                        $transaksi->siswa->nama_lengkap ?? '-',
-                        $transaksi->siswa->NIS ?? '-',
-                        $transaksi->siswa->kelas->nama_kelas ?? '-',
-                        $transaksi->tahunAjaran->tahun ?? '-',
-                        (float) $transaksi->nominal_bayar,
-                        $transaksi->metode_pembayaran ?? '-',
-                        $transaksi->status ?? 'lunas',
-                        $transaksi->petugas->name ?? '-',
-                        $transaksi->catatan ?? '',
-                    ]);
-                }
-            });
-
-            fclose($handle);
-        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+        return view($view, compact('rows', 'allRows', 'summary', 'normalized', 'tahunAjarans', 'activeTahunAjaran', 'metodeOptions', 'perPage', 'perPageOptions'));
     }
 
     public function tunggakan(Request $request)
@@ -119,7 +63,6 @@ class LaporanController extends Controller
             ->orderBy('tingkat_kelas')->orderBy('nama_kelas')->get();
 
         $rows = collect($data['rows']);
-        $perKelas = $data['per_kelas'];
         $summary = [
             'total_nominal' => $data['total_nominal'],
             'jumlah_tunggakan' => $data['jumlah_tunggakan'],
@@ -129,23 +72,30 @@ class LaporanController extends Controller
         if ($isPrint) {
             return view(
                 'pages.admin.laporan.tunggakan.print',
-                compact('rows', 'summary', 'perKelas', 'tahunAjarans', 'kelasList', 'filters', 'activeTahunAjaran')
+                compact('rows', 'summary', 'tahunAjarans', 'kelasList', 'filters', 'activeTahunAjaran')
             );
         }
 
         // Data tunggakan berupa array hasil komputasi, sehingga pagination dibuat manual.
-        $page = max(1, (int) $request->query('page', 1));
-        $perPage = 25;
+        $perPageOptions = [10, 15, 25];
+        $perPage = (int) $request->query('per_page', 25);
+        if (! in_array($perPage, $perPageOptions, true)) {
+            $perPage = 25;
+        }
         $total = $rows->count();
-        $items = $rows->slice(($page - 1) * $perPage, $perPage)->values();
         $lastPage = max(1, (int) ceil($total / $perPage));
+        $page = min(max(1, (int) $request->query('page', 1)), $lastPage);
+        $items = $rows->slice(($page - 1) * $perPage, $perPage)->values();
+        $pagination = new LengthAwarePaginator($items, $total, $perPage, $page, [
+            'path' => $request->url(),
+            'query' => $request->query(),
+        ]);
 
         return view(
             'pages.admin.laporan.tunggakan.index',
             compact(
                 'items',
                 'summary',
-                'perKelas',
                 'tahunAjarans',
                 'kelasList',
                 'filters',
@@ -153,46 +103,11 @@ class LaporanController extends Controller
                 'lastPage',
                 'total',
                 'perPage',
+                'perPageOptions',
+                'pagination',
                 'activeTahunAjaran'
             )
         );
-    }
-
-    public function exportTunggakan(Request $request): StreamedResponse
-    {
-        $filters = $request->only(['q', 'tahun_ajaran_id', 'kelas_id', 'status']);
-        $data = $this->service->tunggakanData($filters);
-        $filename = 'laporan-tunggakan-'.now()->format('Ymd-His').'.csv';
-
-        return response()->streamDownload(function () use ($data) {
-            $handle = fopen('php://output', 'w');
-
-            fputcsv($handle, [
-                'Nama Siswa',
-                'NIS',
-                'Kelas',
-                'Tingkat',
-                'Tahun Ajaran',
-                'Periode',
-                'Nominal Acuan',
-                'Status',
-            ]);
-
-            foreach ($data['rows'] as $row) {
-                fputcsv($handle, [
-                    $row['nama'] ?? '-',
-                    $row['nis'] ?? '-',
-                    $row['kelas'] ?? '-',
-                    $row['tingkat'] ?? '-',
-                    $row['tahun_ajaran'] ?? '-',
-                    $row['periode'] ?? 'Tahunan',
-                    $row['nominal'] ?? 0,
-                    $row['status'] ?? '-',
-                ]);
-            }
-
-            fclose($handle);
-        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     public function exportKeuanganExcel(Request $request)
@@ -240,7 +155,6 @@ class LaporanController extends Controller
                 'jumlah_tunggakan' => $data['jumlah_tunggakan'],
                 'jumlah_siswa_menunggak' => $data['jumlah_siswa_menunggak'],
             ],
-            'perKelas' => $data['per_kelas'],
             'filters' => $filters,
             'generatedAt' => now(),
         ])->setPaper('a4', 'landscape');

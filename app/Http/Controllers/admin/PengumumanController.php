@@ -43,7 +43,13 @@ class PengumumanController extends Controller
 
         $q = trim((string) $request->query('q', ''));
 
-        $pengumuman = $this->filteredQuery($request)->paginate(10)->withQueryString();
+        $perPageOptions = [10, 15, 25];
+        $perPage = (int) $request->query('per_page', 10);
+        if (! in_array($perPage, $perPageOptions, true)) {
+            $perPage = 10;
+        }
+
+        $pengumuman = $this->filteredQuery($request)->paginate($perPage)->withQueryString();
 
         $stats = [
             'total' => Pengumuman::count(),
@@ -58,7 +64,7 @@ class PengumumanController extends Controller
 
         $kategoriOptions = Pengumuman::query()->whereNotNull('kategori')->where('kategori', '!=', '')->distinct()->orderBy('kategori')->pluck('kategori');
 
-        return view('pages.admin.pengumuman.index', compact('pengumuman', 'stats', 'kategoriOptions', 'q'));
+        return view('pages.admin.pengumuman.index', compact('pengumuman', 'stats', 'kategoriOptions', 'q', 'perPage', 'perPageOptions'));
     }
 
     public function exportExcel(Request $request)

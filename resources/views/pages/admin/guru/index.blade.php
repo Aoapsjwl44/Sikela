@@ -257,12 +257,12 @@
             <div
                 class="flex flex-col gap-3 border-t border-light-outline-variant px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <div class="flex flex-wrap items-center gap-3">
-                    <p id="guru-page-info" class="font-body text-[12px] text-light-outline">Menampilkan 0 data.</p>
+                    <p id="guru-page-info" class="font-body text-[12px] text-light-outline">Menampilkan 0-0 dari 0 data.</p>
                     <label class="inline-flex items-center gap-2 font-body text-[12px] text-light-outline">
                         <span>Tampilkan</span>
                         <span class="relative inline-flex shrink-0 items-center">
                             <select id="guru-per-page"
-                                class="min-w-[4.25rem] appearance-none rounded-md border border-slate-300 bg-white py-1.5 pl-2.5 pr-8 font-body text-[12px] leading-5 text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                                class="min-w-[4.25rem] appearance-none rounded-lg border border-slate-300 bg-white py-1.5 pl-2.5 pr-8 font-body text-[12px] leading-5 text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
                                 <option value="10" selected>10</option>
                                 <option value="15">15</option>
                                 <option value="25">25</option>
@@ -275,7 +275,7 @@
                         <span>data</span>
                     </label>
                 </div>
-                <nav id="guru-pagination" class="flex flex-wrap items-center gap-1.5" aria-label="Paginasi data guru">
+                <nav id="guru-pagination" class="flex flex-wrap items-center gap-2" aria-label="Paginasi data guru">
                 </nav>
             </div>
         </section>
@@ -559,37 +559,29 @@
             const container = document.getElementById('guru-pagination');
             const info = document.getElementById('guru-page-info');
             if (!container || !info) return;
-            if (totalItems === 0) {
-                info.textContent = 'Menampilkan 0 data.';
-                container.innerHTML = '';
-                return;
-            }
             const start = (guruCurrentPage - 1) * guruPerPage + 1;
-            const end = Math.min(guruCurrentPage * guruPerPage, totalItems);
-            info.textContent = `Menampilkan ${start}-${end} dari ${totalItems} data.`;
-            if (totalPages <= 1) {
-                container.innerHTML = '';
-                return;
-            }
+            const end = totalItems > 0 ? Math.min(guruCurrentPage * guruPerPage, totalItems) : 0;
+            const rangeStart = totalItems > 0 ? start : 0;
+            info.textContent = `Menampilkan ${rangeStart}-${end} dari ${totalItems} data.`;
             const pages = [];
             let startPage = Math.max(1, guruCurrentPage - 2);
             let endPage = Math.min(totalPages, startPage + 4);
             startPage = Math.max(1, endPage - 4);
             for (let p = startPage; p <= endPage; p++) pages.push(p);
             const btnBase =
-                'inline-flex min-w-9 items-center justify-center rounded-md border px-2.5 py-1.5 font-label text-[12px] transition';
-            const btnIdle = 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50';
+                'inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg border px-3 font-label text-[12px] shadow-sm transition';
+            const btnIdle = 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50';
             const btnActive = 'border-emerald-700 bg-emerald-700 text-white shadow-sm';
-            const btnDisabled = 'pointer-events-none border-slate-200 bg-slate-100 text-slate-400';
+            const btnDisabled = 'border-slate-200 bg-slate-100 text-slate-400';
             let html =
-                `<button type="button" data-page="${guruCurrentPage - 1}" class="${btnBase} ${guruCurrentPage === 1 ? btnDisabled : btnIdle}">Sebelumnya</button>`;
+                `<button type="button" data-page="${guruCurrentPage - 1}" class="${btnBase} ${guruCurrentPage === 1 ? btnDisabled : btnIdle}" aria-label="Halaman sebelumnya" ${guruCurrentPage === 1 ? 'disabled' : ''}>Sebelumnya</button>`;
             if (startPage > 1) {
                 html += `<button type="button" data-page="1" class="${btnBase} ${btnIdle}">1</button>`;
                 if (startPage > 2) html += `<span class="px-1 font-body text-[12px] text-slate-400">...</span>`;
             }
             pages.forEach((p) => {
                 html +=
-                    `<button type="button" data-page="${p}" class="${btnBase} ${p === guruCurrentPage ? btnActive : btnIdle}">${p}</button>`;
+                    `<button type="button" data-page="${p}" class="${btnBase} ${p === guruCurrentPage ? btnActive : btnIdle}" ${p === guruCurrentPage ? 'aria-current="page" disabled' : ''}>${p}</button>`;
             });
             if (endPage < totalPages) {
                 if (endPage < totalPages - 1) html += `<span class="px-1 font-body text-[12px] text-slate-400">...</span>`;
@@ -597,7 +589,7 @@
                     `<button type="button" data-page="${totalPages}" class="${btnBase} ${btnIdle}">${totalPages}</button>`;
             }
             html +=
-                `<button type="button" data-page="${guruCurrentPage + 1}" class="${btnBase} ${guruCurrentPage === totalPages ? btnDisabled : btnIdle}">Berikutnya</button>`;
+                `<button type="button" data-page="${guruCurrentPage + 1}" class="${btnBase} ${guruCurrentPage === totalPages ? btnDisabled : btnIdle}" aria-label="Halaman berikutnya" ${guruCurrentPage === totalPages ? 'disabled' : ''}>Berikutnya</button>`;
             container.innerHTML = html;
         }
 
