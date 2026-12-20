@@ -3,10 +3,11 @@
 namespace App\Http\Controllers\Siswa;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use App\Models\TahunAjaran;
 use App\Models\TransaksiSpp;
 use App\Services\ActivityLogService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class TagihanController extends Controller
 {
@@ -17,37 +18,69 @@ class TagihanController extends Controller
 
     public function bayar()
     {
-        return view('pages.siswa.tagihan.bayar');
+        $tahunAjaran = TahunAjaran::where('is_active', 1)->first()
+            ?? TahunAjaran::orderByDesc('id')->first();
+
+        $siswa = Auth::user()?->siswa;
+        $tingkatSaatBayar = $siswa?->tingkatKelas?->nama_tingkat
+            ?? $siswa?->kelas?->tingkat_kelas
+            ?? 'X';
+
+        return view('pages.siswa.tagihan.bayar', [
+            'tahunAjaranId'    => $tahunAjaran?->id ?? '',
+            'tingkatSaatBayar' => $tingkatSaatBayar,
+        ]);
     }
 
     public function store(Request $request)
     {
+        $siswa = Auth::user()?->siswa;
+        if (! $siswa) {
+            return back()
+                ->withInput()
+                ->withErrors(['siswa' => 'Akun ini belum terhubung ke data siswa.']);
+        }
+
+        // Ambil tingkat otomatis dari data siswa jika form tidak mengirim atau nilainya kosong
+        $tingkatDefault = $siswa->tingkatKelas?->nama_tingkat
+            ?? $siswa->kelas?->tingkat_kelas
+            ?? 'X';
+
+        if (! $request->filled('tingkat_saat_bayar')) {
+            $request->merge(['tingkat_saat_bayar' => (string) $tingkatDefault]);
+        }
+
         $request->validate([
-            'tahun_ajaran_id'   => 'required|exists:tahun_ajaran,id',
-            'tingkat_saat_bayar'=> 'required|string|max:20',
-            'nominal_bayar'     => 'required|numeric|min:0',
-            'metode_pembayaran' => 'required|in:tunai,transfer',
-            'catatan'           => 'nullable|string',
-            'bukti_bayar'       => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'tahun_ajaran_id'    => 'required|exists:tahun_ajaran,id',
+            'tingkat_saat_bayar' => 'nullable|string|max:20',
+            'nominal_bayar'      => 'required|numeric|min:0',
+            'metode_pembayaran'  => 'required|in:tunai,transfer',
+            'catatan'            => 'nullable|string',
+            'bukti_bayar'        => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ]);
 
-        $siswaId = Auth::user()?->siswa?->id ?? Auth::id();
+        $siswaId = $siswa->id;
+
         $existing = TransaksiSpp::where('siswa_id', $siswaId)
             ->where('tahun_ajaran_id', $request->tahun_ajaran_id)
             ->first();
+
         if ($existing) {
-            return back()->withInput()->withErrors(['tahun_ajaran_id' => 'Pembayaran SPP untuk tahun ajaran ini sudah tercatat.']);
+            return back()
+                ->withInput()
+                ->withErrors(['tahun_ajaran_id' => 'Pembayaran SPP untuk tahun ajaran ini sudah tercatat.']);
         }
 
         $payload = [
-            'siswa_id'          => $siswaId,
-            'petugas_id'        => null,
-            'tahun_ajaran_id'   => $request->tahun_ajaran_id,
-            'tingkat_saat_bayar'=> $request->tingkat_saat_bayar,
-            'nominal_bayar'     => $request->nominal_bayar,
-            'metode_pembayaran' => $request->metode_pembayaran,
-            'catatan'           => $request->catatan,
-            'status'            => 'menunggu_verifikasi',
+            'kode_transaksi'     => 'SPP-' . now()->format('YmdHis') . '-' . $siswaId,
+            'siswa_id'           => $siswaId,
+            'petugas_id'         => null,
+            'tahun_ajaran_id'    => $request->tahun_ajaran_id,
+            'tingkat_saat_bayar' => $request->tingkat_saat_bayar ?: (string) $tingkatDefault,
+            'nominal_bayar'      => $request->nominal_bayar,
+            'metode_pembayaran'  => $request->metode_pembayaran,
+            'catatan'            => $request->catatan,
+            'tanggal_bayar'      => now(),
         ];
 
         if ($request->hasFile('bukti_bayar')) {
@@ -61,11 +94,12 @@ class TagihanController extends Controller
             'create',
             'Mengirim data pembayaran SPP tahunan.',
             $transaksi,
-            ['kode_transaksi' => $transaksi->kode_transaksi, 'status' => $transaksi->status ?? 'menunggu_verifikasi'],
+            ['kode_transaksi' => $transaksi->kode_transaksi],
             $request
         );
 
-        return redirect()->route('siswa.tagihan.index')
-                         ->with('success', 'Bukti pembayaran berhasil dikirim dan sedang menunggu verifikasi.');
+        return redirect()
+            ->route('siswa.pembayaran.index')
+            ->with('success', 'Bukti pembayaran berhasil dikirim dan tercatat di riwayat transaksi.');
     }
 }

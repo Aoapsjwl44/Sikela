@@ -73,9 +73,18 @@
 
         <!-- Profil Pengguna -->
         @php
-            $studentName = trim(Auth::user()->name ?? 'Budi Santoso');
+            $authUser = Auth::user();
+            $siswa = $authUser?->siswa;
+
+            $studentName = trim($siswa->nama_lengkap ?? $siswa->nama ?? $authUser?->name ?? 'Budi Santoso');
             $studentName = $studentName !== '' ? $studentName : 'Budi Santoso';
             $avatarInitial = \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($studentName, 0, 1));
+
+            $studentClass = $siswa?->kelas?->nama_kelas
+                ?? $siswa?->kelas?->nama
+                ?? (is_string($siswa?->kelas ?? null) ? $siswa->kelas : null)
+                ?? $authUser?->kelas
+                ?? 'XI RPL 1';
         @endphp
         <div class="relative border-l border-stone-200 pl-2.5 sm:pl-4" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
             <button
@@ -88,7 +97,7 @@
             >
                 <span class="hidden text-right sm:block">
                     <span class="block text-xs font-bold leading-none text-stone-800">{{ $studentName }}</span>
-                    <span class="mt-1 block text-[11px] font-semibold text-emerald-700">{{ Auth::user()->kelas ?? 'XI RPL 1' }}</span>
+                    <span class="mt-1 block text-[11px] font-semibold text-emerald-700">{{ $studentClass }}</span>
                 </span>
                 <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-amber-400/40 bg-emerald-950 text-xs font-bold text-amber-400 shadow-xs sm:h-10 sm:w-10">
                     {{ $avatarInitial }}

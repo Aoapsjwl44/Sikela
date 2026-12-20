@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
@@ -356,6 +356,7 @@ Route::prefix('siswa')
         Route::get('/profil', [ProfilController::class, 'index'])->name('profil.index');
         Route::get('/kontak', [SiswaKontakController::class, 'index'])->name('kontak.index');
         Route::get('/pembayaran', [PembayaranController::class, 'index'])->name('pembayaran.index');
+        Route::get('/pembayaran/{id}/kuitansi-pdf', [PembayaranController::class, 'kuitansiPdf'])->name('pembayaran.kuitansi.pdf');
         Route::get('/pengumuman', [SiswaPengumumanController::class, 'index'])->name('pengumuman.index');
         Route::get('/pengumuman/{pengumuman}', [SiswaPengumumanController::class, 'show'])->name('pengumuman.show');
 
