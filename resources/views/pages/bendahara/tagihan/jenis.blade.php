@@ -23,7 +23,7 @@
                     <tr class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
                         <th class="py-3 px-4">Nama Tagihan</th>
                         <th class="py-3 px-4">Nominal</th>
-                        <th class="py-3 px-4">Periode & Tenggat</th>
+                        <th class="py-3 px-4">Tanggal & Tenggat</th>
                         <th class="py-3 px-4">Target Siswa</th>
                         <th class="py-3 px-4">Status</th>
                         <th class="py-3 px-4 text-center">Aksi</th>
@@ -38,7 +38,6 @@
                         </td>
                         <td class="py-3 px-4 font-bold text-emerald-950">Rp {{ number_format($item->nominal, 0, ',', '.') }}</td>
                         <td class="py-3 px-4 text-xs text-slate-600">
-                            <span class="capitalize font-semibold">{{ str_replace('_', ' ', $item->periode) }}</span><br>
                             Mulai: {{ \Carbon\Carbon::parse($item->tanggal_mulai)->format('d M Y') }}<br>
                             Jatuh Tempo: {{ \Carbon\Carbon::parse($item->batas_waktu)->format('d M Y') }}
                         </td>
@@ -63,7 +62,6 @@
                                 data-nama="{{ e($item->nama_tagihan) }}"
                                 data-deskripsi="{{ e($item->deskripsi) }}"
                                 data-nominal="{{ $item->nominal }}"
-                                data-periode="{{ $item->periode }}"
                                 data-tanggal-mulai="{{ $item->tanggal_mulai }}"
                                 data-batas-waktu="{{ $item->batas_waktu }}"
                                 data-target="{{ e($item->target_sasaran) }}"
@@ -109,20 +107,10 @@
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi Tagihan</label>
                     <textarea name="deskripsi" rows="2" class="w-full text-sm border-slate-300 rounded-xl focus:ring-emerald-500" placeholder="Keterangan singkat tagihan..."></textarea>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal (Rp)</label>
-                        <input type="number" id="tagihanNominal" name="nominal" min="0" class="w-full text-sm border-slate-300 rounded-xl focus:ring-emerald-500" placeholder="Contoh: 350000" required>
-                        <p id="nominalTargetInfo" class="mt-1 text-[11px] text-slate-500">Nominal Bendahara akan diterapkan ke kelas target.</p>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Periode Pembayaran</label>
-                        <select name="periode" class="w-full text-sm border-slate-300 rounded-xl focus:ring-emerald-500" required>
-                            <option value="bulanan">Bulanan</option>
-                            <option value="sekali_bayar">Sekali Bayar (One Time)</option>
-                            <option value="berulang">Berulang (Recurring)</option>
-                        </select>
-                    </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal (Rp)</label>
+                    <input type="number" id="tagihanNominal" name="nominal" min="0" class="w-full text-sm border-slate-300 rounded-xl focus:ring-emerald-500" placeholder="Contoh: 350000" required>
+                    <p id="nominalTargetInfo" class="mt-1 text-[11px] text-slate-500">Nominal Bendahara akan diterapkan ke kelas target.</p>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
@@ -183,19 +171,9 @@
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Deskripsi Tagihan</label>
                     <textarea id="editDeskripsiTagihan" name="deskripsi" rows="2" class="w-full text-sm border-slate-300 rounded-xl"></textarea>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal (Rp)</label>
-                        <input id="editNominalTagihan" type="number" name="nominal" min="0" class="w-full text-sm border-slate-300 rounded-xl" required>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Periode Pembayaran</label>
-                        <select id="editPeriodeTagihan" name="periode" class="w-full text-sm border-slate-300 rounded-xl" required>
-                            <option value="bulanan">Bulanan</option>
-                            <option value="sekali_bayar">Sekali Bayar (One Time)</option>
-                            <option value="berulang">Berulang (Recurring)</option>
-                        </select>
-                    </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nominal (Rp)</label>
+                    <input id="editNominalTagihan" type="number" name="nominal" min="0" class="w-full text-sm border-slate-300 rounded-xl" required>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
@@ -284,7 +262,6 @@
         document.getElementById('editNamaTagihan').value = button.dataset.nama;
         document.getElementById('editDeskripsiTagihan').value = button.dataset.deskripsi || '';
         document.getElementById('editNominalTagihan').value = button.dataset.nominal;
-        document.getElementById('editPeriodeTagihan').value = button.dataset.periode;
         document.getElementById('editTanggalMulai').value = button.dataset.tanggalMulai?.substring(0, 10) || '';
         document.getElementById('editBatasWaktu').value = button.dataset.batasWaktu?.substring(0, 10) || '';
 

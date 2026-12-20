@@ -46,7 +46,6 @@ class JenisTagihanController extends Controller
     {
         $request->validate([
             'nama_tagihan' => 'required|string|max:255',
-            'periode' => 'required|in:bulanan,sekali_bayar,berulang',
             'tanggal_mulai' => 'required|date',
             'batas_waktu' => 'required|date',
             'target_key' => 'required|string',
@@ -80,7 +79,7 @@ class JenisTagihanController extends Controller
                 'nama_tagihan' => $request->nama_tagihan,
                 'deskripsi' => $request->deskripsi,
                 'nominal' => $request->nominal,
-                'periode' => $request->periode,
+                'periode' => 'sekali_bayar',
                 'tanggal_mulai' => $request->tanggal_mulai,
                 'batas_waktu' => $request->batas_waktu,
                 'target_sasaran' => $targetSasaran,
@@ -107,7 +106,6 @@ class JenisTagihanController extends Controller
     {
         $request->validate([
             'nama_tagihan' => 'required|string|max:255',
-            'periode' => 'required|in:bulanan,sekali_bayar,berulang',
             'tanggal_mulai' => 'required|date',
             'batas_waktu' => 'required|date',
             'target_key' => 'required|string',
@@ -140,7 +138,6 @@ class JenisTagihanController extends Controller
                 'nama_tagihan' => $request->nama_tagihan,
                 'deskripsi' => $request->deskripsi,
                 'nominal' => $request->nominal,
-                'periode' => $request->periode,
                 'tanggal_mulai' => $request->tanggal_mulai,
                 'batas_waktu' => $request->batas_waktu,
                 'target_sasaran' => $this->targetLabel($targetKey, $kelasOptions),
