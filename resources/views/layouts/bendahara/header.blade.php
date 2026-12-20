@@ -18,13 +18,7 @@
         <span class="hidden md:inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
             <i class="fas fa-shield-alt mr-1.5 text-amber-600"></i> Mode Pemeriksa & Pencatat
         </span>
-        <!-- Notifikasi Pembayaran Baru -->
-        <div class="relative">
-            <button class="p-2 text-slate-600 hover:text-emerald-800 hover:bg-emerald-50 rounded-full transition relative">
-                <i class="fas fa-bell text-lg"></i>
-                <span class="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-amber-500 rounded-full ring-2 ring-white"></span>
-            </button>
-        </div>
+        
 
         <!-- Aksi Cepat / Profil & Logout -->
          @php

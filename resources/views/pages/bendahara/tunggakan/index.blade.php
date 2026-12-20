@@ -68,7 +68,8 @@
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Jenis Tagihan</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Total Tagihan</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Sudah Dibayar</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Sisa Tunggakan</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Sisa Tagihan</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tunggakan</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
                         </tr>
                     </thead>
@@ -87,6 +88,7 @@
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $item->jenisTagihan->nama_tagihan ?? '-' }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">Rp {{ number_format($item->total_tagihan, 0, ',', '.') }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-green-600 font-medium">Rp {{ number_format($item->sudah_dibayar, 0, ',', '.') }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600 font-bold">Rp {{ number_format(max(0, (float) $item->total_tagihan - (float) $item->sudah_dibayar), 0, ',', '.') }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-red-600 font-bold">Rp {{ number_format($item->sisa_tunggakan, 0, ',', '.') }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm">
                                 @if($item->status_lunas == 'Lunas')
@@ -98,7 +100,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="8" class="px-6 py-4 text-center text-sm text-gray-500">Belum ada data tunggakan siswa.</td>
+                            <td colspan="9" class="px-6 py-4 text-center text-sm text-gray-500">Belum ada data tunggakan siswa.</td>
                         </tr>
                         @endforelse
                     </tbody>
