@@ -16,16 +16,25 @@ class MasterDataSeeder extends Seeder
     {
         $tahunAjarans = $this->seedTahunAjaran();
         $this->seedTingkatKelas();
-        $this->seedJurusanDanKelas($tahunAjarans['aktif']);
+        $this->seedJurusanDanKelas($tahunAjarans['aktif'], $tahunAjarans['sebelumnya'] ?? null);
         $this->seedGuru();
     }
 
     /**
-     * @return array{aktif:TahunAjaran,depan:TahunAjaran}
+     * @return array{aktif:TahunAjaran,depan:TahunAjaran,sebelumnya:TahunAjaran}
      */
     private function seedTahunAjaran(): array
     {
-        // Tahun ajaran aplikasi dimulai dari 2026/2027 (tanpa data tahun ke belakang).
+        // Data simulasi mencakup 2025/2026 (sebelumnya) dan 2026/2027 (aktif).
+        $sebelumnya = TahunAjaran::updateOrCreate(
+            ['tahun' => '2025/2026'],
+            [
+                'is_active' => false,
+                'tanggal_mulai' => '2025-07-14',
+                'tanggal_selesai' => '2026-06-30',
+            ]
+        );
+
         $aktif = TahunAjaran::updateOrCreate(
             ['tahun' => '2026/2027'],
             [
@@ -48,7 +57,7 @@ class MasterDataSeeder extends Seeder
         TahunAjaran::where('id', '!=', $aktif->id)->update(['is_active' => false]);
         $aktif->update(['is_active' => true]);
 
-        return ['aktif' => $aktif, 'depan' => $depan];
+        return ['aktif' => $aktif, 'depan' => $depan, 'sebelumnya' => $sebelumnya];
     }
 
     private function seedTingkatKelas(): void
@@ -68,7 +77,7 @@ class MasterDataSeeder extends Seeder
             });
     }
 
-    private function seedJurusanDanKelas(TahunAjaran $tahunAktif): void
+    private function seedJurusanDanKelas(TahunAjaran $tahunAktif, ?TahunAjaran $tahunSebelumnya = null): void
     {
         $jurusanMap = [
             ['kode_jurusan' => 'PPLG', 'nama_jurusan' => 'Pengembangan Perangkat Lunak dan Gim'],
@@ -104,7 +113,8 @@ class MasterDataSeeder extends Seeder
             'XII' => ['default' => 4000000, 'PPLG' => 4700000],
         ];
 
-        foreach ([$tahunAktif] as $tahunAjaran) {
+        $targetTahunAjarans = array_values(array_filter([$tahunSebelumnya, $tahunAktif]));
+        foreach ($targetTahunAjarans as $tahunAjaran) {
             $canonicalKeys = [];
 
             foreach ($tingkatList as $tingkat) {

@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Data Jenis Pembayaran - SIKELA</title>
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Data Tagihan - SIKELA</title>
 <style>
   *{ box-sizing:border-box; }
   body{ font-family: DejaVu Sans, Arial, sans-serif; font-size:10px; color:#1f2937; margin:0; padding:16px; }
@@ -14,9 +14,9 @@
   .footer{ margin-top:14px; font-size:8px; color:#6b7280; text-align:right; }
 </style>
 </head><body>
-<h1>Data Jenis Pembayaran (Tarif SPP Tahunan per Kelas)</h1>
+<h1>Data Tagihan (Tarif SPP Tahunan per Tingkat & Jurusan)</h1>
 <p class="meta">SIKELA &bull; Dicetak pada {{ $generatedAt->format('d/m/Y H:i') }}@if(!empty($selectedTahunAjaran?->tahun)) &bull; Tahun Ajaran: {{ $selectedTahunAjaran->tahun }}@endif</p>
-<table><thead><tr><th style="width:28px;">No</th><th>Kelas</th><th>Tingkat</th><th>Tahun Ajaran</th><th>Jenis Pembayaran</th><th>Nominal SPP</th><th>Jumlah Siswa Aktif</th></tr></thead><tbody>
+<table><thead><tr><th style="width:28px;">No</th><th>Kelas</th><th>Tingkat</th><th>Tahun Ajaran</th><th>Jenis Tagihan</th><th>Nominal SPP</th><th>Jumlah Siswa Aktif</th></tr></thead><tbody>
 @forelse($items as $i => $row)
 <tr>
   <td>{{ $i+1 }}</td>

@@ -175,10 +175,8 @@ Route::prefix('admin')
             Route::delete('/{user}', [PenggunaController::class, 'destroy'])->name('destroy');
         });
 
-        // Monitoring Keuangan
+        // Monitoring Keuangan (Admin: pantau/lihat saja)
         Route::get('/jenis-pembayaran', [MonitoringKeuanganController::class, 'jenisPembayaran'])->name('jenis-pembayaran.index');
-        Route::put('/jenis-pembayaran/tarif', [MonitoringKeuanganController::class, 'updateTarif'])->name('jenis-pembayaran.tarif.update');
-        Route::put('/jenis-pembayaran/kelas/{kelas}/nominal', [MonitoringKeuanganController::class, 'updateTarifKelas'])->name('jenis-pembayaran.kelas.nominal');
         Route::get('/jenis-pembayaran/export/excel', [MonitoringKeuanganController::class, 'exportJenisPembayaranExcel'])->name('jenis-pembayaran.export.excel');
         Route::get('/jenis-pembayaran/export/pdf', [MonitoringKeuanganController::class, 'exportJenisPembayaranPdf'])->name('jenis-pembayaran.export.pdf');
 
@@ -373,5 +371,3 @@ Route::prefix('siswa')
     });
 
 require __DIR__.'/auth.php';
-
-

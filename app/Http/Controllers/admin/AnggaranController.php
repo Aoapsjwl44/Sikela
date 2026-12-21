@@ -23,9 +23,41 @@ class AnggaranController extends Controller
                 ?->markAsRead();
         }
 
-        $anggarans = PengajuanDana::with(['bendahara', 'approver'])->latest()->get();
+        $allowedStatuses = ['pending', 'disetujui', 'ditolak'];
+        $q = trim((string) $request->query('q', ''));
+        $status = (string) $request->query('status', 'semua');
+        $status = in_array($status, $allowedStatuses, true) ? $status : 'semua';
+        $perPage = (int) $request->query('per_page', 10);
+        $perPage = in_array($perPage, [10, 15, 25, 50], true) ? $perPage : 10;
 
-        return view('pages.admin.anggaran.index', compact('anggarans'));
+        $baseQuery = PengajuanDana::query()->with(['bendahara', 'approver']);
+
+        $counts = [
+            'total' => (clone $baseQuery)->count(),
+            'pending' => (clone $baseQuery)->where('status_pengajuan', 'pending')->count(),
+            'disetujui' => (clone $baseQuery)->where('status_pengajuan', 'disetujui')->count(),
+            'ditolak' => (clone $baseQuery)->where('status_pengajuan', 'ditolak')->count(),
+        ];
+
+        $listQuery = clone $baseQuery;
+        if ($status !== 'semua') {
+            $listQuery->where('status_pengajuan', $status);
+        }
+        if ($q !== '') {
+            $listQuery->where(function ($query) use ($q) {
+                $query->where('kode_pengajuan', 'like', "%{$q}%")
+                    ->orWhere('judul_pengajuan', 'like', "%{$q}%")
+                    ->orWhere('rincian_pengajuan', 'like', "%{$q}%")
+                    ->orWhereHas('bendahara', function ($userQuery) use ($q) {
+                        $userQuery->where('name', 'like', "%{$q}%");
+                    });
+            });
+        }
+
+        $anggarans = $listQuery->latest()->paginate($perPage)->withQueryString();
+        $filters = ['q' => $q, 'status' => $status, 'per_page' => $perPage];
+
+        return view('pages.admin.anggaran.index', compact('anggarans', 'counts', 'filters'));
     }
 
     public function notifications(): JsonResponse

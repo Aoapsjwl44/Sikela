@@ -21,11 +21,11 @@
             </div>
         </div>
         <div class="flex flex-wrap items-center gap-2 lg:shrink-0">
-            <a href="{{ route('admin.pengguna.export.excel', ['q' => request('q')]) }}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 shadow-sm transition hover:bg-slate-50">
+            <a href="{{ route('admin.pengguna.export.excel', array_filter(['q' => $filters['q'] ?? request('q'), 'status' => ($filters['status'] ?? 'semua') !== 'semua' ? $filters['status'] : null, 'role' => ($filters['role'] ?? 'semua') !== 'semua' ? $filters['role'] : null], fn($v) => $v !== null && $v !== '')) }}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 shadow-sm transition hover:bg-slate-50">
                 <svg class="h-4 w-4 text-emerald-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M7.5 12L12 16.5m0 0L16.5 12M12 16.5V3"/></svg>
                 <span>Export Excel</span>
             </a>
-            <a href="{{ route('admin.pengguna.export.pdf', ['q' => request('q')]) }}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 shadow-sm transition hover:bg-slate-50">
+            <a href="{{ route('admin.pengguna.export.pdf', array_filter(['q' => $filters['q'] ?? request('q'), 'status' => ($filters['status'] ?? 'semua') !== 'semua' ? $filters['status'] : null, 'role' => ($filters['role'] ?? 'semua') !== 'semua' ? $filters['role'] : null], fn($v) => $v !== null && $v !== '')) }}" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 font-label text-[12px] text-slate-700 shadow-sm transition hover:bg-slate-50">
                 <svg class="h-4 w-4 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/></svg>
                 <span>Export PDF</span>
             </a>
@@ -59,27 +59,40 @@
         </article>
     </section>
 
-    <section class="rounded-lg border border-light-outline-variant bg-white shadow-sm shadow-slate-200/40">
+    <section class="rounded-lg border border-light-outline-variant bg-white shadow-sm shadow-slate-200/40" id="pengguna-section">
         <div class="border-b border-light-outline-variant px-4 py-3">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h3 class="font-headline text-[18px] font-semibold text-light-on-surface">Akun Pengguna</h3>
                     <p class="mt-0.5 font-body text-[12px] text-light-outline">Cari akun berdasarkan nama, email, atau username, lalu kelola akses dari satu tempat.</p>
                 </div>
-                <div class="rounded-lg bg-slate-50 px-3 py-2 font-label text-[11px] text-light-outline ring-1 ring-slate-200">{{ $users->count() }} ditampilkan</div>
+                <div class="rounded-lg bg-slate-50 px-3 py-2 font-label text-[11px] text-light-outline ring-1 ring-slate-200" id="pengguna-total-badge">{{ number_format($users->total()) }} data</div>
             </div>
 
-            <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <form method="GET" action="{{ route('admin.pengguna.index') }}" class="w-full sm:max-w-md">
-                    <div class="relative">
-                        <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
-                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                        </span>
-                        <input type="text" name="q" value="{{ request('q') }}" data-live-search="1" placeholder="Cari nama, email, atau username..." autocomplete="off" class="h-10 w-full rounded-lg border border-slate-300 bg-white py-0 pl-9 pr-3 font-body text-[12px] leading-normal text-slate-700 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+            <div class="mt-4 grid grid-cols-1 gap-3 xl:grid-cols-12 xl:items-end">
+                <form id="pengguna-filter-form" method="GET" action="{{ route('admin.pengguna.index') }}" class="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:col-span-8 xl:grid-cols-12">
+                    <input type="hidden" name="per_page" id="pengguna-filter-per-page" value="{{ $filters['per_page'] ?? $perPage }}">
+                    <div class="sm:col-span-2 xl:col-span-6">
+                        <div class="relative">
+                            <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                            </span>
+                            <input type="text" name="q" id="pengguna-filter-q" value="{{ $filters['q'] ?? request('q') }}" data-pengguna-search="1" placeholder="Cari nama, email, atau username..." autocomplete="off" class="h-10 w-full rounded-lg border border-slate-300 bg-white py-0 pl-9 pr-3 font-body text-[12px] leading-normal text-slate-700 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                        </div>
+                    </div>
+                    <div class="xl:col-span-3">
+                        <select name="status" id="pengguna-filter-status" data-pengguna-filter="1" class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-0 font-body text-[12px] leading-normal text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                            <option value="semua" @selected(($filters['status'] ?? 'semua') === 'semua')>Semua Status</option>
+                            <option value="aktif" @selected(($filters['status'] ?? '') === 'aktif')>Aktif</option>
+                            <option value="nonaktif" @selected(($filters['status'] ?? '') === 'nonaktif')>Nonaktif</option>
+                        </select>
+                    </div>
+                    <div class="xl:col-span-3">
+                        <a href="{{ route('admin.pengguna.index') }}" data-pengguna-reset="1" class="inline-flex h-10 w-full items-center justify-center rounded-lg border border-slate-300 bg-white px-3 font-label text-[12px] leading-none text-slate-700 shadow-sm transition hover:bg-slate-50">Reset Filter</a>
                     </div>
                 </form>
 
-                <div class="flex flex-wrap items-center gap-3">
+                <div class="flex flex-wrap items-center gap-3 xl:col-span-4 xl:justify-end">
                     <p class="font-body text-[12px] text-light-outline"><span id="pengguna-selected-count">0</span> data dipilih</p>
                     <form id="form-bulk-delete-pengguna" method="POST" action="{{ route('admin.pengguna.bulk-destroy') }}" onsubmit="return confirmBulkDeletePengguna(event)">
                         @csrf
@@ -94,6 +107,7 @@
             </div>
         </div>
 
+        <div id="pengguna-list">
         <div class="overflow-x-auto">
             <table class="w-full min-w-[1040px] border-collapse text-left">
                 <thead>
@@ -199,6 +213,8 @@
                 </tbody>
             </table>
         </div>
+        @include('pages.admin.partials.pagination', ['paginator' => $users, 'perPage' => $perPage, 'perPageOptions' => $perPageOptions])
+        </div>
     </section>
 </main>
 
@@ -295,7 +311,6 @@
 </div>
 <script>
 (function(){
-  var selectAll=document.getElementById('select-all-pengguna');
   var btn=document.getElementById('btn-bulk-delete-pengguna');
   var countEl=document.getElementById('pengguna-selected-count');
   var idsWrap=document.getElementById('pengguna-bulk-ids');
@@ -303,6 +318,7 @@
   function checked(){ return rows().filter(function(c){ return c.checked; }); }
   function sync(){
     var c=checked();
+    var selectAll=document.getElementById('select-all-pengguna');
     if(countEl) countEl.textContent=c.length;
     if(btn) btn.disabled=c.length===0;
     if(selectAll){
@@ -311,8 +327,15 @@
       selectAll.indeterminate = c.length>0 && c.length<r.length;
     }
   }
-  if(selectAll){ selectAll.addEventListener('change', function(){ rows().forEach(function(c){ c.checked=selectAll.checked; }); sync(); }); }
-  document.addEventListener('change', function(e){ if(e.target && e.target.classList && e.target.classList.contains('row-check-pengguna')) sync(); });
+  document.addEventListener('change', function(e){
+    if(!e.target) return;
+    if(e.target.id === 'select-all-pengguna'){
+      rows().forEach(function(c){ c.checked=e.target.checked; });
+      sync();
+      return;
+    }
+    if(e.target.classList && e.target.classList.contains('row-check-pengguna')) sync();
+  });
   window.confirmBulkDeletePengguna=function(e){
     var c=checked();
     if(c.length===0){ e.preventDefault(); return false; }
@@ -320,6 +343,7 @@
     if(idsWrap){ idsWrap.innerHTML=''; c.forEach(function(cb){ var i=document.createElement('input'); i.type='hidden'; i.name='ids[]'; i.value=cb.value; idsWrap.appendChild(i); }); }
     return true;
   };
+  window.syncPenggunaBulkSelection = sync;
   sync();
 })();
 </script>
@@ -407,5 +431,110 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('form-user-errors').classList.remove('hidden');
     @endif
 });
+
+// Real-time search/filter/pagination (AJAX, tanpa reload halaman)
+(function () {
+    var isLoading = false;
+    var searchTimer = null;
+
+    function qs(id) { return document.getElementById(id); }
+    function buildUrl(pageUrl) {
+        var url = pageUrl ? new URL(pageUrl, window.location.origin) : new URL("{{ route('admin.pengguna.index') }}", window.location.origin);
+        var q = (qs('pengguna-filter-q') ? qs('pengguna-filter-q').value : '').trim();
+        var status = qs('pengguna-filter-status') ? qs('pengguna-filter-status').value : 'semua';
+        var perPage = qs('pengguna-filter-per-page') ? qs('pengguna-filter-per-page').value : '{{ $perPage ?? 10 }}';
+        var perPageInList = document.querySelector('#pengguna-list select[name="per_page"]');
+        if (perPageInList && perPageInList.value) perPage = perPageInList.value;
+        if (q) url.searchParams.set('q', q); else url.searchParams.delete('q');
+        if (status && status !== 'semua') url.searchParams.set('status', status); else url.searchParams.delete('status');
+        url.searchParams.set('per_page', perPage || '10');
+        if (!pageUrl) url.searchParams.delete('page');
+        return url.toString();
+    }
+
+    async function loadList(url, pushState) {
+        if (isLoading) return;
+        var list = qs('pengguna-list');
+        if (!list) return;
+        isLoading = true;
+        try {
+            var res = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'text/html' }, cache: 'no-store' });
+            if (!res.ok) throw new Error('Gagal memuat data pengguna.');
+            var html = await res.text();
+            var doc = new DOMParser().parseFromString(html, 'text/html');
+            var fresh = doc.getElementById('pengguna-list');
+            if (!fresh) throw new Error('Daftar pengguna tidak ditemukan.');
+            list.replaceWith(fresh);
+            var freshBadge = doc.getElementById('pengguna-total-badge');
+            var badge = qs('pengguna-total-badge');
+            if (freshBadge && badge) badge.textContent = freshBadge.textContent;
+            if (pushState !== false) window.history.replaceState({}, '', url);
+            if (window.syncPenggunaBulkSelection) window.syncPenggunaBulkSelection();
+        } catch (e) {
+            console.error(e);
+        } finally {
+            isLoading = false;
+        }
+    }
+
+    function submitFilters() {
+        var hidden = qs('pengguna-filter-per-page');
+        var perPageInList = document.querySelector('#pengguna-list select[name="per_page"]');
+        if (hidden && perPageInList) hidden.value = perPageInList.value;
+        loadList(buildUrl(), true);
+    }
+
+    var form = qs('pengguna-filter-form');
+    if (form) form.addEventListener('submit', function (e) { e.preventDefault(); submitFilters(); });
+
+    document.addEventListener('input', function (e) {
+        if (!e.target || !e.target.matches('[data-pengguna-search]')) return;
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(submitFilters, 300);
+    });
+
+    document.addEventListener('change', function (e) {
+        var el = e.target;
+        if (!el) return;
+        if (el.matches('[data-pengguna-filter]')) { submitFilters(); return; }
+        if (el.matches('#pengguna-list select[name="per_page"]')) {
+            var hidden = qs('pengguna-filter-per-page');
+            if (hidden) hidden.value = el.value;
+            submitFilters();
+        }
+    });
+
+    document.addEventListener('click', function (e) {
+        var reset = e.target.closest('[data-pengguna-reset]');
+        if (reset) {
+            e.preventDefault();
+            if (qs('pengguna-filter-q')) qs('pengguna-filter-q').value = '';
+            if (qs('pengguna-filter-status')) qs('pengguna-filter-status').value = 'semua';
+            if (qs('pengguna-filter-per-page')) qs('pengguna-filter-per-page').value = '{{ $perPage ?? 10 }}';
+            loadList(reset.getAttribute('href'), true);
+            return;
+        }
+        var pageLink = e.target.closest('#pengguna-list a[href]');
+        if (pageLink) {
+            var href = pageLink.getAttribute('href') || '';
+            if (href.indexOf('page=') !== -1 || href.indexOf('per_page=') !== -1) {
+                e.preventDefault();
+                loadList(href, true);
+            }
+        }
+    });
+
+    // Intercept per-page form submit from shared pagination partial (onchange=this.form.submit())
+    document.addEventListener('submit', function (e) {
+        var f = e.target;
+        if (f && f.closest && f.closest('#pengguna-list') && f.querySelector('select[name="per_page"]')) {
+            e.preventDefault();
+            var sel = f.querySelector('select[name="per_page"]');
+            var hidden = qs('pengguna-filter-per-page');
+            if (hidden && sel) hidden.value = sel.value;
+            submitFilters();
+        }
+    }, true);
+})();
 </script>
 @endpush

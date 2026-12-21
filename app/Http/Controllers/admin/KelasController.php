@@ -313,5 +313,3 @@ class KelasController extends Controller
     }
 
 }
-
-

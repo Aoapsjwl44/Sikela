@@ -1,12 +1,12 @@
 @extends('layouts.admin.admin')
 
-@section('title', 'Laporan Keuangan - SIKELA')
-@section('page_title', 'Laporan Keuangan')
-@section('page_subtitle', 'Rekap transaksi pembayaran SPP.')
+@section('title', 'Laporan Pemasukan - SIKELA')
+@section('page_title', 'Laporan Pemasukan')
+@section('page_subtitle', 'Rekap pemasukan dari data kas bendahara.')
 
 @section('content')
 <div class="space-y-4 pb-4">
-  <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+  <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
     <div class="flex min-w-0 flex-1 items-start gap-4">
       <div class="mt-1 hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100 sm:flex">
         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15a2.25 2.25 0 012.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z"/></svg>
@@ -14,10 +14,10 @@
       <div>
         <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 font-label text-[11px] text-light-outline">
           <a href="{{ route('admin.dashboard') }}" class="hover:text-light-primary">Dashboard</a>
-          <span>/</span><span>Laporan</span><span>/</span><span class="text-light-primary">Laporan Keuangan</span>
+          <span>/</span><span>Laporan</span><span>/</span><span class="text-light-primary">Laporan Pemasukan</span>
         </nav>
-        <h2 class="mt-1 font-headline text-[20px] font-semibold leading-7 tracking-tight text-light-on-surface">Laporan Keuangan</h2>
-        <p class="mt-1 max-w-[28rem] truncate font-body text-[12px] text-light-outline">Rekap transaksi pembayaran SPP.</p>
+        <h2 class="mt-1 font-headline text-[20px] font-semibold leading-7 tracking-tight text-light-on-surface">Laporan Pemasukan</h2>
+        <p class="mt-1 font-body text-[12px] text-light-outline">Rekap pemasukan yang diambil langsung dari data kas bendahara.</p>
       </div>
     </div>
     <div class="flex flex-wrap items-center gap-2 lg:flex-nowrap lg:shrink-0">
@@ -25,7 +25,6 @@
         $taQuery = array_filter([
           'q' => $normalized['q'] ?? request('q'),
           'tahun_ajaran_id' => $normalized['tahun_ajaran_id'] ?? request('tahun_ajaran_id'),
-          'metode_pembayaran' => $normalized['metode_pembayaran'] ?? request('metode_pembayaran'),
           'periode' => $normalized['periode'] ?? request('periode'),
         ], fn($v)=>$v!==null && $v!=='');
       @endphp
@@ -45,92 +44,82 @@
   </div>
 
   <section class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-    <article class="rounded-lg border border-emerald-200/70 bg-emerald-50/40 p-4 shadow-sm shadow-emerald-100/40"><p class="font-label text-[12px] text-emerald-800/80">Total Nominal</p><p class="mt-2 font-headline text-[22px] font-semibold leading-7 tracking-tight text-emerald-950 tabular-nums">Rp {{ number_format($summary['total'], 0, ',', '.') }}</p><p class="mt-1.5 font-body text-[12px] text-emerald-800/70">Periode {{ $summary['start'] ? $summary['start']->format('d M Y') . ' - ' . $summary['end']->format('d M Y') : 'Semua tanggal' }}</p></article>
-    <article class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm shadow-slate-200/40"><p class="font-label text-[12px] text-light-outline">Nominal Lunas</p><p class="mt-2 font-headline text-[22px] font-semibold leading-7 tracking-tight text-light-on-surface tabular-nums">Rp {{ number_format($summary['lunas'], 0, ',', '.') }}</p><p class="mt-1.5 font-body text-[12px] text-light-outline">Pembayaran berstatus lunas.</p></article>
-    <article class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm shadow-slate-200/40"><p class="font-label text-[12px] text-light-outline">Menunggu Verifikasi</p><p class="mt-2 font-headline text-[22px] font-semibold leading-7 tracking-tight text-light-on-surface tabular-nums">Rp {{ number_format($summary['menunggu'], 0, ',', '.') }}</p><p class="mt-1.5 font-body text-[12px] text-light-outline">Nominal belum final.</p></article>
-    <article class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm shadow-slate-200/40"><p class="font-label text-[12px] text-light-outline">Jumlah Transaksi</p><p class="mt-2 font-headline text-[22px] font-semibold leading-7 tracking-tight text-light-on-surface tabular-nums">{{ number_format($summary['count']) }}</p><p class="mt-1.5 font-body text-[12px] text-light-outline">{{ number_format($summary['siswa_count']) }} siswa tercatat.</p></article>
+    <article class="rounded-lg border border-emerald-200/70 bg-emerald-50/40 p-4 shadow-sm shadow-emerald-100/40"><p class="font-label text-[12px] text-emerald-800/80">Total Pemasukan</p><p class="mt-2 font-headline text-[22px] font-semibold leading-7 tracking-tight text-emerald-950 tabular-nums">Rp {{ number_format($summary['total'], 0, ',', '.') }}</p><p class="mt-1.5 font-body text-[12px] text-emerald-800/70">Periode {{ $summary['start'] ? $summary['start']->format('d M Y') . ' - ' . $summary['end']->format('d M Y') : 'Semua tanggal' }}</p></article>
+    <article class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm shadow-slate-200/40"><p class="font-label text-[12px] text-light-outline">Jumlah Transaksi</p><p class="mt-2 font-headline text-[22px] font-semibold leading-7 tracking-tight text-light-on-surface tabular-nums">{{ number_format($summary['count']) }}</p><p class="mt-1.5 font-body text-[12px] text-light-outline">Data pemasukan pada filter aktif.</p></article>
+    <article class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm shadow-slate-200/40"><p class="font-label text-[12px] text-light-outline">Rata-rata Nominal</p><p class="mt-2 font-headline text-[22px] font-semibold leading-7 tracking-tight text-light-on-surface tabular-nums">Rp {{ number_format($summary['avg'], 0, ',', '.') }}</p><p class="mt-1.5 font-body text-[12px] text-light-outline">Rata-rata per transaksi pemasukan.</p></article>
+    <article class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm shadow-slate-200/40"><p class="font-label text-[12px] text-light-outline">Sumber Data</p><p class="mt-3 font-label text-[13px] font-semibold text-light-on-surface">Kas Bendahara</p><p class="mt-1.5 font-body text-[12px] text-light-outline">Diambil dari tabel kas (pemasukan).</p></article>
   </section>
 
-  <section class="rounded-lg border border-light-outline-variant bg-white shadow-sm shadow-slate-200/40">
+  <section class="rounded-lg border border-light-outline-variant bg-white shadow-sm shadow-slate-200/40" id="laporan-pemasukan-section">
     <div class="border-b border-light-outline-variant px-4 py-3">
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 class="font-headline text-[18px] font-semibold text-light-on-surface">Data Laporan Keuangan</h3>
-          <p class="mt-0.5 font-body text-[12px] text-light-outline">Cari transaksi berdasarkan nama siswa, NIS, kode transaksi, atau tahun ajaran.</p>
+          <h3 class="font-headline text-[18px] font-semibold text-light-on-surface">Data Laporan Pemasukan</h3>
+          <p class="mt-0.5 font-body text-[12px] text-light-outline">Cari berdasarkan kode transaksi atau keterangan.</p>
         </div>
       </div>
-      <form method="GET" action="{{ route('admin.laporan.keuangan') }}" class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+      <form method="GET" action="{{ route('admin.laporan.keuangan') }}" class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-12">
         <input type="hidden" name="per_page" value="{{ $perPage }}">
-        <div class="relative min-w-0 flex-1">
-          <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></span>
-          <input type="text" name="q" value="{{ $normalized['q'] }}" data-live-search="1" autocomplete="off" class="h-10 w-full rounded-lg border border-slate-300 bg-white py-0 pl-9 pr-3 font-body text-[12px] leading-normal text-slate-700 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15" placeholder="Cari nama, NIS, kode, atau tahun ajaran...">
+        <div class="xl:col-span-5">
+          <div class="relative">
+            <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></span>
+            <input type="text" name="q" value="{{ $normalized['q'] ?? '' }}" data-laporan-search="1" autocomplete="off" class="h-10 w-full rounded-lg border border-slate-300 bg-white py-0 pl-9 pr-3 font-body text-[12px] leading-normal text-slate-700 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15" placeholder="Cari kode transaksi atau keterangan...">
+          </div>
         </div>
-        <div class="sm:w-52">
-          <select name="tahun_ajaran_id" onchange="this.form.submit()" class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-0 font-body text-[12px] leading-normal text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+        <div class="xl:col-span-3">
+          <select name="tahun_ajaran_id" class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-0 font-body text-[12px] leading-normal text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
             <option value="" @selected(empty($normalized['tahun_ajaran_id']))>Semua Tahun Ajaran</option>
             @foreach($tahunAjarans as $ta)
               <option value="{{ $ta->id }}" @selected((string)($normalized['tahun_ajaran_id'] ?? '') === (string)$ta->id)>{{ $ta->tahun }}{{ $ta->is_active ? ' (Aktif)' : '' }}</option>
             @endforeach
           </select>
         </div>
-        <div class="sm:w-44">
-          <select name="periode" onchange="this.form.submit()" class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-0 font-body text-[12px] leading-normal text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+        <div class="xl:col-span-2">
+          <select name="periode" class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-0 font-body text-[12px] leading-normal text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
             <option value="semua" @selected(($normalized['periode'] ?? 'semua') === 'semua')>Semua Periode</option>
             <option value="hari_ini" @selected(($normalized['periode'] ?? '') === 'hari_ini')>Hari Ini</option>
             <option value="bulan_ini" @selected(($normalized['periode'] ?? '') === 'bulan_ini')>Bulan Ini</option>
             <option value="tahun_ini" @selected(($normalized['periode'] ?? '') === 'tahun_ini')>Tahun Ini</option>
           </select>
         </div>
-        <div class="sm:w-48">
-          <select name="metode_pembayaran" onchange="this.form.submit()" class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 py-0 font-body text-[12px] leading-normal text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
-            <option value="">Semua Metode</option>
-            @foreach(($metodeOptions ?? collect()) as $metode)
-              <option value="{{ $metode }}" @selected((string)($normalized['metode_pembayaran'] ?? '') === (string)$metode)>{{ ucfirst(str_replace('_', ' ', $metode)) }}</option>
-            @endforeach
-          </select>
+        <div class="xl:col-span-2">
+          <a href="{{ route('admin.laporan.keuangan') }}" class="inline-flex h-10 w-full items-center justify-center rounded-lg border border-slate-300 bg-white px-3 font-label text-[12px] text-slate-700 shadow-sm transition hover:bg-slate-50">Reset Filter</a>
         </div>
       </form>
     </div>
 
     <div class="overflow-x-auto">
-      <table class="w-full min-w-[1320px] border-collapse text-left">
-        <thead><tr class="border-b border-light-outline-variant bg-slate-50/80 font-label text-[11px] uppercase tracking-[0.06em] text-light-outline"><th class="px-3 py-2.5">Kode</th><th class="px-3 py-2.5">Siswa</th><th class="px-3 py-2.5">Tanggal</th><th class="px-3 py-2.5">Tahun Ajaran</th><th class="px-3 py-2.5 text-right">Nominal</th><th class="px-3 py-2.5">Metode</th><th class="px-3 py-2.5">Status</th><th class="px-3 py-2.5">Petugas</th><th class="px-3 py-2.5">Catatan</th></tr></thead>
+      <table class="w-full min-w-[860px] border-collapse text-left">
+        <thead>
+          <tr class="border-b border-light-outline-variant bg-slate-50/80 font-label text-[11px] uppercase tracking-[0.06em] text-light-outline">
+            <th class="px-4 py-3 w-14">No</th>
+            <th class="px-4 py-3">Kode Transaksi</th>
+            <th class="px-4 py-3">Tanggal</th>
+            <th class="px-4 py-3">Keterangan</th>
+            <th class="px-4 py-3 text-right">Nominal</th>
+          </tr>
+        </thead>
         <tbody class="divide-y divide-light-outline-variant font-body text-[12px]">
-          @forelse($rows as $t)
-            @php
-              $status = $t->status ?? 'lunas';
-              $statusClass = match($status) {
-                'lunas' => 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-                'menunggu_verifikasi' => 'bg-amber-50 text-amber-700 ring-amber-200',
-                'ditolak' => 'bg-rose-50 text-rose-700 ring-rose-200',
-                default => 'bg-slate-100 text-slate-600 ring-slate-200',
-              };
-              $statusLabel = match($status) {
-                'menunggu_verifikasi' => 'Menunggu Verifikasi',
-                'belum' => 'Belum Lunas',
-                default => ucfirst(str_replace('_', ' ', $status)),
-              };
-            @endphp
+          @forelse($rows as $row)
             <tr class="hover:bg-slate-50/70">
-              <td class="px-4 py-3 font-mono text-[12px] text-slate-700">{{ $t->kode_transaksi ?? '-' }}</td>
-              <td class="px-4 py-3"><p class="font-medium text-slate-900">{{ $t->siswa->nama_lengkap ?? '-' }}</p><p class="mt-0.5 text-xs text-slate-500">{{ $t->siswa->NIS ?? '-' }} · {{ $t->siswa->kelas->nama_kelas ?? '-' }}</p></td>
-              <td class="px-4 py-3 whitespace-nowrap text-slate-600">
-                <p class="font-medium text-slate-800">{{ optional($t->tanggal_bayar)->format('d M Y') ?? '-' }}</p>
-                <p class="mt-0.5 text-[11px] text-slate-500">{{ optional($t->tanggal_bayar)->format('H:i') ?? '-' }} WIB</p>
-              </td>
-              <td class="px-4 py-3 text-slate-700">{{ $t->tahunAjaran->tahun ?? '-' }}</td>
-              <td class="px-4 py-3 text-right font-mono text-[12px] tabular-nums text-slate-900">Rp {{ number_format((float)$t->nominal_bayar,0,',','.') }}</td>
-              <td class="px-4 py-3 text-slate-600">{{ $t->metode_pembayaran ? ucfirst(str_replace('_', ' ', $t->metode_pembayaran)) : '-' }}</td>
-              <td class="px-4 py-3"><span class="inline-flex rounded-full px-2.5 py-1 font-label text-[11px] ring-1 {{ $statusClass }}">{{ $statusLabel }}</span></td>
-              <td class="px-4 py-3 text-slate-600">{{ $t->petugas->name ?? '-' }}</td>
-              <td class="max-w-[220px] truncate px-4 py-3 text-slate-600" title="{{ $t->catatan ?? '' }}">{{ $t->catatan ?: '-' }}</td>
+              <td class="px-4 py-3 tabular-nums text-light-outline">{{ $rows->firstItem() + $loop->index }}</td>
+              <td class="px-4 py-3 whitespace-nowrap font-mono text-[12px] text-slate-700">{{ $row->kode_transaksi ?? '-' }}</td>
+              <td class="px-4 py-3 whitespace-nowrap text-light-outline">{{ $row->tanggal_transaksi ? \Carbon\Carbon::parse($row->tanggal_transaksi)->format('d M Y') : '-' }}</td>
+              <td class="px-4 py-3 text-light-on-surface">{{ $row->keterangan ?? '-' }}</td>
+              <td class="px-4 py-3 whitespace-nowrap text-right font-label text-[12px] font-semibold tabular-nums text-emerald-700">Rp {{ number_format((float) $row->nominal, 0, ',', '.') }}</td>
             </tr>
           @empty
-            <tr><td colspan="9" class="px-4 py-10 text-center"><p class="font-label text-[13px] text-slate-800">Tidak ada data</p><p class="mt-1 font-body text-[12px] text-slate-500">Ubah kata kunci pencarian atau filter laporan.</p></td></tr>
+            <tr>
+              <td colspan="5" class="px-4 py-10 text-center">
+                <p class="font-label text-[13px] text-light-on-surface">Belum ada data pemasukan</p>
+                <p class="mt-1 font-body text-[12px] text-light-outline">Data pemasukan dari kas bendahara akan tampil di sini.</p>
+              </td>
+            </tr>
           @endforelse
         </tbody>
       </table>
     </div>
+
     @include('pages.admin.partials.pagination', ['paginator' => $rows, 'perPage' => $perPage, 'perPageOptions' => $perPageOptions])
   </section>
 
@@ -196,5 +185,50 @@
   </section>
   @endif
 </div>
+<script>
+(function(){
+  var form=document.querySelector('#laporan-pemasukan-section form[method="GET"]');
+  var section=document.getElementById('laporan-pemasukan-section');
+  if(!form||!section) return;
+  var timer=null, loading=false;
+  function buildUrl(){
+    var url=new URL(form.action || window.location.href, window.location.origin);
+    var fd=new FormData(form);
+    url.search='';
+    fd.forEach(function(v,k){ if(v!==null && String(v).trim()!=='') url.searchParams.set(k,v); });
+    return url.toString();
+  }
+  async function load(url, push){
+    if(loading) return; loading=true;
+    try{
+      var res=await fetch(url,{headers:{'X-Requested-With':'XMLHttpRequest','Accept':'text/html'}});
+      var html=await res.text();
+      var doc=new DOMParser().parseFromString(html,'text/html');
+      var fresh=doc.getElementById('laporan-pemasukan-section');
+      if(fresh){ section.replaceWith(fresh); if(push!==false) history.replaceState({},'',url); boot(); return; }
+      if(push!==false) window.location.href=url;
+    }catch(e){ console.error(e); }
+    finally{ loading=false; }
+  }
+  function boot(){
+    form=document.querySelector('#laporan-pemasukan-section form[method="GET"]');
+    section=document.getElementById('laporan-pemasukan-section');
+    if(!form||!section) return;
+    form.addEventListener('submit', function(e){ e.preventDefault(); load(buildUrl(), true); });
+    var search=form.querySelector('[data-laporan-search]');
+    if(search){
+      search.addEventListener('input', function(){ clearTimeout(timer); timer=setTimeout(function(){ load(buildUrl(), true); }, 350); });
+      search.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); clearTimeout(timer); load(buildUrl(), true);} });
+    }
+    form.querySelectorAll('select').forEach(function(sel){ sel.addEventListener('change', function(){ load(buildUrl(), true); }); });
+    section.querySelectorAll('a[href]').forEach(function(a){
+      a.addEventListener('click', function(e){
+        var href=a.getAttribute('href')||'';
+        if(href.indexOf('page=')!==-1 || href.indexOf('per_page=')!==-1){ e.preventDefault(); load(href, true); }
+      });
+    });
+  }
+  boot();
+})();
+</script>
 @endsection
-

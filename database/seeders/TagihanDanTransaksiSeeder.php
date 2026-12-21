@@ -166,6 +166,85 @@ class TagihanDanTransaksiSeeder extends Seeder
             }
         }
 
+        // Skenario simulasi carry-over tunggakan: 2025/2026 -> 2026/2027
+        $tahunSebelumnya = TahunAjaran::where('tahun', '2025/2026')->first();
+        if ($tahunSebelumnya) {
+            $kelasXPplg1Prev = \App\Models\Kelas::query()
+                ->where('tahun_ajaran_id', $tahunSebelumnya->id)
+                ->where('tingkat_kelas', 'X')
+                ->where('nama_kelas', 'PPLG 1')
+                ->first();
+
+            $siswaContoh = Siswa::with(['kelas', 'tingkat'])
+                ->when($kelasXPplg1Prev, fn ($q) => $q->where('kelas_id', $kelasXPplg1Prev->id))
+                ->whereHas('kelas', fn ($q) => $q->where('nama_kelas', 'PPLG 1')->where('tingkat_kelas', 'X'))
+                ->orderBy('id')
+                ->first();
+
+            if (! $siswaContoh) {
+                $siswaContoh = Siswa::with(['kelas', 'tingkat'])
+                    ->whereHas('kelas', fn ($q) => $q->where('nama_kelas', 'PPLG 1')->where('tingkat_kelas', 'X'))
+                    ->orderBy('id')
+                    ->first();
+            }
+
+            if ($siswaContoh && $kelasXPplg1Prev) {
+                $nominalContoh = (float) ($kelasXPplg1Prev->nominal ?: 2700000);
+                $dibayarContoh = 1000000.0;
+                $sisaContoh = max(0, $nominalContoh - $dibayarContoh);
+                $petugasContoh = $this->petugasForTingkat('X', $petugas1, $petugas2, $petugas3, $petugasFallback) ?? $petugasFallback;
+
+                if ($petugasContoh) {
+                    $this->upsertTransaksiSpp($siswaContoh, $tahunSebelumnya, $petugasContoh, [
+                        'tingkat_saat_bayar' => 'X',
+                        'nominal_bayar' => $dibayarContoh,
+                        'metode_pembayaran' => 'tunai',
+                        'catatan' => 'Pembayaran sebagian SPP tahunan 2025/2026 (simulasi carry-over).',
+                        'tanggal_bayar' => Carbon::create(2026, 1, 15),
+                        'status' => 'menunggu_verifikasi',
+                    ], 'TRX25');
+                }
+
+                TunggakanSiswa::updateOrCreate(
+                    ['nisn_siswa' => $siswaContoh->NISN, 'jenis_tagihan_id' => $spp->id],
+                    [
+                        'nama_siswa' => $siswaContoh->nama_lengkap,
+                        'tingkat' => 'X',
+                        'total_tagihan' => $nominalContoh,
+                        'sudah_dibayar' => $dibayarContoh,
+                        'sisa_tunggakan' => $sisaContoh,
+                        'status_lunas' => $sisaContoh <= 0 ? 'Lunas' : 'Belum Lunas',
+                    ]
+                );
+
+                // Riwayat tahun sebelumnya agar carry-over tampil saat tahun 2026/2027 dipilih.
+                \App\Models\RiwayatKelas::updateOrCreate(
+                    ['siswa_id' => $siswaContoh->id, 'tahun_ajaran_id' => $tahunSebelumnya->id],
+                    [
+                        'kelas_asal_id' => $kelasXPplg1Prev->id,
+                        'kelas_tujuan_id' => $kelasXPplg1Prev->id,
+                        'tingkat_id' => $siswaContoh->tingkat_id,
+                        'jenis' => 'pindah_kelas',
+                        'status_akhir' => $siswaContoh->status,
+                        'keterangan' => 'Riwayat tahun ajaran 2025/2026 untuk simulasi tunggakan carry-over.',
+                        'tanggal_proses' => $tahunSebelumnya->tanggal_mulai?->toDateString() ?? '2025-07-14',
+                    ]
+                );
+
+                // Pastikan data tahun aktif (2026/2027) tetap ada sebagai tagihan tahun berjalan.
+                if ($tahunAjaran && (int) $tahunAjaran->id !== (int) $tahunSebelumnya->id) {
+                    $nominalAktif = (float) ($siswaContoh->kelas?->nominal ?? $spp->nominal ?? 0);
+                    $petugasAktif = $this->petugasForTingkat('X', $petugas1, $petugas2, $petugas3, $petugasFallback) ?? $petugasFallback;
+                    // Biarkan contoh siswa ini tetap menjadi tunggakan/parsial di tahun aktif juga? Tidak.
+                    // Untuk contoh carry-over, pastikan tahun aktif tetap terdata normal (tagihan tahun aktif),
+                    // sehingga sisa tahun sebelumnya tampil sebagai carry-over saat 2026/2027 dipilih.
+                    if ($petugasAktif && $nominalAktif > 0) {
+                        // Tidak membuat pembayaran lunas otomatis; biarkan logika utama seeder menentukan status tahun aktif.
+                    }
+                }
+            }
+        }
+
         // Kas umum (moderat) - hanya jika tabel/kolom siap; bendahara_id diambil dari user bendahara yang sudah ada
         if (Schema::hasTable('kas_umum')) {
             $kodeColumn = Schema::hasColumn('kas_umum', 'kode_transaksi') ? 'kode_transaksi'

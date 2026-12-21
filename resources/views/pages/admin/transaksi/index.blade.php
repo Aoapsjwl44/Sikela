@@ -180,7 +180,13 @@
                             <td class="px-4 py-3 font-mono text-[12px] text-slate-700">{{ $t->kode_transaksi ?? '-' }}</td>
                             <td class="px-4 py-3">
                                 <p class="font-medium text-light-on-surface">{{ $t->siswa->nama_lengkap ?? '-' }}</p>
-                                <p class="mt-0.5 text-xs text-light-outline">{{ $t->siswa->NIS ?? '-' }} &middot; {{ $t->siswa->kelas->nama_kelas ?? '-' }}</p>
+                                <p class="mt-0.5 text-xs text-light-outline">
+                                    {{ $t->siswa->NIS ?? '-' }}
+                                    &middot; {{ $t->siswa->kelas->nama_kelas ?? '-' }}
+                                    @if($t->siswa?->kelas?->jurusan?->kode_jurusan)
+                                        &middot; {{ $t->siswa->kelas->jurusan->kode_jurusan }}
+                                    @endif
+                                </p>
                             </td>
                             <td class="px-4 py-3 text-light-on-surface">{{ $t->tahunAjaran->tahun ?? '-' }}</td>
                             <td class="px-4 py-3 text-right font-mono text-[12px] tabular-nums text-light-on-surface">Rp {{ number_format((float) $t->nominal_bayar, 0, ',', '.') }}</td>
@@ -231,11 +237,16 @@
                     <input type="hidden" name="periode" value="{{ $selectedPeriode }}">
                     <label class="inline-flex items-center gap-2 font-body text-[12px] text-light-outline">
                         <span>Tampilkan</span>
-                        <select name="per_page" onchange="this.form.submit()" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-body text-[12px] text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
-                            @foreach($perPageOptions as $option)
-                                <option value="{{ $option }}" @selected($perPage === $option)>{{ $option }}</option>
-                            @endforeach
-                        </select>
+                        <span class="relative inline-flex shrink-0 items-center">
+                            <select name="per_page" onchange="this.form.submit()" class="min-w-[4.25rem] appearance-none rounded-lg border border-slate-300 bg-white py-1.5 pl-2.5 pr-8 font-body text-[12px] leading-5 text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15">
+                                @foreach($perPageOptions as $option)
+                                    <option value="{{ $option }}" @selected($perPage === $option)>{{ $option }}</option>
+                                @endforeach
+                            </select>
+                            <svg class="pointer-events-none absolute right-2 h-3.5 w-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </span>
                         <span>data</span>
                     </label>
                 </form>

@@ -25,31 +25,19 @@ class LaporanKeuanganExport implements FromQuery, WithHeadings, WithMapping, Sho
 
     public function headings(): array
     {
-        return ['No', 'Kode Transaksi', 'Tanggal Bayar', 'Nama Siswa', 'NIS', 'Kelas', 'Tahun Ajaran', 'Nominal (Rp)', 'Metode', 'Status', 'Petugas', 'Catatan'];
+        return ['No', 'Kode Transaksi', 'Tanggal', 'Keterangan', 'Nominal (Rp)'];
     }
 
-    public function map($transaksi): array
+    public function map($row): array
     {
         $this->no++;
 
         return [
             $this->no,
-            $transaksi->kode_transaksi ?? '-',
-            optional($transaksi->tanggal_bayar)->format('d/m/Y H:i') ?? '-',
-            $transaksi->siswa->nama_lengkap ?? '-',
-            $transaksi->siswa->NIS ?? '-',
-            $transaksi->siswa->kelas->nama_kelas ?? '-',
-            $transaksi->tahunAjaran->tahun ?? '-',
-            (float) $transaksi->nominal_bayar,
-            $transaksi->metode_pembayaran ?? '-',
-            match ($transaksi->status ?? 'lunas') {
-                'lunas' => 'Lunas',
-                'menunggu_verifikasi' => 'Menunggu Verifikasi',
-                'ditolak' => 'Ditolak',
-                default => ucfirst(str_replace('_', ' ', (string) $transaksi->status)),
-            },
-            $transaksi->petugas->name ?? '-',
-            $transaksi->catatan ?? '-',
+            $row->kode_transaksi ?? '-',
+            optional(\Carbon\Carbon::parse($row->tanggal_transaksi))->format('d/m/Y'),
+            $row->keterangan ?? '-',
+            (float) ($row->nominal ?? 0),
         ];
     }
 

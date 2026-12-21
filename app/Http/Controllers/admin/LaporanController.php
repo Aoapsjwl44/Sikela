@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\admin;
 
 use App\Exports\LaporanKeuanganExport;
-use App\Exports\TunggakanExport;
 use App\Http\Controllers\Controller;
 use App\Models\Kelas;
 use App\Models\KasUmum;
@@ -14,6 +13,12 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Schema;
 use Maatwebsite\Excel\Facades\Excel;
+use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithMapping;
+use Maatwebsite\Excel\Concerns\WithStyles;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class LaporanController extends Controller
 {
@@ -21,28 +26,20 @@ class LaporanController extends Controller
 
     public function keuangan(Request $request)
     {
-        $filters = $request->only(['q', 'tahun_ajaran_id', 'metode_pembayaran', 'periode']);
+        $filters = $request->only(['q', 'tahun_ajaran_id', 'periode']);
         $isPrint = $request->boolean('print');
 
-        // Normalisasi dipakai untuk menampilkan filter aktif di halaman laporan.
-        $normalized = $this->service->keuanganFilters($filters);
-        $summary = $this->service->keuanganSummary($filters);
+        $normalized = $this->service->pemasukanFilters($filters);
+        $summary = $this->service->pemasukanSummary($filters);
         $perPageOptions = [10, 15, 20, 25];
         $perPage = (int) $request->query('per_page', 20);
         if (! in_array($perPage, $perPageOptions, true)) {
             $perPage = 20;
         }
-        $rows = $this->service->keuanganQuery($filters)->paginate($perPage)->withQueryString();
-        $allRows = $isPrint ? $this->service->keuanganQuery($filters)->get() : collect();
+        $rows = $this->service->pemasukanQuery($filters)->paginate($perPage)->withQueryString();
+        $allRows = $isPrint ? $this->service->pemasukanQuery($filters)->get() : collect();
         $tahunAjarans = TahunAjaran::orderByDesc('is_active')->orderByDesc('tahun')->get();
         $activeTahunAjaran = $tahunAjarans->firstWhere('is_active', true);
-        $metodeOptions = \App\Models\TransaksiSpp::query()
-            ->select('metode_pembayaran')
-            ->whereNotNull('metode_pembayaran')
-            ->where('metode_pembayaran', '<>', '')
-            ->distinct()
-            ->orderBy('metode_pembayaran')
-            ->pluck('metode_pembayaran');
 
         $kasUmumQuery = KasUmum::query()->with('bendahara');
         if (! empty($normalized['start']) && ! empty($normalized['end'])) {
@@ -86,79 +83,42 @@ class LaporanController extends Controller
 
     public function tunggakan(Request $request)
     {
-        $filters = $request->only(['q', 'tahun_ajaran_id', 'kelas_id', 'status']);
-        $data = $this->service->tunggakanData($filters);
-        $filters = $data['filters'] ?? $filters;
+        $filters = $request->only(['q', 'tahun_ajaran_id', 'periode']);
         $isPrint = $request->boolean('print');
 
+        $normalized = $this->service->pengeluaranFilters($filters);
+        $summary = $this->service->pengeluaranSummary($filters);
+        $perPageOptions = [10, 15, 20, 25];
+        $perPage = (int) $request->query('per_page', 20);
+        if (! in_array($perPage, $perPageOptions, true)) {
+            $perPage = 20;
+        }
+        $rows = $this->service->pengeluaranQuery($filters)->paginate($perPage)->withQueryString();
+        $allRows = $isPrint ? $this->service->pengeluaranQuery($filters)->get() : collect();
         $tahunAjarans = TahunAjaran::orderByDesc('is_active')->orderByDesc('tahun')->get();
         $activeTahunAjaran = $tahunAjarans->firstWhere('is_active', true);
-        $selectedTahunAjaranId = $filters['tahun_ajaran_id'] ?? $activeTahunAjaran?->id;
-        $kelasList = Kelas::when($selectedTahunAjaranId, fn ($q) => $q->where('tahun_ajaran_id', $selectedTahunAjaranId))
-            ->orderBy('tingkat_kelas')->orderBy('nama_kelas')->get();
 
-        $rows = collect($data['rows']);
-        $summary = [
-            'total_nominal' => $data['total_nominal'],
-            'jumlah_tunggakan' => $data['jumlah_tunggakan'],
-            'jumlah_siswa_menunggak' => $data['jumlah_siswa_menunggak'],
-        ];
+        $view = $isPrint
+            ? 'pages.admin.laporan.tunggakan.print'
+            : 'pages.admin.laporan.tunggakan.index';
 
-        if ($isPrint) {
-            return view(
-                'pages.admin.laporan.tunggakan.print',
-                compact('rows', 'summary', 'tahunAjarans', 'kelasList', 'filters', 'activeTahunAjaran')
-            );
-        }
-
-        // Data tunggakan berupa array hasil komputasi, sehingga pagination dibuat manual.
-        $perPageOptions = [10, 15, 25];
-        $perPage = (int) $request->query('per_page', 25);
-        if (! in_array($perPage, $perPageOptions, true)) {
-            $perPage = 25;
-        }
-        $total = $rows->count();
-        $lastPage = max(1, (int) ceil($total / $perPage));
-        $page = min(max(1, (int) $request->query('page', 1)), $lastPage);
-        $items = $rows->slice(($page - 1) * $perPage, $perPage)->values();
-        $pagination = new LengthAwarePaginator($items, $total, $perPage, $page, [
-            'path' => $request->url(),
-            'query' => $request->query(),
-        ]);
-
-        return view(
-            'pages.admin.laporan.tunggakan.index',
-            compact(
-                'items',
-                'summary',
-                'tahunAjarans',
-                'kelasList',
-                'filters',
-                'page',
-                'lastPage',
-                'total',
-                'perPage',
-                'perPageOptions',
-                'pagination',
-                'activeTahunAjaran'
-            )
-        );
+        return view($view, compact('rows', 'allRows', 'summary', 'normalized', 'tahunAjarans', 'activeTahunAjaran', 'perPage', 'perPageOptions'));
     }
 
     public function exportKeuanganExcel(Request $request)
     {
-        $filters = $request->only(['q', 'tahun_ajaran_id', 'metode_pembayaran', 'periode']);
-        $filename = 'laporan-keuangan-' . now()->format('Ymd-His') . '.xlsx';
+        $filters = $request->only(['q', 'tahun_ajaran_id', 'periode']);
+        $filename = 'laporan-pemasukan-' . now()->format('Ymd-His') . '.xlsx';
 
-        return Excel::download(new LaporanKeuanganExport($this->service->keuanganQuery($filters)), $filename);
+        return Excel::download(new LaporanKeuanganExport($this->service->pemasukanQuery($filters)), $filename);
     }
 
     public function exportKeuanganPdf(Request $request)
     {
-        $filters = $request->only(['q', 'tahun_ajaran_id', 'metode_pembayaran', 'periode']);
-        $normalized = $this->service->keuanganFilters($filters);
-        $summary = $this->service->keuanganSummary($filters);
-        $rows = $this->service->keuanganQuery($filters)->get();
+        $filters = $request->only(['q', 'tahun_ajaran_id', 'periode']);
+        $normalized = $this->service->pemasukanFilters($filters);
+        $summary = $this->service->pemasukanSummary($filters);
+        $rows = $this->service->pemasukanQuery($filters)->get();
 
         $pdf = Pdf::loadView('pages.admin.laporan.keuangan.export-pdf', [
             'rows' => $rows,
@@ -167,33 +127,49 @@ class LaporanController extends Controller
             'generatedAt' => now(),
         ])->setPaper('a4', 'landscape');
 
-        return $pdf->download('laporan-keuangan-' . now()->format('Ymd-His') . '.pdf');
+        return $pdf->download('laporan-pemasukan-' . now()->format('Ymd-His') . '.pdf');
     }
 
     public function exportTunggakanExcel(Request $request)
     {
-        $data = $this->service->tunggakanData($request->only(['q', 'tahun_ajaran_id', 'kelas_id', 'status']));
+        $filters = $request->only(['q', 'tahun_ajaran_id', 'periode']);
+        $rows = $this->service->pengeluaranQuery($filters)->get();
 
-        return Excel::download(new TunggakanExport(collect($data['rows'])), 'laporan-tunggakan-' . now()->format('Ymd-His') . '.xlsx');
+        $export = new class($rows) implements FromCollection, WithHeadings, WithMapping, ShouldAutoSize, WithStyles {
+            private int $no = 0;
+            public function __construct(private $rows) {}
+            public function collection() { return $this->rows; }
+            public function headings(): array { return ['No', 'Kode Transaksi', 'Tanggal', 'Keterangan', 'Nominal (Rp)']; }
+            public function map($row): array {
+                $this->no++;
+                return [
+                    $this->no,
+                    $row->kode_transaksi ?? '-',
+                    optional(\Carbon\Carbon::parse($row->tanggal_transaksi))->format('d/m/Y'),
+                    $row->keterangan ?? '-',
+                    (float) $row->nominal,
+                ];
+            }
+            public function styles(Worksheet $sheet): array { return [1 => ['font' => ['bold' => true]]]; }
+        };
+
+        return Excel::download($export, 'laporan-pengeluaran-' . now()->format('Ymd-His') . '.xlsx');
     }
 
     public function exportTunggakanPdf(Request $request)
     {
-        $filters = $request->only(['q', 'tahun_ajaran_id', 'kelas_id', 'status']);
-        $data = $this->service->tunggakanData($filters);
-        $filters = $data['filters'] ?? $filters;
+        $filters = $request->only(['q', 'tahun_ajaran_id', 'periode']);
+        $normalized = $this->service->pengeluaranFilters($filters);
+        $summary = $this->service->pengeluaranSummary($filters);
+        $rows = $this->service->pengeluaranQuery($filters)->get();
 
         $pdf = Pdf::loadView('pages.admin.laporan.tunggakan.export-pdf', [
-            'rows' => $data['rows'],
-            'summary' => [
-                'total_nominal' => $data['total_nominal'],
-                'jumlah_tunggakan' => $data['jumlah_tunggakan'],
-                'jumlah_siswa_menunggak' => $data['jumlah_siswa_menunggak'],
-            ],
-            'filters' => $filters,
+            'rows' => $rows,
+            'summary' => $summary,
+            'normalized' => $normalized,
             'generatedAt' => now(),
         ])->setPaper('a4', 'landscape');
 
-        return $pdf->download('laporan-tunggakan-' . now()->format('Ymd-His') . '.pdf');
+        return $pdf->download('laporan-pengeluaran-' . now()->format('Ymd-His') . '.pdf');
     }
 }

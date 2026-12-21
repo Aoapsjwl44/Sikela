@@ -41,12 +41,25 @@ class PenggunaController extends Controller
             });
         }
 
+        $status = (string) $request->query('status', 'semua');
+        if (in_array($status, ['aktif', 'nonaktif'], true)) {
+            $query->where('status', $status);
+        }
+
+        $role = (string) $request->query('role', 'semua');
+        if (in_array($role, array_keys($this->roleOptions()), true)) {
+            $query->where('role', $role);
+        }
+
         return $query;
     }
 
     public function index(Request $request)
     {
-        $users = $this->filteredQuery($request)->get();
+        $perPage = (int) $request->query('per_page', 10);
+        $perPage = in_array($perPage, [10, 15, 25, 50], true) ? $perPage : 10;
+
+        $users = $this->filteredQuery($request)->paginate($perPage)->withQueryString();
         $roleOptions = $this->roleOptions();
 
         $stats = [
@@ -56,7 +69,16 @@ class PenggunaController extends Controller
             'admin' => User::where('role', 'admin')->count(),
         ];
 
-        return view('pages.admin.pengguna.index', compact('users', 'roleOptions', 'stats'));
+        $filters = [
+            'q' => trim((string) $request->query('q', '')),
+            'status' => in_array((string) $request->query('status', 'semua'), ['aktif', 'nonaktif'], true) ? (string) $request->query('status') : 'semua',
+            'role' => in_array((string) $request->query('role', 'semua'), array_keys($roleOptions), true) ? (string) $request->query('role') : 'semua',
+            'per_page' => $perPage,
+        ];
+
+        $perPageOptions = [10, 15, 25, 50];
+
+        return view('pages.admin.pengguna.index', compact('users', 'roleOptions', 'stats', 'filters', 'perPage', 'perPageOptions'));
     }
 
     public function exportExcel(Request $request)

@@ -44,7 +44,7 @@ class MonitoringKeuanganService
     public function transaksiQuery(array $filters): Builder
     {
         $f = $this->normalizeFilters($filters);
-        $q = TransaksiSpp::query()->with(['siswa.kelas', 'petugas', 'tahunAjaran']);
+        $q = TransaksiSpp::query()->with(['siswa.kelas.jurusan', 'petugas', 'tahunAjaran']);
 
         if (! empty($f['start']) && ! empty($f['end'])) {
             $q->whereBetween('tanggal_bayar', [$f['start'], $f['end']]);
@@ -216,6 +216,7 @@ class MonitoringKeuanganService
 
     /**
      * Tunggakan SPP per tahun ajaran (bukan per bulan).
+     * Mendukung sisa pembayaran parsial dan sisa tunggakan carry-over dari tahun ajaran sebelumnya.
      */
     public function tunggakanData(array $filters): array
     {
@@ -224,7 +225,21 @@ class MonitoringKeuanganService
         $kelasId = $filters['kelas_id'] ?? '';
         $statusFilter = trim((string) ($filters['status'] ?? 'belum_lunas'));
 
-        $siswaQuery = Siswa::query()->with(['kelas', 'tingkat', 'tahunAjaran'])->where('status', 'Aktif');
+        $selectedTahunAjaran = ! empty($tahunAjaranId)
+            ? \App\Models\TahunAjaran::find($tahunAjaranId)
+            : null;
+
+        $previousTahunAjaran = null;
+        if ($selectedTahunAjaran) {
+            $previousTahunAjaran = \App\Models\TahunAjaran::query()
+                ->when($selectedTahunAjaran->tanggal_mulai, fn ($q2) => $q2->whereDate('tanggal_mulai', '<', $selectedTahunAjaran->tanggal_mulai))
+                ->when(! $selectedTahunAjaran->tanggal_mulai, fn ($q2) => $q2->where('id', '<', $selectedTahunAjaran->id))
+                ->orderByDesc('tanggal_mulai')
+                ->orderByDesc('id')
+                ->first();
+        }
+
+        $siswaQuery = Siswa::query()->with(['kelas.tahunAjaran', 'tingkat', 'tahunAjaran'])->where('status', 'Aktif');
 
         if ($q !== '') {
             $siswaQuery->where(function ($sub) use ($q) {
@@ -239,22 +254,41 @@ class MonitoringKeuanganService
         }
 
         if (! empty($tahunAjaranId)) {
-            $siswaQuery->where('tahun_ajaran_id', $tahunAjaranId);
+            $siswaQuery->where(function ($sq) use ($tahunAjaranId) {
+                $sq->where('tahun_ajaran_id', $tahunAjaranId)
+                    ->orWhereHas('riwayatKelas', fn ($r) => $r->where('tahun_ajaran_id', $tahunAjaranId));
+            });
         }
 
         $siswas = $siswaQuery->orderBy('nama_lengkap')->get();
+        $kelasBySiswaTa = collect();
+        if (! empty($tahunAjaranId) && $siswas->isNotEmpty()) {
+            $kelasBySiswaTa = \App\Models\RiwayatKelas::query()
+                ->with(['kelasTujuan.tahunAjaran', 'kelasAsal.tahunAjaran'])
+                ->whereIn('siswa_id', $siswas->pluck('id'))
+                ->where('tahun_ajaran_id', $tahunAjaranId)
+                ->orderByDesc('tanggal_proses')
+                ->orderByDesc('id')
+                ->get()
+                ->keyBy('siswa_id');
+        }
 
         $rows = [];
         foreach ($siswas as $siswa) {
-            $nominalSpp = (float) ($siswa->kelas?->nominal ?? 0);
+            $riwayat = $kelasBySiswaTa->get($siswa->id);
+            $kelasForYear = $riwayat?->kelasTujuan ?? $riwayat?->kelasAsal ?? $siswa->kelas;
+            $nominalSpp = (float) ($kelasForYear?->nominal ?? $siswa->kelas?->nominal ?? 0);
 
             $paidQuery = TransaksiSpp::where('siswa_id', $siswa->id)
                 ->whereIn('status', ['lunas', 'menunggu_verifikasi']);
             if (! empty($tahunAjaranId)) {
                 $paidQuery->where('tahun_ajaran_id', $tahunAjaranId);
             }
-            $isLunas = $paidQuery->exists();
+            $totalDibayar = (float) $paidQuery->sum('nominal_bayar');
+            $sisa = max(0, $nominalSpp - $totalDibayar);
+            $isLunas = $nominalSpp > 0 ? $sisa <= 0 : $totalDibayar > 0;
 
+            $status = $isLunas ? 'Lunas' : 'Belum lunas';
             if ($statusFilter === 'belum_lunas' && $isLunas) {
                 continue;
             }
@@ -270,22 +304,95 @@ class MonitoringKeuanganService
                 'nisn' => $siswa->NISN ?? '-',
                 'periode' => 'Tahunan',
                 'tahun_ajaran_id' => $tahunAjaranId,
-                'tahun_ajaran' => $siswa->tahunAjaran?->tahun ?? ($siswa->kelas?->tahunAjaran?->tahun ?? '-'),
-                'nominal' => $isLunas ? 0 : $nominalSpp,
+                'tahun_ajaran' => $selectedTahunAjaran?->tahun ?? ($siswa->tahunAjaran?->tahun ?? ($kelasForYear?->tahunAjaran?->tahun ?? '-')),
+                'nominal' => $isLunas ? 0 : $sisa,
                 'nominal_per_tahun' => $nominalSpp,
-                'kelas' => $siswa->kelas?->nama_kelas ?? '-',
-                'tingkat' => $siswa->tingkat?->nama_tingkat ?? ($siswa->kelas?->tingkat_kelas ?? '-'),
-                'status' => $isLunas ? 'Lunas' : 'Belum lunas',
+                'sudah_dibayar' => $totalDibayar,
+                'sisa_tunggakan' => $sisa,
+                'kelas' => $kelasForYear?->nama_kelas ?? ($siswa->kelas?->nama_kelas ?? '-'),
+                'tingkat' => $siswa->tingkat?->nama_tingkat ?? ($kelasForYear?->tingkat_kelas ?? ($siswa->kelas?->tingkat_kelas ?? '-')),
+                'status' => $status,
             ];
         }
 
+        // Carry-over: sisa tunggakan tahun ajaran sebelumnya yang belum lunas, ditampilkan saat tahun ajaran berikutnya dipilih.
+        if ($previousTahunAjaran && ! empty($tahunAjaranId)) {
+            $carrySiswaQuery = Siswa::query()->with(['kelas.tahunAjaran', 'tingkat', 'tahunAjaran'])->where('status', 'Aktif');
+            if ($q !== '') {
+                $carrySiswaQuery->where(function ($sub) use ($q) {
+                    $sub->where('nama_lengkap', 'like', "%{$q}%")
+                        ->orWhere('NIS', 'like', "%{$q}%")
+                        ->orWhere('NISN', 'like', "%{$q}%");
+                });
+            }
+            // Carry-over tetap ditampilkan untuk siswa yang terkait dengan tahun sebelumnya,
+            // namun bila filter kelas dipilih, batasi ke kelas tersebut.
+            if (! empty($kelasId)) {
+                $carrySiswaQuery->where('kelas_id', $kelasId);
+            }
+            $carrySiswaQuery->where(function ($sq) use ($previousTahunAjaran) {
+                $sq->where('tahun_ajaran_id', $previousTahunAjaran->id)
+                    ->orWhereHas('riwayatKelas', fn ($r) => $r->where('tahun_ajaran_id', $previousTahunAjaran->id));
+            });
+            $carrySiswas = $carrySiswaQuery->orderBy('nama_lengkap')->get();
+
+            $prevKelasBySiswa = \App\Models\RiwayatKelas::query()
+                ->with(['kelasTujuan.tahunAjaran', 'kelasAsal.tahunAjaran'])
+                ->whereIn('siswa_id', $carrySiswas->pluck('id'))
+                ->where('tahun_ajaran_id', $previousTahunAjaran->id)
+                ->orderByDesc('tanggal_proses')
+                ->orderByDesc('id')
+                ->get()
+                ->keyBy('siswa_id');
+
+            foreach ($carrySiswas as $siswa) {
+                $prevRiwayat = $prevKelasBySiswa->get($siswa->id);
+                $prevKelas = $prevRiwayat?->kelasTujuan ?? $prevRiwayat?->kelasAsal ?? $siswa->kelas;
+                $nominalPrev = (float) ($prevKelas?->nominal ?? 0);
+                $dibayarPrev = (float) TransaksiSpp::where('siswa_id', $siswa->id)
+                    ->where('tahun_ajaran_id', $previousTahunAjaran->id)
+                    ->whereIn('status', ['lunas', 'menunggu_verifikasi'])
+                    ->sum('nominal_bayar');
+                $sisaPrev = max(0, $nominalPrev - $dibayarPrev);
+
+                if ($nominalPrev <= 0 || $sisaPrev <= 0) {
+                    continue;
+                }
+
+                $status = 'Belum lunas';
+                if ($statusFilter === 'lunas') {
+                    continue;
+                }
+
+                $rows[] = [
+                    'siswa' => $siswa,
+                    'siswa_id' => $siswa->id,
+                    'nama' => $siswa->nama_lengkap ?? '-',
+                    'nis' => $siswa->NIS ?? '-',
+                    'nisn' => $siswa->NISN ?? '-',
+                    'periode' => 'Sisa TA ' . ($previousTahunAjaran->tahun ?? '-'),
+                    'tahun_ajaran_id' => $previousTahunAjaran->id,
+                    'tahun_ajaran' => $previousTahunAjaran->tahun ?? '-',
+                    'nominal' => $sisaPrev,
+                    'nominal_per_tahun' => $nominalPrev,
+                    'sudah_dibayar' => $dibayarPrev,
+                    'sisa_tunggakan' => $sisaPrev,
+                    'kelas' => $prevKelas?->nama_kelas ?? ($siswa->kelas?->nama_kelas ?? '-'),
+                    'tingkat' => $siswa->tingkat?->nama_tingkat ?? ($prevKelas?->tingkat_kelas ?? ($siswa->kelas?->tingkat_kelas ?? '-')),
+                    'status' => $status,
+                    'is_carry_over' => true,
+                ];
+            }
+        }
+
         $totalNominal = array_sum(array_map(fn ($r) => $r['status'] === 'Belum lunas' ? (float) $r['nominal'] : 0, $rows));
-        $jumlahSiswaMenunggak = count(array_filter($rows, fn ($r) => $r['status'] === 'Belum lunas'));
+        $jumlahSiswaMenunggak = count(array_unique(array_map(fn ($r) => $r['siswa_id'], array_filter($rows, fn ($r) => $r['status'] === 'Belum lunas'))));
+        $jumlahTunggakan = count(array_filter($rows, fn ($r) => $r['status'] === 'Belum lunas'));
 
         return [
             'rows' => $rows,
             'total_nominal' => $totalNominal,
-            'jumlah_tunggakan' => $jumlahSiswaMenunggak,
+            'jumlah_tunggakan' => $jumlahTunggakan,
             'jumlah_siswa_menunggak' => $jumlahSiswaMenunggak,
             'jumlah_siswa_lunas' => count(array_filter($rows, fn ($r) => $r['status'] === 'Lunas')),
             'filters' => [

@@ -35,7 +35,7 @@
 
 
             <h2 class="mt-1 font-headline text-[20px] font-semibold leading-7 tracking-tight text-light-on-surface">Data Tunggakan</h2>
-            <p class="mt-1 font-body text-[12px] text-light-outline">Monitoring tunggakan SPP siswa aktif per tahun ajaran.</p>
+            <p class="mt-1 font-body text-[12px] text-light-outline">Monitoring tagihan dan tunggakan SPP per tahun ajaran, termasuk sisa belum lunas dari tahun ajaran sebelumnya.</p>
 
 
         </div>
