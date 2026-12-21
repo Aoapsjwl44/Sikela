@@ -184,7 +184,7 @@ class KasUmumController extends Controller
         $tahunAjarans = TahunAjaran::orderByDesc('is_active')->orderByDesc('tahun')->get();
         $selectedTahunAjaranId = $request->filled('tahun_ajaran_id')
             ? (int) $request->input('tahun_ajaran_id')
-            : (TahunAjaran::activeId() ?? $tahunAjarans->first()?->id);
+            : null;
         $tipe = $request->input('tipe');
         $search = $request->input('search');
 

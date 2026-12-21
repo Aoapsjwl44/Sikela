@@ -1,7 +1,7 @@
 @extends('layouts.admin.admin')
 
-@section('title', 'Tagihan - SIKELA')
-@section('page_title', 'Tagihan')
+@section('title', 'Jenis Tagihan - SIKELA')
+@section('page_title', 'Jenis Tagihan')
 @section('page_subtitle', 'Pantau data jenis tagihan dari bendahara.')
 
 @section('content')
@@ -10,9 +10,9 @@
         <div class="min-w-0 flex-1">
             <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 font-label text-[11px] text-light-outline">
                 <a href="{{ route('admin.dashboard') }}" class="hover:text-light-primary">Dashboard</a>
-                <span>/</span><span>Monitoring Keuangan</span><span>/</span><span class="text-light-primary">Tagihan</span>
+                <span>/</span><span>Monitoring Keuangan</span><span>/</span><span class="text-light-primary">Jenis Tagihan</span>
             </nav>
-            <h2 class="mt-1 font-headline text-[20px] font-semibold leading-7 tracking-tight text-light-on-surface">Tagihan</h2>
+            <h2 class="mt-1 font-headline text-[20px] font-semibold leading-7 tracking-tight text-light-on-surface">Jenis Tagihan</h2>
             <p class="mt-1 font-body text-[12px] text-light-outline">Pantau data jenis tagihan dari bendahara. Admin hanya melihat data (tanpa edit/hapus).</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 lg:shrink-0">
@@ -151,44 +151,7 @@
         </div>
     </section>
 
-    <section class="rounded-lg border border-light-outline-variant bg-white shadow-sm shadow-slate-200/40">
-        <div class="border-b border-light-outline-variant px-4 py-3">
-            <h3 class="font-headline text-[18px] font-semibold text-light-on-surface">Ringkasan Tarif SPP per Tingkat & Jurusan</h3>
-            <p class="mt-0.5 font-body text-[12px] text-light-outline">Konteks pendukung sesuai tahun ajaran/jurusan (read-only). Data tagihan utama di atas bersumber dari tabel jenis tagihan.</p>
-        </div>
-        <div class="overflow-x-auto">
-            <table class="w-full min-w-[860px] border-collapse text-left">
-                <thead>
-                    <tr class="border-b border-light-outline-variant bg-slate-50/80 font-label text-[11px] uppercase tracking-[0.06em] text-light-outline">
-                        <th class="px-4 py-3">Tingkat</th>
-                        <th class="px-4 py-3">Jurusan</th>
-                        <th class="px-4 py-3">Rombel</th>
-                        <th class="px-4 py-3 text-right">Nominal SPP (Tahunan)</th>
-                        <th class="px-4 py-3 text-right">Siswa Aktif</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-light-outline-variant font-body text-[12px]">
-                    @forelse($tarifRows as $r)
-                    <tr class="hover:bg-slate-50/70">
-                        <td class="px-4 py-3"><span class="inline-flex rounded-md bg-slate-100 px-2.5 py-1 font-label text-[11px] text-slate-700 ring-1 ring-slate-200">{{ $r->tingkat_kelas }}</span></td>
-                        <td class="px-4 py-3">
-                            <p class="font-medium text-light-on-surface">{{ $r->jurusan_kode }}</p>
-                            <p class="mt-0.5 text-[11px] text-light-outline">{{ $r->jurusan_nama }}</p>
-                        </td>
-                        <td class="px-4 py-3 text-light-outline">{{ implode(', ', $r->rombel_list ?? []) ?: '-' }}</td>
-                        <td class="px-4 py-3 text-right font-mono text-[12px] tabular-nums text-light-on-surface whitespace-nowrap">Rp {{ number_format((float) ($r->nominal ?? 0), 0, ',', '.') }}</td>
-                        <td class="px-4 py-3 text-right tabular-nums text-light-outline">{{ (int) ($r->siswa_aktif_count ?? 0) }}</td>
-                    </tr>
-                    @empty
-                    <tr><td colspan="5" class="px-4 py-8 text-center font-body text-[12px] text-light-outline">Belum ada data tarif untuk konteks ini.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-    </section>
-</div>
-
-<script>
+    <script>
 (function () {
     var isLoading = false;
     var searchTimer = null;

@@ -9,7 +9,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Jurusan;
 use App\Models\Kelas;
 use App\Models\TahunAjaran;
-use App\Models\TarifSpp;
 use App\Models\TransaksiSpp;
 use App\Services\MonitoringKeuanganService;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -110,80 +109,7 @@ class MonitoringKeuanganController extends Controller
         ]);
     }
 
-    public function updateTarif(Request $request)
-    {
-        $validated = $request->validate([
-            'tahun_ajaran_id' => ['required', 'integer', 'exists:tahun_ajaran,id'],
-            'tingkat_kelas' => ['required', 'string', 'in:X,XI,XII'],
-            'jurusan_id' => ['required', 'integer', 'exists:jurusans,id'],
-            'nominal' => ['required', 'numeric', 'min:0'],
-        ], [
-            'nominal.required' => 'Nominal SPP wajib diisi.',
-            'nominal.numeric' => 'Nominal SPP harus berupa angka.',
-            'nominal.min' => 'Nominal SPP tidak boleh negatif.',
-        ]);
-
-        if (\Illuminate\Support\Facades\Schema::hasTable('tarif_spp')) {
-            TarifSpp::updateOrCreate(
-                [
-                    'tahun_ajaran_id' => $validated['tahun_ajaran_id'],
-                    'tingkat_kelas' => $validated['tingkat_kelas'],
-                    'jurusan_id' => $validated['jurusan_id'],
-                ],
-                ['nominal' => $validated['nominal']]
-            );
-        }
-
-        // Sinkronkan ke semua rombel pada tingkat+jurusan yang sama agar logika lama tetap konsisten.
-        Kelas::query()
-            ->where('tahun_ajaran_id', $validated['tahun_ajaran_id'])
-            ->where('tingkat_kelas', $validated['tingkat_kelas'])
-            ->where('jurusan_id', $validated['jurusan_id'])
-            ->update(['nominal' => $validated['nominal']]);
-
-        $jurusan = Jurusan::find($validated['jurusan_id']);
-
-        return redirect()
-            ->route('admin.jenis-pembayaran.index', array_filter(['tahun_ajaran_id' => $validated['tahun_ajaran_id']]))
-            ->with('success', 'Nominal SPP tingkat ' . $validated['tingkat_kelas'] . ' - ' . ($jurusan->kode_jurusan ?? 'Jurusan') . ' berhasil diperbarui.');
-    }
-
-    // Backward-compatible endpoint (jika masih dipanggil): update 1 kelas -> set tarif tingkat+jurusan.
-    public function updateTarifKelas(Request $request, Kelas $kelas)
-    {
-        $validated = $request->validate([
-            'nominal' => ['required', 'numeric', 'min:0'],
-        ], [
-            'nominal.required' => 'Nominal SPP wajib diisi.',
-            'nominal.numeric' => 'Nominal SPP harus berupa angka.',
-            'nominal.min' => 'Nominal SPP tidak boleh negatif.',
-        ]);
-
-        if ($kelas->jurusan_id && $kelas->tahun_ajaran_id) {
-            if (\Illuminate\Support\Facades\Schema::hasTable('tarif_spp')) {
-                TarifSpp::updateOrCreate(
-                    [
-                        'tahun_ajaran_id' => $kelas->tahun_ajaran_id,
-                        'tingkat_kelas' => $kelas->tingkat_kelas,
-                        'jurusan_id' => $kelas->jurusan_id,
-                    ],
-                    ['nominal' => $validated['nominal']]
-                );
-            }
-
-            Kelas::query()
-                ->where('tahun_ajaran_id', $kelas->tahun_ajaran_id)
-                ->where('tingkat_kelas', $kelas->tingkat_kelas)
-                ->where('jurusan_id', $kelas->jurusan_id)
-                ->update(['nominal' => $validated['nominal']]);
-        } else {
-            $kelas->update(['nominal' => $validated['nominal']]);
-        }
-
-        return redirect()
-            ->route('admin.jenis-pembayaran.index', array_filter(['tahun_ajaran_id' => $request->input('tahun_ajaran_id') ?: $kelas->tahun_ajaran_id]))
-            ->with('success', 'Nominal SPP berhasil diperbarui.');
-    }
+    // (Dihapus) update tarif SPP: modul Tarif SPP dihapus, Admin hanya memantau Jenis Tagihan.
 
     public function tunggakan(Request $request)
     {
@@ -365,21 +291,11 @@ class MonitoringKeuanganController extends Controller
             ->orderBy('nama_kelas')
             ->get();
 
-        $tarifs = collect();
-        if (\Illuminate\Support\Facades\Schema::hasTable('tarif_spp')) {
-            $tarifs = TarifSpp::query()
-                ->when($selectedTahunAjaranId, fn ($q) => $q->where('tahun_ajaran_id', $selectedTahunAjaranId))
-                ->get()
-                ->keyBy(fn ($t) => $t->tahun_ajaran_id . '|' . $t->tingkat_kelas . '|' . $t->jurusan_id);
-        }
-
         return $kelasRows
             ->groupBy(fn ($k) => $k->tahun_ajaran_id . '|' . $k->tingkat_kelas . '|' . ($k->jurusan_id ?? '0'))
-            ->map(function ($group) use ($tarifs) {
+            ->map(function ($group) {
                 $first = $group->first();
-                $key = $first->tahun_ajaran_id . '|' . $first->tingkat_kelas . '|' . $first->jurusan_id;
-                $tarif = $tarifs->get($key);
-                $nominal = (float) ($tarif?->nominal ?? $first->nominal ?? 0);
+                $nominal = (float) ($first->nominal ?? 0);
                 $jurusanKode = $first->jurusan?->kode_jurusan ?? $first->nama_kelas;
                 $jurusanNama = $first->jurusan?->nama_jurusan ?? $jurusanKode;
                 $rombel = $group->pluck('nama_kelas')->unique()->values()->all();
@@ -396,7 +312,7 @@ class MonitoringKeuanganController extends Controller
                     'tahun_ajaran' => $first->tahunAjaran?->tahun ?? ($first->tahun_ajaran ?? '-'),
                     'nominal' => $nominal,
                     'siswa_aktif_count' => (int) $group->sum('siswa_aktif_count'),
-                    'keterangan' => 'Tarif SPP tahunan tingkat ' . $first->tingkat_kelas . ' jurusan ' . $jurusanKode,
+                    'keterangan' => 'Nominal SPP tahunan tingkat ' . $first->tingkat_kelas . ' jurusan ' . $jurusanKode,
                 ];
             })
             ->values();

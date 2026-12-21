@@ -6,7 +6,6 @@ use App\Models\Guru;
 use App\Models\Jurusan;
 use App\Models\Kelas;
 use App\Models\TahunAjaran;
-use App\Models\TarifSpp;
 use App\Models\TingkatKelas;
 use Illuminate\Database\Seeder;
 
@@ -90,7 +89,6 @@ class MasterDataSeeder extends Seeder
 
         $hasJurusanTable = \Illuminate\Support\Facades\Schema::hasTable('jurusans');
         $hasJurusanId = \Illuminate\Support\Facades\Schema::hasColumn('kelas', 'jurusan_id');
-        $hasTarifSpp = \Illuminate\Support\Facades\Schema::hasTable('tarif_spp');
 
         $jurusans = collect();
         foreach ($jurusanMap as $row) {
@@ -122,17 +120,6 @@ class MasterDataSeeder extends Seeder
                     $nominalMap = $nominalByTingkat[$tingkat] ?? ['default' => 0];
                     $nominal = (float) ($nominalMap[$kode] ?? $nominalMap['default'] ?? 0);
 
-                    // Simpan tarif per tingkat + jurusan (acuan utama).
-                    if ($hasTarifSpp && $jurusan->id) {
-                        TarifSpp::updateOrCreate(
-                            [
-                                'tahun_ajaran_id' => $tahunAjaran->id,
-                                'tingkat_kelas' => $tingkat,
-                                'jurusan_id' => $jurusan->id,
-                            ],
-                            ['nominal' => $nominal]
-                        );
-                    }
 
                     // Dua rombel per jurusan per tingkat.
                     foreach ([1, 2] as $rombel) {
