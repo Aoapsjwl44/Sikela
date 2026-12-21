@@ -25,11 +25,13 @@
             </select>
         </div>
         <div class="flex flex-col gap-1">
-            <label for="tahun" class="text-xs font-semibold text-slate-600">Tahun</label>
-            <select id="tahun" name="tahun" class="text-sm border-slate-300 rounded-xl focus:ring-emerald-500 py-2 px-3">
-                @for($y = (int) date('Y') + 10; $y >= (int) date('Y') - 10; $y--)
-                    <option value="{{ $y }}" {{ (int) $tahun === $y ? 'selected' : '' }}>{{ $y }}</option>
-                @endfor
+            <label for="tahun" class="text-xs font-semibold text-slate-600">Tahun Ajaran</label>
+            <select id="tahun" name="tahun_ajaran_id" class="text-sm border-slate-300 rounded-xl focus:ring-emerald-500 py-2 px-3">
+                @foreach($tahunAjarans as $ta)
+                    <option value="{{ $ta->id }}" @selected((string) $selectedTahunAjaranId === (string) $ta->id)>
+                        {{ $ta->tahun }}{{ $ta->is_active ? ' (Aktif)' : '' }}
+                    </option>
+                @endforeach
             </select>
         </div>
         <div class="flex flex-col gap-1 flex-1 min-w-[200px]">

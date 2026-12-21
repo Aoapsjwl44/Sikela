@@ -61,16 +61,15 @@
             {{-- Tahun --}}
             <div class="lg:col-span-2">
                 <label for="tahun" class="mb-1.5 block text-xs font-semibold tracking-wide text-slate-600 uppercase">
-                    Tahun
+                    Tahun Ajaran
                 </label>
-                <select name="tahun" id="tahun"
+                <select name="tahun_ajaran_id" id="tahun"
                     class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-700 shadow-2xs transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none">
-                    <option value="">Semua Tahun</option>
-                    @for ($y = date('Y') + 1; $y >= date('Y') - 5; $y--)
-                        <option value="{{ $y }}" {{ (string) $tahun === (string) $y ? 'selected' : '' }}>
-                            {{ $y }}
+                    @foreach($tahunAjarans as $ta)
+                        <option value="{{ $ta->id }}" @selected((string) $selectedTahunAjaranId === (string) $ta->id)>
+                            {{ $ta->tahun }}{{ $ta->is_active ? ' (Aktif)' : '' }}
                         </option>
-                    @endfor
+                    @endforeach
                 </select>
             </div>
 

@@ -55,18 +55,19 @@ class JenisTagihanController extends Controller
         $kelasOptions = Kelas::with('jurusan')->get();
         $targetKey = (string) $request->target_key;
 
-        if (!preg_match('/^tingkat:(.+)\|jurusan:(\d+)$/', $targetKey, $matches)) {
+        if (!preg_match('/^tingkat:(.+)\|jurusan:(\d+(,\d+)*)$/', $targetKey, $matches)) {
             throw ValidationException::withMessages([
                 'target_key' => 'Target tingkat kelas dan jurusan tidak valid.',
             ]);
         }
 
         $tingkat = strtoupper(trim($matches[1]));
-        $jurusanId = (int) $matches[2];
-        $matchingClasses = Kelas::where('tingkat_kelas', $tingkat)
-            ->where('jurusan_id', $jurusanId);
+        $jurusanIds = array_values(array_unique(array_map('intval', explode(',', $matches[2]))));
+        $missingCombination = collect($jurusanIds)->contains(fn ($jurusanId) =>
+            !Kelas::where('tingkat_kelas', $tingkat)->where('jurusan_id', $jurusanId)->exists()
+        );
 
-        if (!$matchingClasses->exists()) {
+        if ($missingCombination) {
             throw ValidationException::withMessages([
                 'target_key' => 'Kombinasi tingkat kelas dan jurusan tidak ditemukan.',
             ]);
@@ -74,7 +75,7 @@ class JenisTagihanController extends Controller
 
         $targetSasaran = $this->targetLabel($targetKey, $kelasOptions);
 
-        DB::transaction(function () use ($request, $targetSasaran, $tingkat, $jurusanId) {
+        DB::transaction(function () use ($request, $targetSasaran, $tingkat, $jurusanIds) {
             JenisTagihan::create([
                 'nama_tagihan' => $request->nama_tagihan,
                 'deskripsi' => $request->deskripsi,
@@ -86,9 +87,11 @@ class JenisTagihanController extends Controller
                 'is_aktif' => true,
             ]);
 
-            Kelas::where('tingkat_kelas', $tingkat)
-                ->where('jurusan_id', $jurusanId)
-                ->update(['nominal' => $request->nominal]);
+            foreach ($jurusanIds as $jurusanId) {
+                Kelas::where('tingkat_kelas', $tingkat)
+                    ->where('jurusan_id', $jurusanId)
+                    ->update(['nominal' => $request->nominal]);
+            }
         });
 
         return redirect()->route('bendahara.tagihan.jenis')->with('success', 'Jenis tagihan berhasil ditambahkan dan nominal kelas diperbarui!');
@@ -113,18 +116,19 @@ class JenisTagihanController extends Controller
         ]);
 
         $targetKey = (string) $request->target_key;
-        if (!preg_match('/^tingkat:(.+)\|jurusan:(\d+)$/', $targetKey, $matches)) {
+        if (!preg_match('/^tingkat:(.+)\|jurusan:(\d+(,\d+)*)$/', $targetKey, $matches)) {
             throw ValidationException::withMessages([
                 'target_key' => 'Target tingkat kelas dan jurusan tidak valid.',
             ]);
         }
 
         $tingkat = strtoupper(trim($matches[1]));
-        $jurusanId = (int) $matches[2];
-        $matchingClasses = Kelas::where('tingkat_kelas', $tingkat)
-            ->where('jurusan_id', $jurusanId);
+        $jurusanIds = array_values(array_unique(array_map('intval', explode(',', $matches[2]))));
+        $missingCombination = collect($jurusanIds)->contains(fn ($jurusanId) =>
+            !Kelas::where('tingkat_kelas', $tingkat)->where('jurusan_id', $jurusanId)->exists()
+        );
 
-        if (!$matchingClasses->exists()) {
+        if ($missingCombination) {
             throw ValidationException::withMessages([
                 'target_key' => 'Kombinasi tingkat kelas dan jurusan tidak ditemukan.',
             ]);
@@ -133,7 +137,7 @@ class JenisTagihanController extends Controller
         $kelasOptions = Kelas::with('jurusan')->get();
         $tagihan = JenisTagihan::findOrFail($id);
 
-        DB::transaction(function () use ($request, $tagihan, $kelasOptions, $targetKey, $tingkat, $jurusanId) {
+        DB::transaction(function () use ($request, $tagihan, $kelasOptions, $targetKey, $tingkat, $jurusanIds) {
             $tagihan->update([
                 'nama_tagihan' => $request->nama_tagihan,
                 'deskripsi' => $request->deskripsi,
@@ -143,9 +147,11 @@ class JenisTagihanController extends Controller
                 'target_sasaran' => $this->targetLabel($targetKey, $kelasOptions),
             ]);
 
-            Kelas::where('tingkat_kelas', $tingkat)
-                ->where('jurusan_id', $jurusanId)
-                ->update(['nominal' => $request->nominal]);
+            foreach ($jurusanIds as $jurusanId) {
+                Kelas::where('tingkat_kelas', $tingkat)
+                    ->where('jurusan_id', $jurusanId)
+                    ->update(['nominal' => $request->nominal]);
+            }
         });
 
         return redirect()->route('bendahara.tagihan.jenis')->with('success', 'Jenis tagihan berhasil diperbarui!');
@@ -160,13 +166,16 @@ class JenisTagihanController extends Controller
 
     private function targetLabel(string $targetKey, $kelasOptions): string
     {
-        if (preg_match('/^tingkat:(.+)\|jurusan:(\d+)$/', $targetKey, $matches)) {
+        if (preg_match('/^tingkat:(.+)\|jurusan:(\d+(,\d+)*)$/', $targetKey, $matches)) {
             $tingkat = $matches[1];
-            $jurusanId = (int) $matches[2];
-            $jurusan = $kelasOptions->firstWhere('jurusan_id', $jurusanId)?->jurusan;
-            $jurusanLabel = $jurusan ? ($jurusan->kode_jurusan ?: $jurusan->nama_jurusan) : 'Jurusan';
+            $jurusanIds = array_map('intval', explode(',', $matches[2]));
+            $jurusanLabels = collect($jurusanIds)->map(function ($jurusanId) use ($kelasOptions) {
+                $jurusan = $kelasOptions->firstWhere('jurusan_id', $jurusanId)?->jurusan;
 
-            return 'Tingkat ' . $tingkat . ' - Jurusan ' . $jurusanLabel;
+                return $jurusan ? ($jurusan->kode_jurusan ?: $jurusan->nama_jurusan) : 'Jurusan';
+            })->all();
+
+            return 'Tingkat ' . $tingkat . ' - Jurusan ' . implode(', Jurusan ', $jurusanLabels);
         }
 
         return 'Target tidak diketahui';

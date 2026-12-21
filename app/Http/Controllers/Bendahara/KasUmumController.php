@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Bendahara;
 use App\Exports\KasUmumLaporanExport;
 use App\Http\Controllers\Controller;
 use App\Models\KasUmum;
+use App\Models\TahunAjaran;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Carbon;
 use Illuminate\Database\Eloquent\Builder;
@@ -24,14 +25,20 @@ class KasUmumController extends Controller
         $filters = $request->validate([
             'jenis' => ['nullable', Rule::in(['umum', 'spp'])],
             'bulan' => ['nullable', 'integer', 'between:1,12'],
-            'tahun' => ['nullable', 'integer', 'between:2000,2100'],
+            'tahun_ajaran_id' => ['nullable', 'integer', 'exists:tahun_ajaran,id'],
             'search' => ['nullable', 'string', 'max:100'],
         ]);
         $jenis = $filters['jenis'] ?? 'umum';
         $bulan = $filters['bulan'] ?? null;
-        $tahun = $filters['tahun'] ?? date('Y');
         $search = trim($filters['search'] ?? '');
         $months = $this->months();
+        $tahunAjarans = TahunAjaran::orderByDesc('is_active')->orderByDesc('tahun')->get();
+        $selectedTahunAjaranId = $request->filled('tahun_ajaran_id')
+            ? (int) $filters['tahun_ajaran_id']
+            : (TahunAjaran::activeId() ?? $tahunAjarans->first()?->id);
+        $selectedTahunAjaran = $selectedTahunAjaranId
+            ? $tahunAjarans->firstWhere('id', $selectedTahunAjaranId)
+            : null;
 
         if ($jenis === 'spp') {
             $pemasukans = DB::table('transaksi_spp')
@@ -44,7 +51,7 @@ class KasUmumController extends Controller
                     'tahun_ajaran.tahun as tahun_ajaran'
                 )
                 ->when($bulan, fn (QueryBuilder $query) => $query->whereMonth('transaksi_spp.tanggal_bayar', $bulan))
-                ->when($tahun, fn (QueryBuilder $query) => $query->whereYear('transaksi_spp.tanggal_bayar', $tahun))
+                ->when($selectedTahunAjaranId, fn (QueryBuilder $query) => $query->where('transaksi_spp.tahun_ajaran_id', $selectedTahunAjaranId))
                 ->when($search !== '', function (QueryBuilder $query) use ($search) {
                     $query->where(function (QueryBuilder $query) use ($search) {
                         $query->where('siswa.nama_lengkap', 'like', "%{$search}%")
@@ -57,7 +64,10 @@ class KasUmumController extends Controller
         } else {
             $pemasukans = KasUmum::where('tipe_transaksi', 'pemasukan_non_spp')
                 ->when($bulan, fn (Builder $query) => $query->whereMonth('tanggal_transaksi', $bulan))
-                ->when($tahun, fn (Builder $query) => $query->whereYear('tanggal_transaksi', $tahun))
+                ->when($selectedTahunAjaran?->tanggal_mulai && $selectedTahunAjaran?->tanggal_selesai, fn (Builder $query) => $query->whereBetween(
+                    'tanggal_transaksi',
+                    [$selectedTahunAjaran->tanggal_mulai->toDateString(), $selectedTahunAjaran->tanggal_selesai->toDateString()]
+                ))
                 ->when($search !== '', function (Builder $query) use ($search) {
                     $query->where(function (Builder $query) use ($search) {
                         $query->where('keterangan', 'like', "%{$search}%")
@@ -69,7 +79,8 @@ class KasUmumController extends Controller
         }
 
         return view('pages.bendahara.transaksi.pemasukan', compact(
-            'pemasukans', 'jenis', 'bulan', 'tahun', 'search', 'months'
+            'pemasukans', 'jenis', 'bulan', 'search', 'months',
+            'tahunAjarans', 'selectedTahunAjaranId'
         ));
     }
 
@@ -84,17 +95,24 @@ class KasUmumController extends Controller
     {
         $filters = $request->validate([
             'bulan' => ['nullable', 'integer', 'between:1,12'],
-            'tahun' => ['nullable', 'integer', 'between:2000,2100'],
+            'tahun_ajaran_id' => ['nullable', 'integer', 'exists:tahun_ajaran,id'],
             'search' => ['nullable', 'string', 'max:100'],
         ]);
         $bulan = $filters['bulan'] ?? null;
-        $tahun = $filters['tahun'] ?? date('Y');
         $search = trim($filters['search'] ?? '');
         $months = $this->months();
+        $tahunAjarans = TahunAjaran::orderByDesc('is_active')->orderByDesc('tahun')->get();
+        $selectedTahunAjaranId = $request->filled('tahun_ajaran_id')
+            ? (int) $filters['tahun_ajaran_id']
+            : (TahunAjaran::activeId() ?? $tahunAjarans->first()?->id);
+        $selectedTahunAjaran = $selectedTahunAjaranId ? $tahunAjarans->firstWhere('id', $selectedTahunAjaranId) : null;
 
         $pengeluarans = KasUmum::where('tipe_transaksi', 'pengeluaran')
             ->when($bulan, fn (Builder $query) => $query->whereMonth('tanggal_transaksi', $bulan))
-            ->when($tahun, fn (Builder $query) => $query->whereYear('tanggal_transaksi', $tahun))
+            ->when($selectedTahunAjaran?->tanggal_mulai && $selectedTahunAjaran?->tanggal_selesai, fn (Builder $query) => $query->whereBetween(
+                'tanggal_transaksi',
+                [$selectedTahunAjaran->tanggal_mulai->toDateString(), $selectedTahunAjaran->tanggal_selesai->toDateString()]
+            ))
             ->when($search !== '', function (Builder $query) use ($search) {
                 $query->where(function (Builder $query) use ($search) {
                     $query->where('keterangan', 'like', "%{$search}%")
@@ -105,7 +123,7 @@ class KasUmumController extends Controller
             ->get();
 
         return view('pages.bendahara.transaksi.pengeluaran', compact(
-            'pengeluarans', 'bulan', 'tahun', 'search', 'months'
+            'pengeluarans', 'bulan', 'search', 'months', 'tahunAjarans', 'selectedTahunAjaranId'
         ));
     }
 
@@ -163,7 +181,10 @@ class KasUmumController extends Controller
     public function laporan(Request $request)
     {
         $bulan = $request->input('bulan');
-        $tahun = $request->input('tahun', date('Y'));
+        $tahunAjarans = TahunAjaran::orderByDesc('is_active')->orderByDesc('tahun')->get();
+        $selectedTahunAjaranId = $request->filled('tahun_ajaran_id')
+            ? (int) $request->input('tahun_ajaran_id')
+            : (TahunAjaran::activeId() ?? $tahunAjarans->first()?->id);
         $tipe = $request->input('tipe');
         $search = $request->input('search');
 
@@ -191,9 +212,10 @@ class KasUmumController extends Controller
             'totalPengeluaran',
             'saldo',
             'bulan',
-            'tahun',
             'tipe',
-            'search'
+            'search',
+            'tahunAjarans',
+            'selectedTahunAjaranId'
         ));
     }
 
@@ -201,7 +223,10 @@ class KasUmumController extends Controller
     public function exportPdf(Request $request)
     {
         $bulan = $request->input('bulan');
-        $tahun = $request->input('tahun', date('Y'));
+        $selectedTahunAjaranId = $request->filled('tahun_ajaran_id')
+            ? (int) $request->input('tahun_ajaran_id')
+            : (TahunAjaran::activeId() ?? TahunAjaran::query()->orderByDesc('tahun')->value('id'));
+        $tahun = TahunAjaran::find($selectedTahunAjaranId)?->tahun;
         $tipe = $request->input('tipe');
         $search = $request->input('search');
 
@@ -242,7 +267,10 @@ class KasUmumController extends Controller
     public function exportExcel(Request $request)
     {
         $bulan = $request->input('bulan');
-        $tahun = $request->input('tahun', date('Y'));
+        $selectedTahunAjaranId = $request->filled('tahun_ajaran_id')
+            ? (int) $request->input('tahun_ajaran_id')
+            : (TahunAjaran::activeId() ?? TahunAjaran::query()->orderByDesc('tahun')->value('id'));
+        $tahun = TahunAjaran::find($selectedTahunAjaranId)?->tahun;
 
         $query = $this->buildLaporanQuery($request)
             ->orderBy('tanggal_transaksi')
@@ -258,12 +286,15 @@ class KasUmumController extends Controller
     {
         $filters = $request->validate([
             'bulan' => ['nullable', 'integer', 'between:1,12'],
-            'tahun' => ['nullable', 'integer', 'between:2000,2100'],
+            'tahun_ajaran_id' => ['nullable', 'integer', 'exists:tahun_ajaran,id'],
             'tipe' => ['nullable', Rule::in(['pemasukan', 'pengeluaran'])],
             'search' => ['nullable', 'string', 'max:100'],
         ]);
         $bulan = $filters['bulan'] ?? null;
-        $tahun = $filters['tahun'] ?? date('Y');
+        $selectedTahunAjaranId = $request->filled('tahun_ajaran_id')
+            ? (int) $filters['tahun_ajaran_id']
+            : (TahunAjaran::activeId() ?? TahunAjaran::query()->orderByDesc('tahun')->value('id'));
+        $selectedTahunAjaran = $selectedTahunAjaranId ? TahunAjaran::find($selectedTahunAjaranId) : null;
         $tipe = $filters['tipe'] ?? null;
         $search = trim($filters['search'] ?? '');
 
@@ -284,8 +315,11 @@ class KasUmumController extends Controller
             $query->whereMonth('tanggal_transaksi', $bulan);
         }
 
-        if (!empty($tahun)) {
-            $query->whereYear('tanggal_transaksi', $tahun);
+        if ($selectedTahunAjaran?->tanggal_mulai && $selectedTahunAjaran?->tanggal_selesai) {
+            $query->whereBetween('tanggal_transaksi', [
+                $selectedTahunAjaran->tanggal_mulai->toDateString(),
+                $selectedTahunAjaran->tanggal_selesai->toDateString(),
+            ]);
         }
 
         if ($tipe === 'pemasukan') {

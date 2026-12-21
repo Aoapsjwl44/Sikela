@@ -132,14 +132,20 @@
                             @endforeach
                         </select>
                     </div>
-                    <div>
+                    <div class="relative">
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Jurusan</label>
-                        <select id="targetJurusan" class="w-full text-sm border-slate-300 rounded-xl focus:ring-emerald-500" required>
-                            <option value="">Pilih jurusan</option>
+                        <button type="button" id="targetJurusanToggle" class="flex w-full items-center justify-between rounded-xl border border-slate-300 bg-white px-3 py-2 text-left text-sm text-slate-600 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20" aria-expanded="false">
+                            <span id="targetJurusanLabel">Pilih jurusan</span>
+                            <i class="fas fa-chevron-down text-[10px]"></i>
+                        </button>
+                        <div id="targetJurusanMenu" class="absolute bottom-full z-30 mb-1 hidden max-h-52 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
                             @foreach($jurusans as $jurusan)
-                                <option value="{{ $jurusan->id }}">{{ $jurusan->kode_jurusan ?: $jurusan->nama_jurusan }}</option>
+                                <label class="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-sm text-slate-700 hover:bg-emerald-50">
+                                    <input type="checkbox" class="target-jurusan-check rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" value="{{ $jurusan->id }}">
+                                    <span>{{ $jurusan->kode_jurusan ?: $jurusan->nama_jurusan }}</span>
+                                </label>
                             @endforeach
-                        </select>
+                        </div>
                     </div>
                 </div>
                 <input type="hidden" id="targetKey" name="target_key" value="">
@@ -195,14 +201,20 @@
                             @endforeach
                         </select>
                     </div>
-                    <div>
+                    <div class="relative">
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Jurusan</label>
-                        <select id="editTargetJurusan" class="w-full text-sm border-slate-300 rounded-xl" required>
-                            <option value="">Pilih jurusan</option>
+                        <button type="button" id="editTargetJurusanToggle" class="flex w-full items-center justify-between rounded-xl border border-slate-300 bg-white px-3 py-2 text-left text-sm text-slate-600" aria-expanded="false">
+                            <span id="editTargetJurusanLabel">Pilih jurusan</span>
+                            <i class="fas fa-chevron-down text-[10px]"></i>
+                        </button>
+                        <div id="editTargetJurusanMenu" class="absolute bottom-full z-30 mb-1 hidden max-h-52 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
                             @foreach($jurusans as $jurusan)
-                                <option value="{{ $jurusan->id }}">{{ $jurusan->kode_jurusan ?: $jurusan->nama_jurusan }}</option>
+                                <label class="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-sm text-slate-700 hover:bg-emerald-50">
+                                    <input type="checkbox" class="edit-target-jurusan-check rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" value="{{ $jurusan->id }}">
+                                    <span>{{ $jurusan->kode_jurusan ?: $jurusan->nama_jurusan }}</span>
+                                </label>
                             @endforeach
-                        </select>
+                        </div>
                     </div>
                 </div>
                 <input type="hidden" id="editTargetKey" name="target_key">
@@ -225,19 +237,28 @@
 
     function updateTarget() {
         const tingkat = document.getElementById('targetTingkat').value;
-        const jurusanId = document.getElementById('targetJurusan').value;
-        const targetKey = tingkat && jurusanId ? `tingkat:${tingkat}|jurusan:${jurusanId}` : '';
+        const jurusanIds = Array.from(document.querySelectorAll('.target-jurusan-check:checked')).map(input => input.value);
+        const targetKey = tingkat && jurusanIds.length ? `tingkat:${tingkat}|jurusan:${jurusanIds.join(',')}` : '';
         document.getElementById('targetKey').value = targetKey;
 
         const combinationExists = targetCombinations.some(item =>
-            item.tingkat === tingkat && String(item.jurusan_id) === jurusanId
+            item.tingkat === tingkat && jurusanIds.some(jurusanId => String(item.jurusan_id) === jurusanId)
         );
         const nominalInfo = document.getElementById('nominalTargetInfo');
 
-        if (!targetKey || !combinationExists) {
+        if (!targetKey) {
             nominalInfo.textContent = targetKey
                 ? 'Kombinasi tingkat kelas dan jurusan tidak ditemukan.'
                 : 'Pilih tingkat kelas dan jurusan target.';
+            nominalInfo.className = 'mt-1 text-[11px] text-rose-600';
+            return;
+        }
+
+        const semuaKombinasiAda = jurusanIds.every(jurusanId =>
+            targetCombinations.some(item => item.tingkat === tingkat && String(item.jurusan_id) === jurusanId)
+        );
+        if (!combinationExists || !semuaKombinasiAda) {
+            nominalInfo.textContent = 'Salah satu kombinasi tingkat kelas dan jurusan tidak ditemukan.';
             nominalInfo.className = 'mt-1 text-[11px] text-rose-600';
             return;
         }
@@ -247,14 +268,44 @@
     }
 
     document.getElementById('targetTingkat')?.addEventListener('change', updateTarget);
-    document.getElementById('targetJurusan')?.addEventListener('change', updateTarget);
 
     function updateEditTarget() {
         const tingkat = document.getElementById('editTargetTingkat').value;
-        const jurusanId = document.getElementById('editTargetJurusan').value;
+        const jurusanIds = Array.from(document.querySelectorAll('.edit-target-jurusan-check:checked')).map(input => input.value);
         document.getElementById('editTargetKey').value =
-            tingkat && jurusanId ? `tingkat:${tingkat}|jurusan:${jurusanId}` : '';
+            tingkat && jurusanIds.length ? `tingkat:${tingkat}|jurusan:${jurusanIds.join(',')}` : '';
     }
+
+    function setupJurusanDropdown(toggleId, menuId, labelId, checkClass) {
+        const toggle = document.getElementById(toggleId);
+        const menu = document.getElementById(menuId);
+        const label = document.getElementById(labelId);
+
+        toggle?.addEventListener('click', function () {
+            menu.classList.toggle('hidden');
+            toggle.setAttribute('aria-expanded', String(!menu.classList.contains('hidden')));
+        });
+
+        document.querySelectorAll('.' + checkClass).forEach(input => {
+            input.addEventListener('change', function () {
+                const selected = Array.from(document.querySelectorAll('.' + checkClass + ':checked'));
+                label.textContent = selected.length
+                    ? selected.map(item => item.nextElementSibling.textContent.trim()).join(', ')
+                    : 'Pilih jurusan';
+                checkClass === 'target-jurusan-check' ? updateTarget() : updateEditTarget();
+            });
+        });
+
+        document.addEventListener('click', function (event) {
+            if (!toggle?.contains(event.target) && !menu?.contains(event.target)) {
+                menu?.classList.add('hidden');
+                toggle?.setAttribute('aria-expanded', 'false');
+            }
+        });
+    }
+
+    setupJurusanDropdown('targetJurusanToggle', 'targetJurusanMenu', 'targetJurusanLabel', 'target-jurusan-check');
+    setupJurusanDropdown('editTargetJurusanToggle', 'editTargetJurusanMenu', 'editTargetJurusanLabel', 'edit-target-jurusan-check');
 
     function openEditTagihan(button) {
         document.getElementById('formEditTagihan').action =
@@ -267,20 +318,21 @@
 
         const targetMatch = (button.dataset.target || '').match(/^Tingkat\s+(.+?)\s+-\s+Jurusan\s+(.+)$/);
         const tingkatSelect = document.getElementById('editTargetTingkat');
-        const jurusanSelect = document.getElementById('editTargetJurusan');
+        const jurusanInputs = document.querySelectorAll('.edit-target-jurusan-check');
 
         if (targetMatch) {
             tingkatSelect.value = targetMatch[1];
-            Array.from(jurusanSelect.options).some(option => {
-                if (option.text.trim() === targetMatch[2]) {
-                    jurusanSelect.value = option.value;
-                    return true;
-                }
-                return false;
+            jurusanInputs.forEach(input => input.checked = false);
+            const jurusanLabels = targetMatch[2].split(/\s*,\s*Jurusan\s*/);
+            jurusanInputs.forEach(input => {
+                input.checked = jurusanLabels.some(label => input.nextElementSibling.textContent.trim() === label.trim());
             });
+            document.getElementById('editTargetJurusanLabel').textContent =
+                Array.from(jurusanInputs).filter(input => input.checked).map(input => input.nextElementSibling.textContent.trim()).join(', ') || 'Pilih jurusan';
         } else {
             tingkatSelect.value = '';
-            jurusanSelect.value = '';
+            jurusanInputs.forEach(input => input.checked = false);
+            document.getElementById('editTargetJurusanLabel').textContent = 'Pilih jurusan';
         }
 
         updateEditTarget();
@@ -288,6 +340,5 @@
     }
 
     document.getElementById('editTargetTingkat')?.addEventListener('change', updateEditTarget);
-    document.getElementById('editTargetJurusan')?.addEventListener('change', updateEditTarget);
 </script>
 @endsection

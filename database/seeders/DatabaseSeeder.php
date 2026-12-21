@@ -16,6 +16,9 @@ class DatabaseSeeder extends Seeder
             MasterDataSeeder::class,
             SiswaSeeder::class,
             TagihanDanTransaksiSeeder::class,
+            DistribusiTagihanSeeder::class,
+            PengajuanAnggaranSeeder::class,
+            PemasukanPengeluaranUmumSeeder::class,
             KontenPublikSeeder::class,
             ChatbotKnowledgeSeeder::class,
         ]);

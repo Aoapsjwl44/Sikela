@@ -6,11 +6,13 @@ use App\Exports\LaporanKeuanganExport;
 use App\Exports\TunggakanExport;
 use App\Http\Controllers\Controller;
 use App\Models\Kelas;
+use App\Models\KasUmum;
 use App\Models\TahunAjaran;
 use App\Services\LaporanService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Schema;
 use Maatwebsite\Excel\Facades\Excel;
 
 class LaporanController extends Controller
@@ -42,11 +44,44 @@ class LaporanController extends Controller
             ->orderBy('metode_pembayaran')
             ->pluck('metode_pembayaran');
 
+        $kasUmumQuery = KasUmum::query()->with('bendahara');
+        if (! empty($normalized['start']) && ! empty($normalized['end'])) {
+            $kasUmumQuery->whereBetween('tanggal_transaksi', [$normalized['start'], $normalized['end']]);
+        }
+        if (! empty($normalized['tahun_ajaran_id'])) {
+            $selectedTahunAjaran = $tahunAjarans->firstWhere('id', (int) $normalized['tahun_ajaran_id']);
+            if ($selectedTahunAjaran?->tanggal_mulai && $selectedTahunAjaran?->tanggal_selesai) {
+                $kasUmumQuery->whereBetween('tanggal_transaksi', [
+                    $selectedTahunAjaran->tanggal_mulai->toDateString(),
+                    $selectedTahunAjaran->tanggal_selesai->toDateString(),
+                ]);
+            }
+        }
+        if ($normalized['q'] !== '') {
+            $kodeColumn = Schema::hasColumn('kas_umum', 'kode_transaksi') ? 'kode_transaksi'
+                : (Schema::hasColumn('kas_umum', 'kode_transaki') ? 'kode_transaki' : null);
+            $kasUmumQuery->where(function ($query) use ($normalized, $kodeColumn) {
+                $term = $normalized['q'];
+                $query->where('keterangan', 'like', "%{$term}%");
+                if ($kodeColumn) {
+                    $query->orWhere($kodeColumn, 'like', "%{$term}%");
+                }
+            });
+        }
+        $kasUmumRows = $kasUmumQuery->orderByDesc('tanggal_transaksi')->orderByDesc('id')->get();
+        $kasUmumSummary = [
+            'pemasukan' => (float) $kasUmumRows->where('tipe_transaksi', 'pemasukan_non_spp')->sum('nominal'),
+            'pengeluaran' => (float) $kasUmumRows->where('tipe_transaksi', 'pengeluaran')->sum('nominal'),
+        ];
+
         $view = $isPrint
             ? 'pages.admin.laporan.keuangan.print'
             : 'pages.admin.laporan.keuangan.index';
 
-        return view($view, compact('rows', 'allRows', 'summary', 'normalized', 'tahunAjarans', 'activeTahunAjaran', 'metodeOptions', 'perPage', 'perPageOptions'));
+        return view($view, compact(
+            'rows', 'allRows', 'summary', 'normalized', 'tahunAjarans', 'activeTahunAjaran',
+            'metodeOptions', 'perPage', 'perPageOptions', 'kasUmumRows', 'kasUmumSummary'
+        ));
     }
 
     public function tunggakan(Request $request)

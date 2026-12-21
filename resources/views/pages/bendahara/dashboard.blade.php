@@ -37,7 +37,7 @@
                     <i class="fas fa-arrow-trend-up"></i>
                 </div>
             </div>
-            <p class="text-xs text-emerald-600 mt-3 pt-2 border-t border-slate-100 font-medium leading-snug min-h-[2.25rem] flex items-center"><i class="fas fa-check-circle mr-1.5 shrink-0"></i><span>Pemasukan non-SPP tahun {{ $tahun }}</span></p>
+            <p class="text-xs text-emerald-600 mt-3 pt-2 border-t border-slate-100 font-medium leading-snug min-h-[2.25rem] flex items-center"><i class="fas fa-check-circle mr-1.5 shrink-0"></i><span>Pemasukan non-SPP tahun ajaran {{ $selectedTahunAjaran?->tahun ?? '-' }}</span></p>
         </div>
 
         <!-- Total Pengeluaran -->
@@ -51,7 +51,7 @@
                     <i class="fas fa-arrow-trend-down"></i>
                 </div>
             </div>
-            <p class="text-xs text-slate-500 mt-3 pt-2 border-t border-slate-100 leading-snug min-h-[2.25rem] flex items-center">Pengeluaran kas umum tahun {{ $tahun }}</p>
+            <p class="text-xs text-slate-500 mt-3 pt-2 border-t border-slate-100 leading-snug min-h-[2.25rem] flex items-center">Pengeluaran kas umum tahun ajaran {{ $selectedTahunAjaran?->tahun ?? '-' }}</p>
         </div>
 
         <!-- Total Tagihan Siswa (Terkoneksi ke Tunggakan) -->
@@ -98,13 +98,14 @@
                         <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span> Pemasukan</span>
                         <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> Pengeluaran</span>
                     </div>
-                    <!-- Dropdown Pilihan Tahun (10 Tahun ke Belakang & 10 Tahun ke Depan) -->
+                    <!-- Dropdown Pilihan Tahun Ajaran -->
                     <form method="GET" action="{{ route('bendahara.dashboard') }}" id="formTahunGrafik">
-                        <select name="tahun" onchange="document.getElementById('formTahunGrafik').submit()" class="text-xs border-slate-300 rounded-xl text-slate-600 focus:ring-emerald-500 px-3 py-1.5">
-                            @php $currentYear = date('Y'); @endphp
-                            @for ($y = $currentYear - 10; $y <= $currentYear + 10; $y++)
-                                <option value="{{ $y }}" {{ (isset($tahun) && $tahun == $y) ? 'selected' : '' }}>Tahun {{ $y }}</option>
-                            @endfor
+                        <select name="tahun_ajaran_id" onchange="document.getElementById('formTahunGrafik').submit()" class="text-xs border-slate-300 rounded-xl text-slate-600 focus:ring-emerald-500 px-3 py-1.5">
+                            @foreach($tahunAjarans as $ta)
+                                <option value="{{ $ta->id }}" @selected((string) $selectedTahunAjaranId === (string) $ta->id)>
+                                    {{ $ta->tahun }}{{ $ta->is_active ? ' (Aktif)' : '' }}
+                                </option>
+                            @endforeach
                         </select>
                     </form>
                 </div>
@@ -143,7 +144,7 @@
             @endphp
 
             <div class="mt-5 overflow-x-auto rounded-xl border border-slate-100">
-                <svg class="block h-72 w-full" style="min-width: 700px" viewBox="0 0 760 300" role="img" aria-label="Grafik pemasukan dan pengeluaran tahun {{ $tahun }}">
+                <svg class="block h-72 w-full" style="min-width: 700px" viewBox="0 0 760 300" role="img" aria-label="Grafik pemasukan dan pengeluaran tahun ajaran {{ $selectedTahunAjaran?->tahun ?? '-' }}">
                     @for ($tick = 4; $tick >= 0; $tick--)
                         @php
                             $tickY = $chartTop + ($chartBottom - $chartTop) * (4 - $tick) / 4;

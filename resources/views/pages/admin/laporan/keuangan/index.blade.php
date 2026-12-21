@@ -134,6 +134,51 @@
     @include('pages.admin.partials.pagination', ['paginator' => $rows, 'perPage' => $perPage, 'perPageOptions' => $perPageOptions])
   </section>
 
+  <section class="rounded-lg border border-light-outline-variant bg-white shadow-sm shadow-slate-200/40">
+    <div class="flex flex-wrap items-start justify-between gap-3 border-b border-light-outline-variant px-4 py-3">
+      <div>
+        <h3 class="font-headline text-[18px] font-semibold text-light-on-surface">Pemasukan & Pengeluaran Umum</h3>
+        <p class="mt-0.5 font-body text-[12px] text-light-outline">Data kas umum yang dicatat Bendahara.</p>
+      </div>
+      <div class="flex gap-2">
+        <span class="rounded-lg bg-emerald-50 px-3 py-2 font-label text-[11px] text-emerald-700">Pemasukan Rp {{ number_format($kasUmumSummary['pemasukan'] ?? 0, 0, ',', '.') }}</span>
+        <span class="rounded-lg bg-rose-50 px-3 py-2 font-label text-[11px] text-rose-700">Pengeluaran Rp {{ number_format($kasUmumSummary['pengeluaran'] ?? 0, 0, ',', '.') }}</span>
+      </div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[900px] border-collapse text-left">
+        <thead>
+          <tr class="border-b border-light-outline-variant bg-slate-50/80 font-label text-[11px] uppercase tracking-[0.06em] text-light-outline">
+            <th class="px-3 py-2.5">Kode</th>
+            <th class="px-3 py-2.5">Jenis</th>
+            <th class="px-3 py-2.5">Tanggal</th>
+            <th class="px-3 py-2.5">Keterangan</th>
+            <th class="px-3 py-2.5 text-right">Nominal</th>
+            <th class="px-3 py-2.5">Dicatat Oleh</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-light-outline-variant font-body text-[12px]">
+          @forelse($kasUmumRows as $kas)
+            <tr class="hover:bg-slate-50/70">
+              <td class="px-4 py-3 font-mono text-[12px] text-slate-700">{{ $kas->kode_transaksi ?: ($kas->kode_transaki ?? '-') }}</td>
+              <td class="px-4 py-3">
+                <span class="inline-flex rounded-full px-2.5 py-1 font-label text-[11px] ring-1 {{ $kas->tipe_transaksi === 'pengeluaran' ? 'bg-rose-50 text-rose-700 ring-rose-200' : 'bg-emerald-50 text-emerald-700 ring-emerald-200' }}">
+                  {{ $kas->tipe_transaksi === 'pengeluaran' ? 'Pengeluaran' : 'Pemasukan Umum' }}
+                </span>
+              </td>
+              <td class="px-4 py-3 whitespace-nowrap text-slate-600">{{ optional($kas->tanggal_transaksi)->format('d M Y') ?? '-' }}</td>
+              <td class="max-w-[420px] px-4 py-3 text-slate-600">{{ $kas->keterangan ?: '-' }}</td>
+              <td class="px-4 py-3 text-right font-mono text-[12px] tabular-nums {{ $kas->tipe_transaksi === 'pengeluaran' ? 'text-rose-700' : 'text-emerald-700' }}">Rp {{ number_format((float) $kas->nominal, 0, ',', '.') }}</td>
+              <td class="px-4 py-3 text-slate-600">{{ $kas->bendahara->name ?? '-' }}</td>
+            </tr>
+          @empty
+            <tr><td colspan="6" class="px-4 py-10 text-center"><p class="font-label text-[13px] text-slate-800">Belum ada pemasukan/pengeluaran umum</p><p class="mt-1 font-body text-[12px] text-slate-500">Ubah filter atau jalankan seeder kas umum.</p></td></tr>
+          @endforelse
+        </tbody>
+      </table>
+    </div>
+  </section>
+
   @if($summary['by_method']->count() > 0)
   <section class="rounded-lg border border-light-outline-variant bg-white p-4 shadow-sm shadow-slate-200/40">
     <h3 class="font-headline text-[18px] font-semibold text-light-on-surface">Ringkasan per Metode Pembayaran</h3>

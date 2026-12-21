@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Bendahara;
 use App\Http\Controllers\Controller;
 use App\Models\KasUmum;
 use App\Models\PengajuanDana;
+use App\Models\TahunAjaran;
 use App\Models\TunggakanSiswa;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,9 +15,16 @@ class DashboardController extends Controller
     public function index(Request $request)
     {
         $validated = $request->validate([
-            'tahun' => ['nullable', 'integer', 'between:2000,2100'],
+            'tahun_ajaran_id' => ['nullable', 'integer', 'exists:tahun_ajaran,id'],
         ]);
-        $tahun = (int) ($validated['tahun'] ?? date('Y'));
+        $tahunAjarans = TahunAjaran::orderByDesc('is_active')->orderByDesc('tahun')->get();
+        $selectedTahunAjaranId = $request->filled('tahun_ajaran_id')
+            ? (int) $validated['tahun_ajaran_id']
+            : (TahunAjaran::activeId() ?? $tahunAjarans->first()?->id);
+        $selectedTahunAjaran = $selectedTahunAjaranId ? $tahunAjarans->firstWhere('id', $selectedTahunAjaranId) : null;
+        $dateRange = $selectedTahunAjaran?->tanggal_mulai && $selectedTahunAjaran?->tanggal_selesai
+            ? [$selectedTahunAjaran->tanggal_mulai->toDateString(), $selectedTahunAjaran->tanggal_selesai->toDateString()]
+            : null;
 
         $chartData = array_fill(0, 12, [
             'bulan' => '',
@@ -30,7 +38,7 @@ class DashboardController extends Controller
 
         $kasTahunan = KasUmum::query()
             ->whereIn('tipe_transaksi', ['pemasukan_non_spp', 'pengeluaran'])
-            ->whereYear('tanggal_transaksi', $tahun)
+            ->when($dateRange, fn ($query) => $query->whereBetween('tanggal_transaksi', $dateRange))
             ->select('tanggal_transaksi', 'tipe_transaksi')
             ->selectRaw('SUM(nominal) as total')
             ->groupBy('tanggal_transaksi', 'tipe_transaksi')
@@ -43,7 +51,8 @@ class DashboardController extends Controller
         }
 
         $pembayaranSppTahunan = DB::table('transaksi_spp')
-            ->whereYear('tanggal_bayar', $tahun)
+            ->when($selectedTahunAjaranId, fn ($query) => $query->where('tahun_ajaran_id', $selectedTahunAjaranId))
+            ->when($dateRange, fn ($query) => $query->whereBetween('tanggal_bayar', $dateRange))
             ->selectRaw('DATE(tanggal_bayar) as tanggal, SUM(nominal_bayar) as total')
             ->groupBy('tanggal')
             ->get();
@@ -54,11 +63,11 @@ class DashboardController extends Controller
         }
 
         $totalPemasukan = KasUmum::where('tipe_transaksi', 'pemasukan_non_spp')
-            ->whereYear('tanggal_transaksi', $tahun)
+            ->when($dateRange, fn ($query) => $query->whereBetween('tanggal_transaksi', $dateRange))
             ->sum('nominal');
 
         $totalPengeluaran = KasUmum::where('tipe_transaksi', 'pengeluaran')
-            ->whereYear('tanggal_transaksi', $tahun)
+            ->when($dateRange, fn ($query) => $query->whereBetween('tanggal_transaksi', $dateRange))
             ->sum('nominal');
 
         $totalPemasukanNonSppKeseluruhan = KasUmum::where('tipe_transaksi', 'pemasukan_non_spp')
@@ -87,8 +96,10 @@ class DashboardController extends Controller
             'pembayaranDiterima',
             'anggaranPending',
             'transaksiTerbaru',
-            'tahun',
-            'chartData'
+            'chartData',
+            'tahunAjarans',
+            'selectedTahunAjaranId',
+            'selectedTahunAjaran'
         ));
     }
 }
