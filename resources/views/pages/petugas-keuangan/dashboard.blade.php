@@ -501,6 +501,83 @@
     </div>
 
 
+    {{-- RIWAYAT VERIFIKASI --}}
+    <div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+        <div class="border-b border-gray-100 p-5">
+            <h2 class="text-lg font-bold text-gray-800">
+                Riwayat Verifikasi Pembayaran
+            </h2>
+            <p class="mt-1 text-sm text-gray-500">
+                Pembayaran yang telah disetujui atau ditolak petugas.
+            </p>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-gray-50 text-gray-600">
+                    <tr>
+                        <th class="px-4 py-3">Siswa</th>
+                        <th class="px-4 py-3">Kelas</th>
+                        <th class="px-4 py-3">Diverifikasi</th>
+                        <th class="px-4 py-3 text-right">Jumlah</th>
+                        <th class="px-4 py-3">Hasil</th>
+                        <th class="px-4 py-3">Petugas</th>
+                        <th class="px-4 py-3">Catatan</th>
+                        <th class="px-4 py-3">Bukti</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    @forelse ($riwayatVerifikasi as $item)
+                        <tr class="align-top hover:bg-gray-50">
+                            <td class="px-4 py-4">
+                                <p class="font-semibold text-gray-800">{{ $item->nama_lengkap }}</p>
+                                <p class="mt-1 text-xs text-gray-500">NIS: {{ $item->NIS ?? '-' }}</p>
+                            </td>
+                            <td class="px-4 py-4 text-gray-600">{{ $item->nama_kelas ?? '-' }}</td>
+                            <td class="whitespace-nowrap px-4 py-4 text-gray-600">
+                                {{ \Illuminate\Support\Carbon::parse($item->verified_at)->format('d/m/Y H:i') }}
+                            </td>
+                            <td class="whitespace-nowrap px-4 py-4 text-right font-semibold text-gray-800">
+                                Rp {{ number_format((float) $item->nominal_bayar, 0, ',', '.') }}
+                            </td>
+                            <td class="px-4 py-4">
+                                <span class="rounded-full px-3 py-1 text-xs font-semibold
+                                    {{ strtolower((string) $item->status) === 'lunas' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' }}">
+                                    {{ strtolower((string) $item->status) === 'lunas' ? 'Disetujui' : ucfirst($item->status) }}
+                                </span>
+                            </td>
+                            <td class="px-4 py-4 text-gray-600">{{ $item->nama_verifikator ?? '-' }}</td>
+                            <td class="px-4 py-4 text-gray-600">{{ $item->catatan_verifikasi ?: '-' }}</td>
+                            <td class="px-4 py-4">
+                                @if ($item->bukti_bayar)
+                                    <a href="{{ asset('storage/'.$item->bukti_bayar) }}" target="_blank" rel="noopener noreferrer"
+                                       class="font-semibold text-emerald-700 hover:text-emerald-900">
+                                        Lihat Bukti
+                                    </a>
+                                @else
+                                    <span class="text-gray-400">Tidak tersedia</span>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="8" class="px-4 py-8 text-center text-gray-500">
+                                Belum ada riwayat verifikasi.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if ($riwayatVerifikasi->hasPages())
+            <div class="border-t border-gray-100 px-4 py-3">
+                {{ $riwayatVerifikasi->links() }}
+            </div>
+        @endif
+    </div>
+
+
     {{-- DAFTAR TUNGGAKAN --}}
     <div class="bg-white rounded-xl border border-gray-200
                 shadow-sm p-5">
