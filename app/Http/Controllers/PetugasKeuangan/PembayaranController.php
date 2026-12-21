@@ -50,12 +50,12 @@ class PembayaranController extends Controller
         }
 
         $statusFilter = [
-            'Berhasil' => 'lunas',
-            'Menunggu' => 'menunggu',
-            'Ditolak' => 'ditolak',
+            'Berhasil' => ['lunas'],
+            'Menunggu' => ['menunggu', 'menunggu_verifikasi'],
+            'Ditolak' => ['ditolak', 'gagal'],
         ];
         if (isset($statusFilter[$request->input('status')])) {
-            $query->where('transaksi_spp.status', $statusFilter[$request->input('status')]);
+            $query->whereIn('transaksi_spp.status', $statusFilter[$request->input('status')]);
         }
 
         $summary = (clone $query)->selectRaw(
@@ -115,6 +115,17 @@ class PembayaranController extends Controller
             ->orderBy('jurusans.nama_jurusan')
             ->get();
 
+        $pembayaranMenunggu = TransaksiSpp::with(['siswa.kelas.jurusan', 'tahunAjaran'])
+            ->whereIn('status', ['menunggu', 'menunggu_verifikasi'])
+            ->whereHas('siswa', function ($query) use ($user) {
+                $query->whereNull('deleted_at');
+                $query->where('tingkat_id', $user->tingkat_id);
+            })
+            ->when(! $user->tingkat_id, fn ($query) => $query->whereRaw('1 = 0'))
+            ->latest('tanggal_bayar')
+            ->latest('id')
+            ->get();
+
         return view('pages.petugas-keuangan.pembayaran.index', [
             'tingkat' => $tingkat ?? 'Belum ditentukan',
             'transaksi' => $transaksi,
@@ -122,6 +133,7 @@ class PembayaranController extends Controller
             'totalPemasukan' => (float) ($summary->total_pemasukan ?? 0),
             'transaksiHariIni' => (int) ($summary->transaksi_hari_ini ?? 0),
             'jurusanOptions' => $jurusanOptions,
+            'pembayaranMenunggu' => $pembayaranMenunggu,
         ]);
     }
 
@@ -266,6 +278,73 @@ class PembayaranController extends Controller
         return redirect()
             ->route('petugas-keuangan.kuitansi.show', $transaksi->id)
             ->with('success', 'Pembayaran SPP tahunan berhasil disimpan dan kuitansi dibuat.');
+    }
+
+    public function verifikasi(Request $request, int $id)
+    {
+        $transaksi = $this->findPembayaranMenungguUntukPetugas($id);
+
+        $data = $request->validate([
+            'catatan_verifikasi' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        if (! $transaksi->nomor_kuitansi) {
+            $transaksi->nomor_kuitansi = TransaksiSpp::generateNomorKuitansi($transaksi);
+        }
+
+        $transaksi->update([
+            'status' => 'lunas',
+            'petugas_id' => auth()->id(),
+            'catatan_verifikasi' => $data['catatan_verifikasi'] ?? null,
+            'verified_at' => now(),
+            'verified_by' => auth()->id(),
+        ]);
+
+        $transaksi->save();
+
+        $this->syncSppTunggakan(
+            (int) $transaksi->siswa_id,
+            (int) $transaksi->tahun_ajaran_id,
+        );
+
+        return back()->with('success', 'Pembayaran berhasil diverifikasi dan kuitansi diterbitkan.');
+    }
+
+    public function tolak(Request $request, int $id)
+    {
+        $transaksi = $this->findPembayaranMenungguUntukPetugas($id);
+
+        $data = $request->validate([
+            'catatan_verifikasi' => ['required', 'string', 'max:1000'],
+        ]);
+
+        $transaksi->update([
+            'status' => 'ditolak',
+            'petugas_id' => auth()->id(),
+            'catatan_verifikasi' => $data['catatan_verifikasi'],
+            'verified_at' => now(),
+            'verified_by' => auth()->id(),
+        ]);
+
+        return back()->with('success', 'Pembayaran ditolak dan alasan penolakan telah dicatat.');
+    }
+
+    private function findPembayaranMenungguUntukPetugas(int $id): TransaksiSpp
+    {
+        $user = auth()->user();
+
+        if (! $user->tingkat_id) {
+            abort(403, 'Akun petugas belum memiliki tingkat yang ditugaskan.');
+        }
+
+        return TransaksiSpp::query()
+            ->whereKey($id)
+            ->whereIn('status', ['menunggu', 'menunggu_verifikasi'])
+            ->whereHas('siswa', function ($query) use ($user) {
+                $query->whereNull('deleted_at');
+                $query->where('tingkat_id', $user->tingkat_id);
+            })
+            ->firstOrFail();
     }
 
     private function syncSppTunggakan(int $siswaId, int $tahunAjaranId): void

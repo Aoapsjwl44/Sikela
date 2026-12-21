@@ -40,7 +40,7 @@
                     <td class="px-6 py-4">
                         @if($item->status == 'lunas' || $item->status == 'terverifikasi')
                             <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">Lunas / Valid</span>
-                        @elseif($item->status == 'pending')
+                        @elseif(in_array(strtolower((string) $item->status), ['pending', 'menunggu', 'menunggu_verifikasi'], true))
                             <span class="rounded-full bg-yellow-100 px-3 py-1 text-xs font-semibold text-yellow-700">Menunggu Verifikasi</span>
                         @else
                             <span class="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">Ditolak</span>

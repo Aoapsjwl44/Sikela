@@ -331,6 +331,8 @@ Route::prefix('petugas-keuangan')
         Route::get('/pembayaran', [PKPembayaranController::class, 'index'])->name('pembayaran.index');
         Route::post('/pembayaran/store', [PKPembayaranController::class, 'store'])->name('pembayaran.store');
         Route::get('/pembayaran/create', [PKPembayaranController::class, 'create'])->name('pembayaran.create');
+        Route::post('/pembayaran/{id}/verifikasi', [PKPembayaranController::class, 'verifikasi'])->name('pembayaran.verifikasi');
+        Route::post('/pembayaran/{id}/tolak', [PKPembayaranController::class, 'tolak'])->name('pembayaran.tolak');
 
         Route::get('/tagihan-siswa', [PKTagihanSiswaController::class, 'index'])->name('tagihan-siswa.index');
         Route::get('/tunggakan', [PKTunggakanController::class, 'index'])->name('tunggakan');

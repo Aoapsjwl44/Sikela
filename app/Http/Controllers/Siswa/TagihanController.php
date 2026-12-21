@@ -8,6 +8,8 @@ use App\Models\TransaksiSpp;
 use App\Services\ActivityLogService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class TagihanController extends Controller
 {
@@ -55,24 +57,32 @@ class TagihanController extends Controller
             'tingkat_saat_bayar' => 'nullable|string|max:20',
             'nominal_bayar'      => 'required|numeric|min:0',
             'metode_pembayaran'  => 'required|in:tunai,transfer',
+            'tanggal_bayar'      => 'required|date',
             'catatan'            => 'nullable|string',
-            'bukti_bayar'        => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'bukti_bayar'        => 'required|image|mimes:jpeg,png,jpg|max:2048',
         ]);
 
         $siswaId = $siswa->id;
 
         $existing = TransaksiSpp::where('siswa_id', $siswaId)
             ->where('tahun_ajaran_id', $request->tahun_ajaran_id)
+            ->whereNotIn('status', ['ditolak', 'gagal'])
+            ->first();
+
+        $transaksiDitolak = TransaksiSpp::where('siswa_id', $siswaId)
+            ->where('tahun_ajaran_id', $request->tahun_ajaran_id)
+            ->whereIn('status', ['ditolak', 'gagal'])
+            ->latest('id')
             ->first();
 
         if ($existing) {
             return back()
                 ->withInput()
-                ->withErrors(['tahun_ajaran_id' => 'Pembayaran SPP untuk tahun ajaran ini sudah tercatat.']);
+                ->withErrors(['tahun_ajaran_id' => 'Pembayaran SPP untuk tahun ajaran ini sudah tercatat dan belum ditolak.']);
         }
 
         $payload = [
-            'kode_transaksi'     => 'SPP-' . now()->format('YmdHis') . '-' . $siswaId,
+            'kode_transaksi'     => 'SPP-' . now()->format('YmdHis') . '-' . $siswaId . '-' . Str::upper(Str::random(4)),
             'siswa_id'           => $siswaId,
             'petugas_id'         => null,
             'tahun_ajaran_id'    => $request->tahun_ajaran_id,
@@ -80,19 +90,37 @@ class TagihanController extends Controller
             'nominal_bayar'      => $request->nominal_bayar,
             'metode_pembayaran'  => $request->metode_pembayaran,
             'catatan'            => $request->catatan,
-            'tanggal_bayar'      => now(),
+            'status'             => 'menunggu_verifikasi',
+            'tanggal_bayar'      => $request->tanggal_bayar,
         ];
 
         if ($request->hasFile('bukti_bayar')) {
             $payload['bukti_bayar'] = $request->file('bukti_bayar')->store('bukti-spp', 'public');
         }
 
-        $transaksi = TransaksiSpp::create($payload);
+        if ($transaksiDitolak) {
+            $buktiLama = $transaksiDitolak->bukti_bayar;
+            $transaksi = $transaksiDitolak;
+            $transaksi->forceFill(array_merge($payload, [
+                'nomor_kuitansi' => null,
+                'catatan_verifikasi' => null,
+                'verified_at' => null,
+                'verified_by' => null,
+            ]))->save();
+
+            if ($buktiLama && $buktiLama !== ($payload['bukti_bayar'] ?? null)) {
+                Storage::disk('public')->delete($buktiLama);
+            }
+        } else {
+            $transaksi = TransaksiSpp::create($payload);
+        }
 
         app(ActivityLogService::class)->record(
             'keuangan',
-            'create',
-            'Mengirim data pembayaran SPP tahunan.',
+            $transaksiDitolak ? 'update' : 'create',
+            $transaksiDitolak
+                ? 'Mengirim ulang data pembayaran SPP setelah pengajuan sebelumnya ditolak.'
+                : 'Mengirim data pembayaran SPP tahunan.',
             $transaksi,
             ['kode_transaksi' => $transaksi->kode_transaksi],
             $request

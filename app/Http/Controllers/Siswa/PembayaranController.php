@@ -22,7 +22,8 @@ class PembayaranController extends Controller
 
         // Ambil data transaksi/riwayat SPP milik siswa yang sedang login
         $riwayats = $siswaId
-            ? TransaksiSpp::where('siswa_id', $siswaId)
+            ? TransaksiSpp::with('tahunAjaran')
+                ->where('siswa_id', $siswaId)
                 ->orderBy('created_at', 'desc')
                 ->get()
             : collect();
