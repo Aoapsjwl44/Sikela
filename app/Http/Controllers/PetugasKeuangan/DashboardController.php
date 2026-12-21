@@ -98,6 +98,32 @@ class DashboardController extends Controller
                 'kuitansi' => $transaksi->nomor_kuitansi ? 'Tersedia' : 'Belum tersedia',
             ]);
 
+        $riwayatVerifikasi = DB::table('transaksi_spp')
+            ->join('siswa', 'siswa.id', '=', 'transaksi_spp.siswa_id')
+            ->leftJoin('kelas', 'kelas.id', '=', 'siswa.kelas_id')
+            ->leftJoin('users as verifier', 'verifier.id', '=', 'transaksi_spp.verified_by')
+            ->whereNotNull('transaksi_spp.verified_at')
+            ->when(
+                $user->tingkat_id,
+                fn ($query) => $query->where('siswa.tingkat_id', $user->tingkat_id),
+                fn ($query) => $query->whereRaw('1 = 0')
+            )
+            ->orderByDesc('transaksi_spp.verified_at')
+            ->orderByDesc('transaksi_spp.id')
+            ->paginate(10, [
+                'transaksi_spp.id',
+                'siswa.nama_lengkap',
+                'siswa.NIS',
+                'kelas.nama_kelas',
+                'transaksi_spp.nominal_bayar',
+                'transaksi_spp.status',
+                'transaksi_spp.verified_at',
+                'transaksi_spp.verified_by',
+                'transaksi_spp.catatan_verifikasi',
+                'transaksi_spp.bukti_bayar',
+                'verifier.name as nama_verifikator',
+            ], 'riwayat_verifikasi_page');
+
         $tingkat = collect();
         if ($user->tingkat_id) {
             $namaTingkat = DB::table('tingkat_kelas')->where('id', $user->tingkat_id)->value('nama_tingkat');
@@ -158,6 +184,7 @@ class DashboardController extends Controller
             'tahunAjaranLabel' => $tahunAjaran->tahun ?? 'Belum ditetapkan',
             'tingkat' => $tingkat,
             'transaksi' => $transaksi,
+            'riwayatVerifikasi' => $riwayatVerifikasi,
             'tunggakan' => $tunggakan,
             'grafikPemasukan' => $grafikPemasukan,
             'maksimumGrafik' => $maksimumGrafik,

@@ -14,19 +14,19 @@
         </button>
     </div>
 
-    <form method="GET" action="{{ route('bendahara.transaksi.pengeluaran') }}" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-end gap-3">
-        <div class="flex flex-col gap-1">
+    <form method="GET" action="{{ route('bendahara.transaksi.pengeluaran') }}" class="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 xl:grid-cols-12 xl:items-end">
+        <div class="flex flex-col gap-1 xl:col-span-3">
             <label for="bulan" class="text-xs font-semibold text-slate-600">Bulan</label>
-            <select id="bulan" name="bulan" class="text-sm border-slate-300 rounded-xl focus:ring-emerald-500 py-2 px-3">
+            <select id="bulan" name="bulan" data-live-filter="1" class="text-sm border-slate-300 rounded-xl focus:ring-emerald-500 py-2 px-3">
                 <option value="">Semua Bulan</option>
                 @foreach($months as $num => $name)
                     <option value="{{ $num }}" {{ (string) $bulan === (string) $num ? 'selected' : '' }}>{{ $name }}</option>
                 @endforeach
             </select>
         </div>
-        <div class="flex flex-col gap-1">
+        <div class="flex flex-col gap-1 xl:col-span-3">
             <label for="tahun" class="text-xs font-semibold text-slate-600">Tahun Ajaran</label>
-            <select id="tahun" name="tahun_ajaran_id" class="text-sm border-slate-300 rounded-xl focus:ring-emerald-500 py-2 px-3">
+            <select id="tahun" name="tahun_ajaran_id" data-live-filter="1" class="text-sm border-slate-300 rounded-xl focus:ring-emerald-500 py-2 px-3">
                 @foreach($tahunAjarans as $ta)
                     <option value="{{ $ta->id }}" @selected((string) $selectedTahunAjaranId === (string) $ta->id)>
                         {{ $ta->tahun }}{{ $ta->is_active ? ' (Aktif)' : '' }}
@@ -34,12 +34,10 @@
                 @endforeach
             </select>
         </div>
-        <div class="flex flex-col gap-1 flex-1 min-w-[200px]">
+        <div class="flex flex-col gap-1 sm:col-span-2 xl:col-span-6">
             <label for="search" class="text-xs font-semibold text-slate-600">Pencarian</label>
             <input id="search" type="search" name="search" value="{{ $search }}" data-live-search="1" autocomplete="off" placeholder="Cari keterangan / kode transaksi..." class="w-full text-sm border-slate-300 rounded-xl py-2 px-3 focus:ring-emerald-500">
         </div>
-        <button type="submit" class="bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm px-5 py-2.5 rounded-xl">Filter</button>
-        <a href="{{ route('bendahara.transaksi.pengeluaran') }}" class="border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-sm px-5 py-2.5 rounded-xl">Reset</a>
     </form>
 
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">

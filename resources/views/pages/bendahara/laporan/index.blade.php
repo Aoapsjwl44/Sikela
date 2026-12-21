@@ -35,7 +35,7 @@
         </div>
     </div>
 
-    {{-- Filter Form --}}
+    {{-- Filter otomatis --}}
     <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs">
         <form action="{{ route('bendahara.laporan') }}" method="GET" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
             {{-- Bulan --}}
@@ -43,7 +43,7 @@
                 <label for="bulan" class="mb-1.5 block text-xs font-semibold tracking-wide text-slate-600 uppercase">
                     Bulan
                 </label>
-                <select name="bulan" id="bulan"
+                <select name="bulan" id="bulan" data-live-filter="1"
                     class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-700 shadow-2xs transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none">
                     <option value="">Semua Bulan</option>
                     @foreach ([
@@ -63,7 +63,7 @@
                 <label for="tahun" class="mb-1.5 block text-xs font-semibold tracking-wide text-slate-600 uppercase">
                     Tahun Ajaran
                 </label>
-                <select name="tahun_ajaran_id" id="tahun"
+                <select name="tahun_ajaran_id" id="tahun" data-live-filter="1"
                     class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-700 shadow-2xs transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none">
                     @foreach($tahunAjarans as $ta)
                         <option value="{{ $ta->id }}" @selected((string) $selectedTahunAjaranId === (string) $ta->id)>
@@ -78,7 +78,7 @@
                 <label for="tipe" class="mb-1.5 block text-xs font-semibold tracking-wide text-slate-600 uppercase">
                     Tipe Transaksi
                 </label>
-                <select name="tipe" id="tipe"
+                <select name="tipe" id="tipe" data-live-filter="1"
                     class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-700 shadow-2xs transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none">
                     <option value="">Semua Tipe</option>
                     <option value="pemasukan" {{ $tipe === 'pemasukan' ? 'selected' : '' }}>
@@ -91,25 +91,13 @@
             </div>
 
             {{-- Pencarian --}}
-            <div class="lg:col-span-3">
+            <div class="lg:col-span-5">
                 <label for="search" class="mb-1.5 block text-xs font-semibold tracking-wide text-slate-600 uppercase">
                     Cari
                 </label>
-                <input type="text" name="search" id="search" value="{{ $search }}"
+                <input type="text" name="search" id="search" value="{{ $search }}" data-live-search="1" autocomplete="off"
                     placeholder="Kode / keterangan..."
                     class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-700 placeholder-slate-400 shadow-2xs transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 focus:outline-none">
-            </div>
-
-            {{-- Tombol Filter & Reset --}}
-            <div class="flex items-center gap-2 lg:col-span-2">
-                <button type="submit"
-                    class="w-full rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-800 focus:ring-2 focus:ring-emerald-500/40 focus:outline-none">
-                    Filter
-                </button>
-                <a href="{{ route('bendahara.laporan') }}"
-                    class="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900">
-                    Reset
-                </a>
             </div>
         </form>
     </div>
