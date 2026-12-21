@@ -204,6 +204,9 @@ class ChatbotService
                 $tgl = optional($t->tanggal_bayar)->format('d M Y') ?? '-';
                 $nominal = 'Rp ' . number_format((float) $t->nominal_bayar, 0, ',', '.');
                 $status = $t->status ?? 'lunas';
+                if (strtolower((string) $status) === 'lunas') {
+                    $status = 'Terverifikasi';
+                }
                 $bulan = $t->tahunAjaran?->tahun ?? '-';
                 return "- {$bulan} ({$tgl}): {$nominal} [{$status}]";
             })->implode("\n");
@@ -218,6 +221,9 @@ class ChatbotService
             $tgl = optional($last->tanggal_bayar)->format('d M Y H:i') ?? '-';
             $nominal = 'Rp ' . number_format((float) $last->nominal_bayar, 0, ',', '.');
             $status = $last->status ?? 'lunas';
+            if (strtolower((string) $status) === 'lunas') {
+                $status = 'Terverifikasi';
+            }
             $bulan = $last->tahunAjaran?->tahun ?? '-';
             return ['reply' => "Status pembayaran terakhir Anda: {$status} untuk bulan {$bulan}, nominal {$nominal}, tanggal {$tgl}.", 'status' => 'answered', 'handoff' => false];
         }

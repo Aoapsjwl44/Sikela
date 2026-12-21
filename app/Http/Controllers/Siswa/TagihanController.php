@@ -15,7 +15,28 @@ class TagihanController extends Controller
 {
     public function index()
     {
-        return view('pages.siswa.tagihan.index');
+        $tahunAjaran = TahunAjaran::where('is_active', 1)->first()
+            ?? TahunAjaran::orderByDesc('id')->first();
+
+        $siswa = Auth::user()?->siswa;
+        $nominalTagihan = 3500000;
+        $sudahLunas = 0;
+
+        if ($siswa && $tahunAjaran) {
+            $sudahLunas = (float) TransaksiSpp::where('siswa_id', $siswa->id)
+                ->where('tahun_ajaran_id', $tahunAjaran->id)
+                ->where('status', 'lunas')
+                ->sum('nominal_bayar');
+        }
+
+        $sisaTagihan = max(0, $nominalTagihan - $sudahLunas);
+
+        return view('pages.siswa.tagihan.index', [
+            'tahunAjaran'   => $tahunAjaran,
+            'nominalTagihan' => $nominalTagihan,
+            'sudahLunas'     => $sudahLunas,
+            'sisaTagihan'    => $sisaTagihan,
+        ]);
     }
 
     public function bayar()
@@ -28,9 +49,21 @@ class TagihanController extends Controller
             ?? $siswa?->kelas?->tingkat_kelas
             ?? 'X';
 
+        $nominalTagihan = 3500000;
+        $sudahDibayar = 0;
+
+        if ($siswa && $tahunAjaran) {
+            $sudahDibayar = (float) TransaksiSpp::where('siswa_id', $siswa->id)
+                ->where('tahun_ajaran_id', $tahunAjaran->id)
+                ->whereNotIn('status', ['ditolak', 'gagal'])
+                ->sum('nominal_bayar');
+        }
+
         return view('pages.siswa.tagihan.bayar', [
             'tahunAjaranId'    => $tahunAjaran?->id ?? '',
             'tingkatSaatBayar' => $tingkatSaatBayar,
+            'nominalTagihan'   => $nominalTagihan,
+            'sudahDibayar'     => $sudahDibayar,
         ]);
     }
 
@@ -55,7 +88,7 @@ class TagihanController extends Controller
         $request->validate([
             'tahun_ajaran_id'    => 'required|exists:tahun_ajaran,id',
             'tingkat_saat_bayar' => 'nullable|string|max:20',
-            'nominal_bayar'      => 'required|numeric|min:0',
+            'nominal_bayar'      => 'required|numeric|min:1',
             'metode_pembayaran'  => 'required|in:tunai,transfer',
             'tanggal_bayar'      => 'required|date',
             'catatan'            => 'nullable|string',
@@ -63,11 +96,11 @@ class TagihanController extends Controller
         ]);
 
         $siswaId = $siswa->id;
-
-        $existing = TransaksiSpp::where('siswa_id', $siswaId)
+        $nominalTagihan = 3500000;
+        $sudahDibayar = (float) TransaksiSpp::where('siswa_id', $siswaId)
             ->where('tahun_ajaran_id', $request->tahun_ajaran_id)
             ->whereNotIn('status', ['ditolak', 'gagal'])
-            ->first();
+            ->sum('nominal_bayar');
 
         $transaksiDitolak = TransaksiSpp::where('siswa_id', $siswaId)
             ->where('tahun_ajaran_id', $request->tahun_ajaran_id)
@@ -75,10 +108,19 @@ class TagihanController extends Controller
             ->latest('id')
             ->first();
 
-        if ($existing) {
+        $sisaTagihan = max(0, $nominalTagihan - $sudahDibayar);
+        if ($sisaTagihan <= 0) {
             return back()
                 ->withInput()
-                ->withErrors(['tahun_ajaran_id' => 'Pembayaran SPP untuk tahun ajaran ini sudah tercatat dan belum ditolak.']);
+                ->withErrors(['tahun_ajaran_id' => 'Tagihan SPP tahun ajaran ini sudah lunas.']);
+        }
+
+        if ((float) $request->nominal_bayar > $sisaTagihan) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'nominal_bayar' => 'Nominal melebihi sisa tagihan (Rp ' . number_format($sisaTagihan, 0, ',', '.') . ').',
+                ]);
         }
 
         $payload = [
@@ -128,6 +170,6 @@ class TagihanController extends Controller
 
         return redirect()
             ->route('siswa.pembayaran.index')
-            ->with('success', 'Bukti pembayaran berhasil dikirim dan tercatat di riwayat transaksi.');
+            ->with('success', 'Bukti pembayaran berhasil dikirim dan menunggu verifikasi petugas keuangan.');
     }
 }
