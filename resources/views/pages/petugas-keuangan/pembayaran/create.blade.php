@@ -267,9 +267,9 @@
                 </a>
 
                 <button type="submit"
-                        class="px-5 py-3 rounded-lg bg-green-600
-                               text-white text-sm font-semibold
-                               hover:bg-green-700 transition">
+                        class="px-5 py-3 rounded-lg bg-amber-400
+                               text-amber-950 text-sm font-semibold
+                               hover:bg-amber-500 transition">
                     Simpan Pembayaran
                 </button>
 

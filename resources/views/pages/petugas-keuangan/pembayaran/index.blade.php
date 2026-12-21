@@ -40,9 +40,8 @@
 
         <a href="{{ route('petugas-keuangan.pembayaran.create') }}"
            class="inline-flex items-center justify-center gap-2 rounded-xl
-                  bg-gradient-to-r from-emerald-500 to-teal-500 px-5 py-3
-                  text-sm font-semibold text-white shadow-md transition
-                  hover:from-emerald-400 hover:to-teal-400">
+                  bg-amber-400 px-5 py-3 text-sm font-semibold text-amber-950
+                  shadow-md transition hover:bg-amber-500">
             <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                  stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14" />
