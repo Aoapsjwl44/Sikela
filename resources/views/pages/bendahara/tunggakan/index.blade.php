@@ -24,7 +24,7 @@
                     </div>
                 </div>
 
-                <!-- Filter -->
+                <!-- Filter otomatis -->
                 <form method="GET" action="{{ route('bendahara.tunggakan.index') }}" class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
                     <div class="lg:col-span-2">
                         <label class="block text-[11px] font-medium text-gray-500 mb-1">Cari Siswa</label>
@@ -49,11 +49,6 @@
                             <option value="Lunas" {{ ($filters['status'] ?? request('status')) == 'Lunas' ? 'selected' : '' }}>Lunas</option>
                         </select>
                     </div>
-                    @if(($filters['q'] ?? '') !== '' || ($filters['tingkat'] ?? '') !== '' || ($filters['status'] ?? '') !== '')
-                        <div class="sm:col-span-2 lg:col-span-4">
-                            <a href="{{ route('bendahara.tunggakan.index') }}" class="inline-flex items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">Reset filter</a>
-                        </div>
-                    @endif
                 </form>
             </div>
 
