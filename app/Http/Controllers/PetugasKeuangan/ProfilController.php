@@ -11,6 +11,7 @@ class ProfilController extends Controller
     public function index()
     {
         $user = auth()->user();
+        $user->loadMissing('tingkat');
 
         return view('pages.petugas-keuangan.profil.index', compact('user'));
     }

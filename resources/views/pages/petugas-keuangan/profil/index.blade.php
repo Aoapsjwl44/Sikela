@@ -138,39 +138,34 @@
             </p>
         </div>
 
-        <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="grid grid-cols-1 gap-4 p-5 md:grid-cols-2">
 
-            <div class="bg-gray-50 rounded-xl p-4">
-                <p class="text-sm text-gray-500 mb-2">
-                    Role / Jabatan
-                </p>
-
-                <div class="flex items-center gap-2">
-                    <i data-lucide="briefcase-business" class="w-5 h-5 text-emerald-600"></i>
-                    <span class="font-semibold text-gray-800">
-                        Petugas Keuangan
-                    </span>
+            <div class="flex items-center gap-4 rounded-xl border border-gray-100 bg-gray-50 p-4">
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+                    <i data-lucide="briefcase-business" class="h-5 w-5"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Role / Jabatan</p>
+                    <p class="mt-1 font-semibold text-gray-800">Petugas Keuangan</p>
                 </div>
             </div>
 
-            <div class="bg-gray-50 rounded-xl p-4">
-                <p class="text-sm text-gray-500 mb-2">
-                    Tingkat yang Ditangani
-                </p>
-
-                <div class="flex items-center gap-2">
-                    <i data-lucide="graduation-cap" class="w-5 h-5 text-emerald-600"></i>
-
-                    <span class="font-semibold text-gray-800">
-                        {{ $user->tingkat?->nama_tingkat ?? 'Belum Ditentukan' }}
-                    </span>
+            <div class="flex items-center gap-4 rounded-xl border border-gray-100 bg-gray-50 p-4">
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+                    <i data-lucide="graduation-cap" class="h-5 w-5"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                    <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Tingkat yang Ditangani</p>
+                    <p class="mt-1 font-semibold text-gray-800">
+                        {{ $user->tingkat?->nama_tingkat ?? ($user->tingkat_id ? 'Tingkat tidak ditemukan' : 'Belum ditentukan') }}
+                    </p>
                 </div>
             </div>
 
         </div>
 
         <div class="px-5 pb-5">
-            <p class="text-xs text-gray-400">
+            <p class="text-xs text-gray-500">
                 Informasi penugasan hanya dapat diubah oleh administrator.
             </p>
         </div>
